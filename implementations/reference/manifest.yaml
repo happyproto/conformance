@@ -8,8 +8,9 @@ image:
   platforms: [linux/amd64]
 # At the Nov 30 pin (atproto 1f510f8e) the image's space lexicons equal the
 # 2026-11-12 set (d4def6e9) and it writes at:space/ URIs (proposals#146), so it
-# claims 2026-11-25 first, then 2026-11-12.
-spec_revisions: ["2026-11-25", "2026-11-12"]
+# claims 2026-11-30 first (it refuses app-password sessions on space
+# methods), then 2026-11-25 and 2026-11-12.
+spec_revisions: ["2026-11-30", "2026-11-25", "2026-11-12"]
 roles: [pds, repo-host, space-host]
 profile: pds
 capabilities:
