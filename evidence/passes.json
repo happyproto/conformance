@@ -8,7 +8,11 @@
       "assertions_digest": "sha256:0182c08360b010e5ead92bffa36b1d8064c89cd123a177e17b4b61f6cc687e91",
       "image": "ghcr.io/happyproto/pds-test/atproto-pds@sha256:d343d853bdce567491ccb0d61713393898c6f292790227184d2e1043130df634",
       "revision": "2026-11-25",
-      "slow": true
+      "slow": true,
+      "stale_passes": [
+        "addressing.record-uri-shape",
+        "addressing.space-uri-scheme"
+      ]
     },
     {
       "file": "test/fixtures/results/happyview-2026-11-30.json",
@@ -18,7 +22,11 @@
       "assertions_digest": "sha256:0182c08360b010e5ead92bffa36b1d8064c89cd123a177e17b4b61f6cc687e91",
       "image": "ghcr.io/gamesgamesgamesgamesgames/happyview@sha256:46e9184002cbd447c1c1c109eae1fe19451a6a8bd43c34fe86fd7de7d315c378",
       "revision": "2026-11-25",
-      "slow": true
+      "slow": true,
+      "stale_passes": [
+        "addressing.record-uri-shape",
+        "addressing.space-uri-scheme"
+      ]
     },
     {
       "file": "test/fixtures/results/pdsjs-2026-11-30.json",
@@ -28,7 +36,10 @@
       "assertions_digest": "sha256:0182c08360b010e5ead92bffa36b1d8064c89cd123a177e17b4b61f6cc687e91",
       "image": "ghcr.io/happyproto/pds-test/pdsjs@sha256:37c16c3499b54b799399118a24154d64e5397ea93a2b4da74c182f133f9e1bca",
       "revision": "2026-10-29",
-      "slow": true
+      "slow": true,
+      "stale_passes": [
+        "addressing.record-uri-shape"
+      ]
     },
     {
       "file": "test/fixtures/results/reference-2026-11-30.json",
@@ -38,7 +49,11 @@
       "assertions_digest": "sha256:0182c08360b010e5ead92bffa36b1d8064c89cd123a177e17b4b61f6cc687e91",
       "image": "ghcr.io/happyproto/pds-test/pds-spaces-alpha@sha256:7edcfdfe1c6e2638de00b1d718d8702bce321389595711aab9f8008b3e269350",
       "revision": "2026-11-25",
-      "slow": true
+      "slow": true,
+      "stale_passes": [
+        "addressing.record-uri-shape",
+        "addressing.space-uri-scheme"
+      ]
     },
     {
       "file": "test/fixtures/results/zds-2026-11-30.json",
@@ -48,7 +63,11 @@
       "assertions_digest": "sha256:0182c08360b010e5ead92bffa36b1d8064c89cd123a177e17b4b61f6cc687e91",
       "image": "ghcr.io/happyproto/pds-test/zds@sha256:f3a1408a5d60ecfef2bc252943f498276139345e00ea96682102781b0215ab2a",
       "revision": "2026-11-25",
-      "slow": true
+      "slow": true,
+      "stale_passes": [
+        "addressing.record-uri-shape",
+        "addressing.space-uri-scheme"
+      ]
     }
   ],
   "excluded": [
@@ -107,9 +126,6 @@
   ],
   "passes": {
     "2026-10-29": {
-      "addressing.record-uri-shape": [
-        "pdsjs"
-      ],
       "cred.delegation-token-kid-enforced": [
         "pdsjs"
       ],
@@ -205,18 +221,6 @@
       ]
     },
     "2026-11-25": {
-      "addressing.record-uri-shape": [
-        "atproto-pds",
-        "happyview",
-        "reference",
-        "zds"
-      ],
-      "addressing.space-uri-scheme": [
-        "atproto-pds",
-        "happyview",
-        "reference",
-        "zds"
-      ],
       "cred.delegation-token-kid-enforced": [
         "happyview"
       ],
