@@ -27,14 +27,14 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
     <h1>About these results</h1>
     <p class="lede">
       Atproto spaces are new, and a few servers already support them. I wanted to know whether those servers actually
-      work with each other, so I wrote one set of tests, pointed it at all of them, and put the results here.
+      work with each other, so I wrote this conformance suite to compare implementations.
     </p>
   </div>
 
   <div class="prose">
     <h2 id="how">How a run works</h2>
     <p>
-      Every test talks to a server over HTTP, the same way an app would. Each one is tied to the sentence in{' '}
+      Every test is tied to the sentence in{' '}
       <a href={SPEC}>the spec</a> it checks, so if something fails, you can click through and read the exact rule it broke.
     </p>
     <p>
@@ -51,19 +51,17 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
     <p>
       Every night, anything with a new image, new tests or a new spec revision gets run again. Everything else is left
       alone. Results go into the <a href={`${REPO}/tree/results`}><code>results</code> branch</a> as they came out of the run,
-      along with the list of known gaps they were graded against. I don&rsquo;t edit results. If one is wrong, a new run
-      replaces it.
+      along with the list of known gaps they were graded against. I don&rsquo;t edit the results.
     </p>
 
     <h2 id="who">Yes, I make one of these</h2>
     <p>
       I&rsquo;m Trezy. I build HappyView and run <a href="https://happyproto.at/">HappyProto</a>, and HappyView is one of the
-      servers on this page. It goes through the same tests as everyone else, from its published image, and its list of
-      known gaps is public like everyone else&rsquo;s. The test runner implements the crypto and wire formats from the spec
-      itself and doesn&rsquo;t use code from any of the servers it tests.
+      servers on this page. It goes through the same tests as everyone else, and its list of known gaps is public like
+      everyone else&rsquo;s.
     </p>
 
-    <h2 id="revisions">Which version of the spec</h2>
+    <h2 id="revisions">Which version of the spec?</h2>
     <p>
       The spec has changed a lot in the last few months, so I pin each version I test against: the proposal text by commit
       (checked by hash) and the lexicons that go with it. A test is graded against whichever version it ran at. If a
@@ -125,7 +123,7 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
     <h2 id="profiles">Jobs and kinds of host</h2>
     <p>
       The spec splits the work into jobs. A <strong>repo host</strong> stores and serves people&rsquo;s space repos. A{' '}
-      <strong>space host</strong> handles credentials, writers and notifications. A <strong>PDS</strong> does both, plus a
+      <strong>space host</strong> handles credentials, writers and notifications. A <strong>PDS</strong> should do both, plus a
       baseline set of methods. Each server says which jobs it does, and only those tests apply to it.
     </p>
     <p>
