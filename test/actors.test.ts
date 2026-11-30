@@ -54,7 +54,7 @@ function mockRepoHost(authorKem: ReturnType<typeof generate>, opts: { wrongKem?:
     }
     if (u.pathname.endsWith('getRepo')) {
       res.setHeader('atproto-space-mac', macFor(want));
-      res.setHeader('content-type', 'application/vnd.atproto.star');
+      res.setHeader('content-type', 'application/vnd.dasl.star');
       return res.end(Buffer.from(writeStar({ $type: 'atproto-space-repo', ...commit }, recs.map((r) => ({ key: pathKey(r.collection, r.rkey), value: encode(fromLexJson(r.value)) })))));
     }
     res.statusCode = 404;

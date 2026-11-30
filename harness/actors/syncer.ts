@@ -256,7 +256,7 @@ export class Syncer {
 
   async archive(t: Target) {
     const ks = this.keyShare(t);
-    const r = await this.fetch(xrpc(t, 'com.atproto.space.getRepo'), { ...ks.headers, accept: 'application/vnd.atproto.star' });
+    const r = await this.fetch(xrpc(t, 'com.atproto.space.getRepo'), { ...ks.headers, accept: 'application/vnd.dasl.star' });
     if (r.status !== 200) return { response: r, error: `getRepo answered ${r.status}` };
     let check;
     try {
