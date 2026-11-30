@@ -16,8 +16,8 @@ capabilities:
     foreign_authorities: true
   oauth:
     scripted: false
-# Per area, at the pinned image's revision 8c97e950 (zat.dev/zds v0.12.2), with
-# zat v0.7.0-alpha.8. From this pin zds calls zat.space for all of them; zat's
+# Per area, at the pinned image's revision e487aca6 (zat.dev/zds, two commits
+# past v0.19.0), with zat v0.7.0-beta.1. From this pin zds calls zat.space for all of them; zat's
 # space modules are its own Zig code, written to mirror @atproto/space's design.
 # zat counts as its own lineage in every area, including against @atproto/space
 # (the reference). Lineage tracks shared code: a bug in @atproto/space's

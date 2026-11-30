@@ -17,7 +17,7 @@ capabilities:
   oauth:
     # Advertises an https issuer; no headless consent script yet.
     scripted: false
-# Per area, at the pinned image's revision dc4adf25 (ngerakines.me/atproto-crates):
+# Per area, at the pinned image's revision 4a8b9a4a (ngerakines.me/atproto-crates):
 #   cbor    atproto-dasl: crates/atproto-pds/src/space/writer.rs encode_value
 #   lthash  atproto-space: crates/atproto-space/src/set_hash.rs
 #   mac     atproto-space: crates/atproto-space/src/mac.rs (used by commit.rs)

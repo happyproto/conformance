@@ -23,8 +23,8 @@ capabilities:
   oauth:
     scripted: false
 # Per area, the code that implements it in the pinned image, built from
-# bluesky-social/atproto at b27a037c (the image's revision label), read from
-# the image's built packages:
+# bluesky-social/atproto at 1f510f8e (the image's revision label), read from
+# the source at that revision:
 #   cbor    @atproto/lex-cbor: packages/pds/src/actor-store/space/transactor.ts imports its encode
 #   lthash  @atproto/space: packages/space/src/lthash.ts (blake3 from @noble/hashes), repo-commit.ts
 #   mac     @atproto/space: packages/space/src/mac.ts (primitives from @atproto/crypto)
