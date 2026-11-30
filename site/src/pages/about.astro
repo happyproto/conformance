@@ -1,65 +1,84 @@
 ---
-// How the results are made and read (design ch. 8.1): how it runs, who runs
-// it, scoring, profiles, adding an implementation, disputing a result,
-// asking for a re-run. The one page that explains the vocabulary.
+// How the results are made and read, in Trezy's voice: why the suite exists,
+// how a run works, revisions, scoring, the lineage rule, known gaps, the
+// kinds of host, adding an implementation, disputes and re-runs. The one page
+// that explains the vocabulary the rest of the site uses.
 import Base from '../layouts/Base.astro'
 import State from '../components/State.astro'
 import type { Group } from '../lib/data'
 
 const REPO = 'https://github.com/happyproto/spaces-conformance'
+const SPEC = 'https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data'
 const states: { group: Group; label?: string; scored: string; text: string }[] = [
   { group: 'pass', scored: 'Passes', text: 'It does what the spec says.' },
-  { group: 'deviation', scored: 'Doesn’t pass', text: 'It fails in exactly the way the project told us to expect, and they’re tracking a fix.' },
-  { group: 'fail', scored: 'Doesn’t pass', text: 'It fails, and nobody has flagged it yet.' },
-  { group: 'fail', label: 'deviation changed', scored: 'Doesn’t pass', text: 'It’s a known gap, but it failed in a different way than expected, so we treat it as a new failure.' },
-  { group: 'pass', label: 'fixed, still listed', scored: 'Passes', text: 'It passes now, but the project still lists it as a known gap. Time to take it off the list.' },
-  { group: 'provisional', scored: 'Left out', text: 'It fails a check we haven’t yet confirmed on two independent implementations, so the bug could be ours.' },
-  { group: 'error', scored: 'Left out', text: 'Something broke on our side. We retry once, and if it breaks again there’s no result.' },
-  { group: 'pending', scored: 'Left out', text: 'We can’t test this against this implementation yet. The details say why.' },
-  { group: 'untested', scored: 'Left out', text: 'It applies, but we haven’t written the test yet.' },
-  { group: 'na', scored: 'Left out', text: 'The implementation doesn’t do the job this check is about.' },
+  { group: 'deviation', scored: 'Fails', text: 'It fails in exactly the way the project’s list of known gaps says it will.' },
+  { group: 'fail', scored: 'Fails', text: 'It fails, and nobody has listed it.' },
+  { group: 'fail', label: 'deviation changed', scored: 'Fails', text: 'It’s on the list, but it failed differently than the list says, so it’s treated as new.' },
+  { group: 'pass', label: 'fixed, still listed', scored: 'Passes', text: 'It passes now, so it can come off the list.' },
+  { group: 'provisional', scored: 'Not scored', text: 'The check hasn’t passed on two independent implementations yet, so the bug could be mine.' },
+  { group: 'error', scored: 'Not scored', text: 'The run broke on my side, twice.' },
+  { group: 'pending', scored: 'Not scored', text: 'Something the check needs first didn’t work. The row says what.' },
+  { group: 'untested', scored: 'Not scored', text: 'It applies, but I haven’t written the test yet.' },
+  { group: 'na', scored: 'Not scored', text: 'The implementation doesn’t do the job this check is about.' },
 ]
 ---
-<Base title="About" description="How we test atproto spaces implementations, how scores work, and how to add a PDS or ask for a re-run." current="about">
+<Base title="About" description="How these results are made: what the tests do, how scores work, and how to add an implementation or ask for a re-run." current="about">
   <div class="page-head">
     <h1>About these results</h1>
     <p class="lede">
-      We test each implementation over HTTP, the same way any app talking to it would. Every check points at the sentence of
-      the spec it comes from, so you can always see why something passed or failed.
+      Spaces are brand new to atproto, and a handful of servers already implement them. The only way to know whether two of
+      them will actually work together is to point the same tests at all of them and publish what happens. So that&rsquo;s
+      what this is.
     </p>
   </div>
 
   <div class="prose">
-    <h2 id="how">How we test</h2>
+    <h2 id="how">What a run looks like</h2>
     <p>
-      For each run we start a fresh, private network with the implementation, a PLC directory and our test runner, and
-      nothing else. Nothing in it can reach the internet. The test runner makes its own accounts and spaces, then works through
-      every check that applies. We don&rsquo;t grade the setup, so an implementation that creates spaces in an older way
-      still gets tested on everything after that.
+      Every check here talks to an implementation over HTTP, the same way any app would, and every check points at the
+      sentence of <a href={SPEC}>the spec</a> it comes from. If a row says something failed, you can click through to the
+      exact words it failed against.
     </p>
-    <ul>
-      <li>When a project ships a new image, we test it. If nothing surprising turns up, we open a pull request to switch to it. If something does, we open an issue in our repository and stay on the current image.</li>
-      <li>Every night, we re-test anything whose inputs changed since its last run: the pinned image, our tests, or the pinned spec text.</li>
-      <li>Every result goes into the <a href={`${REPO}/tree/results`}>results branch</a> as it was recorded, along with the list of known gaps it was judged against. We never edit a result. If one is wrong, a new run replaces it.</li>
-    </ul>
-
-    <h2 id="who">Who runs this</h2>
     <p>
-      We&rsquo;re <a href="https://happyproto.at/">HappyProto</a>. We also make HappyView, and it&rsquo;s tested here like
-      everything else: from its published image, by the same tests, with its whole list of known gaps in view.
-      Our test runner implements the spec&rsquo;s crypto and wire formats itself, straight from the spec, and doesn&rsquo;t use
-      any implementation&rsquo;s code.
+      For each run I start a fresh private network with the implementation, a PLC directory, a TLS proxy and the test
+      runner, and nothing else. None of it can reach the internet. The runner creates its own accounts and spaces, then works
+      through every check that applies. Setup isn&rsquo;t graded, so a server that creates spaces the older way still gets
+      tested on everything after that.
+    </p>
+    <p>
+      Each implementation runs from its published image, pinned by digest. When a project ships a new image, it gets tested
+      as a candidate. If nothing unexpected turns up, a pull request goes up to move the pin. If something does, it gets an
+      issue in this repo and the pin stays put. Every night, anything whose inputs changed (its image, the tests or the
+      pinned spec text) runs again, and anything that didn&rsquo;t change is left alone. Every result lands in the{' '}
+      <a href={`${REPO}/tree/results`}>results branch</a> exactly as it was recorded, along with the list of known gaps it
+      was judged against. I never edit a result. A wrong one gets replaced by a new run.
+    </p>
+
+    <h2 id="who">Yes, I make one of these</h2>
+    <p>
+      I&rsquo;m Trezy, and I run <a href="https://happyproto.at/">HappyProto</a> and build HappyView, which is one of the
+      implementations on this page. That&rsquo;s exactly why HappyView gets no special treatment: it runs from its published
+      image, through the same tests, with its whole list of known gaps out in the open. The test runner does its own crypto
+      and wire formats straight from the spec, and doesn&rsquo;t borrow any implementation&rsquo;s code to do it.
+    </p>
+
+    <h2 id="revisions">Which spec, exactly</h2>
+    <p>
+      The spec has been moving fast, so the suite pins each revision it grades: the proposal text by commit (checked by
+      hash) and the lexicons that go with it. Every check is graded against the revision it&rsquo;s run at, and a sentence
+      that changed between revisions gets checked against each version of itself. Each implementation says which revisions
+      it targets. The grid on the front page shows the first one it lists, and its own page shows the rest.
     </p>
 
     <h2 id="scoring">How scores work</h2>
     <p>
-      Every check has a level. <strong>Required</strong> checks come from a MUST in the spec, or from a sentence that defines a
-      format, field or method. <strong>Recommended</strong> checks come from a SHOULD, and get their own score.{' '}
+      Every check has a level. <strong>Required</strong> checks come from a MUST in the spec, or from a sentence that
+      defines a format, a field or a method. <strong>Recommended</strong> checks come from a SHOULD and get their own score.{' '}
       <strong>Info</strong> checks just record what an implementation does where the spec doesn&rsquo;t say, and never count.
     </p>
     <p>
-      An implementation&rsquo;s score is the share of required checks it passes, for each job it does. Known gaps still count
-      as failures, so listing one never raises a score.
+      A score is the share of required checks an implementation passes, for each job it does. Known gaps still count as
+      failures. Listing a gap explains a failure; it never makes one go away.
     </p>
   </div>
 
@@ -79,50 +98,56 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
   </div>
 
   <div class="prose" style="margin-block-start: var(--hp-space-8)">
-    <h2 id="provisional">Why some failures don&rsquo;t count yet</h2>
+    <h2 id="gaps">Known gaps</h2>
     <p>
-      Tests that check crypto can have bugs too. So until one of those checks has passed on two implementations that don&rsquo;t
-      share code for it, a failure is shown but doesn&rsquo;t count. Two projects built on the same library count as one.
+      Every implementation can keep a list of the checks it knows it fails. Each entry names the issue tracking the fix and
+      spells out the exact failure it expects, so a known gap can&rsquo;t quietly hide a different bug on the same check. If
+      the failure changes, it shows up as a new one. If the check starts passing, the entry gets pruned. Lists can live in
+      this repo or in the project&rsquo;s own, and HappyView&rsquo;s lives in HappyView&rsquo;s.
+    </p>
+
+    <h2 id="provisional">Who tests the tests?</h2>
+    <p>
+      My tests can have bugs too, and the crypto ones are where that would hurt most. So a check that leans on the
+      runner&rsquo;s crypto stays provisional until it has passed on two implementations that don&rsquo;t share code for that
+      piece. Until then, a failure shows up but doesn&rsquo;t count against anybody. Two servers built on the same library
+      count as one, because a bug in that library would pass on both.
     </p>
 
     <h2 id="profiles">Jobs and kinds of host</h2>
     <p>
-      The spec splits the work into three jobs. A <strong>repo host</strong> stores and serves people&rsquo;s space repos. A{' '}
-      <strong>space host</strong> handles credentials, who can write, and notifications. A <strong>PDS</strong> also has to
-      serve a baseline set of methods. Each implementation tells us which jobs it does, and only those checks apply.
+      The spec splits the work into jobs. A <strong>repo host</strong> stores and serves people&rsquo;s space repos, a{' '}
+      <strong>space host</strong> handles credentials, writers and notifications, and a <strong>PDS</strong> does both and
+      serves a baseline set of methods on top. Each implementation says which jobs it does, and only those checks apply to it.
     </p>
     <p>
-      Some rules assume a space belongs to an account someone signs in as. A <strong>standalone space host</strong> keeps its
-      spaces on DIDs it creates, so those rules don&rsquo;t apply to it. We decide which checks each kind of host gets, not the
-      implementation, so nobody can opt out of a check. Each implementation&rsquo;s page says what doesn&rsquo;t apply to it.
-    </p>
-
-    <h2 id="adding">Adding an implementation</h2>
-    <p>
-      The easiest way is to <a href={`${REPO}/issues/new?template=add-a-pds.yml`}>open an &ldquo;Add a PDS&rdquo; issue</a>,
-      and we&rsquo;ll take it from there. If you&rsquo;d rather send a pull request to{' '}
-      <a href={REPO}>happyproto/spaces-conformance</a>, add a folder under <code>implementations/</code> with:
-    </p>
-    <ul>
-      <li>a manifest: the jobs it does, what it supports, and which library handles each piece of crypto;</li>
-      <li>a compose file that starts it on our test network;</li>
-      <li>an adapter for creating accounts and spaces, if <code>createAccount</code> and <code>createSpace</code> aren&rsquo;t enough;</li>
-      <li>its image, pinned by digest.</li>
-    </ul>
-    <p>Its list of known gaps can live in our repository or in its own.</p>
-
-    <h2 id="disputing">If a result looks wrong</h2>
-    <p>
-      <a href={`${REPO}/issues/new`}>Open an issue</a> with the run id from the implementation&rsquo;s page and the name of the
-      check. We assume our tests are wrong until proven otherwise. If they are, we fix them, and the next run replaces the
-      result. We never post on another project&rsquo;s tracker automatically.
+      Some rules assume a space belongs to an account that someone signs in to. A <strong>standalone space host</strong>{' '}
+      keeps its spaces on DIDs it creates itself, so those rules don&rsquo;t fit it. I decide which checks each kind of host
+      gets, not the implementation, so nobody can opt out of a check they&rsquo;d rather skip. Each implementation&rsquo;s page
+      lists what doesn&rsquo;t apply to it.
     </p>
 
-    <h2 id="rerun">Asking for a re-run</h2>
+    <h2 id="adding">Getting your server on here</h2>
     <p>
-      We only test something again when it changes. If you think a result was a fluke, fill in the{' '}
-      <a href={`${REPO}/issues/new?template=rerun.yml`}>re-run request</a> with the implementation, the run id from its page,
-      and why. One of us will start a fresh run.
+      If you&rsquo;re building a PDS or a space host, I&rsquo;d love to test it. The easy way is to{' '}
+      <a href={`${REPO}/issues/new?template=add-a-pds.yml`}>open an &ldquo;Add a PDS&rdquo; issue</a> and I&rsquo;ll take it
+      from there. If you&rsquo;d rather do it yourself, send a pull request to{' '}
+      <a href={REPO}>happyproto/spaces-conformance</a> that adds a folder under <code>implementations/</code>. It needs a
+      manifest describing the jobs your server does and which library handles each piece of crypto, a compose file that
+      starts it on the test network, and your image pinned by digest. If <code>createAccount</code> and{' '}
+      <code>createSpace</code> aren&rsquo;t enough to set it up, it needs a small adapter too.
+    </p>
+
+    <h2 id="disputing">Think I got it wrong?</h2>
+    <p>
+      You might be right. <a href={`${REPO}/issues/new`}>Open an issue</a> with the run id from the implementation&rsquo;s
+      page and the name of the check. I assume the test is wrong until it&rsquo;s shown to be right, and if it is wrong, I
+      fix it and the next run replaces the result. Nothing here ever posts on another project&rsquo;s tracker on its own.
+    </p>
+    <p>
+      Things only get tested again when something changes, so if a result looks like a fluke, fill in a{' '}
+      <a href={`${REPO}/issues/new?template=rerun.yml`}>re-run request</a> with the implementation, the run id and why,
+      and I&rsquo;ll kick off a fresh run.
     </p>
   </div>
 </Base>

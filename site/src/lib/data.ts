@@ -16,6 +16,17 @@ export const data = site as unknown as Site
 /** Rows a run graded: what a cell's "x of y" counts. Pending, untested and n/a aren't graded. */
 export const graded = (t: Tally) => t.pass + t.deviation + t.fail + t.provisional + t.error
 
+/**
+ * A few words naming what each pinned revision brought, for the footer. Kept
+ * here, not in spec/revisions.json, since that file feeds every scenario
+ * fingerprint and a label changes no result.
+ */
+export const REVISION_LABEL: Record<string, string> = {
+  '2026-10-29': 'first graded text',
+  '2026-11-12': 'Release 11/12',
+  '2026-11-25': 'at:space/ URIs',
+}
+
 export const GROUP_LABEL: Record<Group, string> = {
   pass: 'pass',
   deviation: 'known deviation',

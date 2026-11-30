@@ -5,7 +5,7 @@
 import '@happyview/design-system/tokens.css'
 import '@happyview/design-system/components.css'
 import '../styles/site.css'
-import { data, day } from '../lib/data'
+import { data, day, REVISION_LABEL } from '../lib/data'
 
 interface Props {
   title: string
@@ -70,7 +70,7 @@ const g = data.generated
         <p>
           Tested against Proposal 0016 at{' '}
           {g.revisions.map((r, i) => (
-            <>{i > 0 && (i === g.revisions.length - 1 ? (i > 1 ? ', and ' : ' and ') : ', ')}<a class="hp-link" href={r.url}>{r.key}</a> (<code>{r.commit.slice(0, 10)}</code>)</>
+            <>{i > 0 && (i === g.revisions.length - 1 ? (i > 1 ? ', and ' : ' and ') : ', ')}<a class="hp-link" href={r.url}>{r.key}</a> ({REVISION_LABEL[r.key] ? <>{REVISION_LABEL[r.key]}, </> : null}<code>{r.commit.slice(0, 10)}</code>)</>
           ))}.
           Suite {g.suite_commits.length === 1 ? 'commit' : 'commits'} {g.suite_commits.map((c, i) => <>{i > 0 && ', '}<code>{c}</code></>)}.
           Last run {day(g.store_updated_at)}.

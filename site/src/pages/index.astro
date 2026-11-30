@@ -1,7 +1,9 @@
 ---
 // The grid (design ch. 8.1): one column per implementation (gridRun), one row
 // per suite. A cell counts the rows that run graded in that suite: how many
-// passed, and what didn't.
+// passed, and what didn't. The pairings grid (one project's space host with
+// another's repo host) comes back here once the harness runs pairings; until
+// then there's nothing to show, so there's no section.
 import Base from '../layouts/Base.astro'
 import Mark from '../components/Mark.astro'
 import Meter from '../components/Meter.astro'
@@ -12,14 +14,30 @@ const rows = data.implementations.flatMap((impl) => {
   return shown ? [{ impl, ...shown }] : []
 })
 const notes: Group[] = ['deviation', 'fail', 'provisional', 'error']
-const legend: { group: Group; text: string }[] = [
-  { group: 'pass', text: 'Does what the spec says.' },
-  { group: 'deviation', text: 'Fails, but the project already knows and is tracking a fix. Still counts against its score.' },
-  { group: 'fail', text: 'Fails, and nobody has flagged it yet. Also used when a known gap starts failing in a new way.' },
-  { group: 'provisional', text: 'Fails a check we haven’t yet confirmed on two independent implementations, so the bug could be ours. Doesn’t count.' },
-  { group: 'error', text: 'Something broke on our side during the run, so there’s no result. Doesn’t count.' },
-  { group: 'pending', text: 'We can’t test this one against this implementation yet.' },
+// Only the states a reader can't work out from their names get a note.
+const legend: { group: Group; text?: string }[] = [
+  { group: 'pass' },
+  { group: 'deviation', text: 'a gap the project already lists; still counts against it' },
+  { group: 'fail' },
+  { group: 'provisional', text: 'not yet confirmed on two independent implementations; doesn’t count' },
+  { group: 'error', text: 'the run broke, so there’s no result' },
+  { group: 'pending' },
 ]
+
+/** "Name (detail)" in a manifest becomes the name, with the detail on its own line. */
+const label = (name: string) => {
+  const m = /^(.*?)\s*\((.+)\)$/.exec(name)
+  return m ? { name: m[1], detail: m[2] } : { name, detail: null }
+}
+
+// Hovering or focusing a cell lights up its row (plain CSS) and its column.
+// Column n is the nth cell of every row, which only :has() can reach.
+const columnHighlight = rows
+  .map((_, i) => {
+    const n = i + 2
+    return `.grid:has(tbody td:nth-child(${n}):is(:hover, :focus-within)) :is(td, th):nth-child(${n}) { background: var(--grid-hl); }`
+  })
+  .join('\n')
 const suiteCount = data.suites.length
 ---
 <Base title="Spaces conformance" description="This site tracks PDS and space host conformance with the atproto spaces spec. If a PDS implementation is missing from this list, make an issue so we can get it added!" current="results">
@@ -46,7 +64,8 @@ const suiteCount = data.suites.length
                 <th scope="col" class="suite-col">Suite</th>
                 {rows.map(({ impl, revision, run }) => (
                   <th scope="col" class="impl-head">
-                    <a class="impl-name" href={implHref(impl.id)}>{impl.name}</a>
+                    <a class="impl-name" href={implHref(impl.id)}>{label(impl.name).name}</a>
+                    <span class="impl-detail" title={label(impl.name).detail ?? undefined}>{label(impl.name).detail ?? '\u00a0'}</span>
                     <span class="impl-sub">
                       <span>Spec {revision}</span>
                       <span>{day(run.started_at)}</span>
@@ -98,7 +117,7 @@ const suiteCount = data.suites.length
           {legend.map((l) => (
             <li>
               <span class="state" data-group={l.group}><Mark group={l.group} />{GROUP_LABEL[l.group]}</span>
-              <span class="muted">{l.text}</span>
+              {l.text && <span class="muted"> &ndash; {l.text}</span>}
             </li>
           ))}
         </ul>
@@ -106,21 +125,5 @@ const suiteCount = data.suites.length
     </div>
   </section>
 
-  <section aria-labelledby="pairings">
-    <div class="section-head">
-      <h2 id="pairings">Pairings</h2>
-      <p>One project&rsquo;s space host working with another project&rsquo;s repo host.</p>
-    </div>
-    <div class="hp-window">
-      <div class="hp-window-body flush">
-        <div class="empty">
-          <h3>No pairing runs yet</h3>
-          <p>
-            Pairings will test two projects against each other, so credentials and write notifications cross a real
-            boundary. Until they&rsquo;re ready, we play the other side ourselves.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <style is:inline set:html={columnHighlight}></style>
 </Base>
