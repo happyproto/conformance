@@ -423,10 +423,6 @@ section + section {
   vertical-align: top;
 }
 
-.grid thead th {
-  vertical-align: top;
-}
-
 .grid tbody tr:last-child > * {
   border-block-end: 0;
 }
@@ -961,8 +957,7 @@ a.cell:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-header nav a,
-  a.cell {
+  .site-header nav a {
     transition: none;
   }
 }

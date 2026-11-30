@@ -16,8 +16,8 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
   { group: 'fail', label: 'deviation changed', scored: 'Fails', text: 'It’s on the list, but it failed differently than the list says, so it’s treated as new.' },
   { group: 'pass', label: 'fixed, still listed', scored: 'Passes', text: 'It passes now, so it can come off the list.' },
   { group: 'provisional', scored: 'Not scored', text: 'The check hasn’t passed on two independent implementations yet, so the bug could be mine.' },
-  { group: 'error', scored: 'Not scored', text: 'The run broke on my side, twice.' },
-  { group: 'pending', scored: 'Not scored', text: 'Something the check needs first didn’t work. The row says what.' },
+  { group: 'error', scored: 'Not scored', text: 'The run broke on my side, and a fresh retry broke too.' },
+  { group: 'pending', scored: 'Not scored', text: 'It couldn’t be graded this run. The row says why.' },
   { group: 'untested', scored: 'Not scored', text: 'It applies, but I haven’t written the test yet.' },
   { group: 'na', scored: 'Not scored', text: 'The implementation doesn’t do the job this check is about.' },
 ]
@@ -40,14 +40,14 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
       exact words it failed against.
     </p>
     <p>
-      For each run I start a fresh private network with the implementation, a PLC directory, a TLS proxy and the test
-      runner, and nothing else. None of it can reach the internet. The runner creates its own accounts and spaces, then works
+      For each run I start a fresh private network with the implementation and whatever it needs to run (a database, a
+      partner server), plus a PLC directory, a TLS proxy and the test runner. None of it can reach the internet. The runner creates its own accounts and spaces, then works
       through every check that applies. Setup isn&rsquo;t graded, so a server that creates spaces the older way still gets
       tested on everything after that.
     </p>
     <p>
-      Each implementation runs from its published image, pinned by digest. When a project ships a new image, it gets tested
-      as a candidate. If nothing unexpected turns up, a pull request goes up to move the pin. If something does, it gets an
+      Each implementation runs from an image pinned by digest: HappyView&rsquo;s own published image, and for the others, an
+      image built from the project&rsquo;s source. When a new build lands, it gets tested as a candidate. If nothing unexpected turns up, a pull request goes up to move the pin. If something does, it gets an
       issue in this repo and the pin stays put. Every night, anything whose inputs changed (its image, the tests or the
       pinned spec text) runs again, and anything that didn&rsquo;t change is left alone. Every result lands in the{' '}
       <a href={`${REPO}/tree/results`}>results branch</a> exactly as it was recorded, along with the list of known gaps it
@@ -101,7 +101,7 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
     <h2 id="gaps">Known gaps</h2>
     <p>
       Every implementation can keep a list of the checks it knows it fails. Each entry names the issue tracking the fix and
-      spells out the exact failure it expects, so a known gap can&rsquo;t quietly hide a different bug on the same check. If
+      spells out the failure it expects, so a known gap can&rsquo;t quietly hide a different bug on the same check. If
       the failure changes, it shows up as a new one. If the check starts passing, the entry gets pruned. Lists can live in
       this repo or in the project&rsquo;s own, and HappyView&rsquo;s lives in HappyView&rsquo;s.
     </p>
@@ -109,9 +109,11 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
     <h2 id="provisional">Who tests the tests?</h2>
     <p>
       My tests can have bugs too, and the crypto ones are where that would hurt most. So a check that leans on the
-      runner&rsquo;s crypto stays provisional until it has passed on two implementations that don&rsquo;t share code for that
-      piece. Until then, a failure shows up but doesn&rsquo;t count against anybody. Two servers built on the same library
-      count as one, because a bug in that library would pass on both.
+      runner&rsquo;s crypto stays provisional until the runner&rsquo;s own test vectors for that crypto have been
+      cross-checked, and the check has passed on two implementations that don&rsquo;t share code for that piece. Until then,
+      a failure shows up but doesn&rsquo;t count against anybody. Two servers built on the same library count as one,
+      because a bug in that library would pass on both, and a server that doesn&rsquo;t say which library it uses
+      doesn&rsquo;t count at all.
     </p>
 
     <h2 id="profiles">Jobs and kinds of host</h2>
@@ -132,10 +134,10 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
       If you&rsquo;re building a PDS or a space host, I&rsquo;d love to test it. The easy way is to{' '}
       <a href={`${REPO}/issues/new?template=add-a-pds.yml`}>open an &ldquo;Add a PDS&rdquo; issue</a> and I&rsquo;ll take it
       from there. If you&rsquo;d rather do it yourself, send a pull request to{' '}
-      <a href={REPO}>happyproto/spaces-conformance</a> that adds a folder under <code>implementations/</code>. It needs a
+      <a href={REPO}>happyproto/spaces-conformance</a>. It adds a folder under <code>implementations/</code> with a
       manifest describing the jobs your server does and which library handles each piece of crypto, a compose file that
-      starts it on the test network, and your image pinned by digest. If <code>createAccount</code> and{' '}
-      <code>createSpace</code> aren&rsquo;t enough to set it up, it needs a small adapter too.
+      starts it on the test network, and a small adapter if <code>createAccount</code> and <code>createSpace</code>{' '}
+      aren&rsquo;t enough to set it up. It also adds your image, pinned by digest, to <code>pins/images.env</code>.
     </p>
 
     <h2 id="disputing">Think I got it wrong?</h2>
