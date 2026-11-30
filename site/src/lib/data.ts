@@ -13,8 +13,17 @@ export type Tally = Record<Group, number>
 
 export const data = site as unknown as Site
 
-/** Rows a run graded: what a cell's "x of y" counts. Pending, untested and n/a aren't graded. */
+/**
+ * Rows a run produced a result for: what the bar (Meter) draws, provisional
+ * fails and errors included. Pending, untested and n/a have no result.
+ */
 export const graded = (t: Tally) => t.pass + t.deviation + t.fail + t.provisional + t.error
+
+/**
+ * Rows that count: what an "x of y" figure divides by. Provisional fails and
+ * errors are left out, as the legend and the About page say.
+ */
+export const scored = (t: Tally) => t.pass + t.deviation + t.fail
 
 /**
  * A few words naming what each pinned revision brought, for the footer. Kept

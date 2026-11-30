@@ -1,13 +1,12 @@
 ---
 // The grid (design ch. 8.1): one column per implementation (gridRun), one row
 // per suite. A cell counts the rows that run graded in that suite: how many
-// passed, and what didn't. The pairings grid (one project's space host with
-// another's repo host) comes back here once the harness runs pairings; until
-// then there's nothing to show, so there's no section.
+// passed, and what didn't. Below it, the pairings (one project's space host
+// with another's repo host), shown only when there are any.
 import Base from '../layouts/Base.astro'
 import Mark from '../components/Mark.astro'
 import Meter from '../components/Meter.astro'
-import { data, day, graded, GROUP_LABEL, gridRun, implHref, type Group } from '../lib/data'
+import { data, day, graded, GROUP_LABEL, gridRun, implHref, scored, type Group } from '../lib/data'
 
 const rows = data.implementations.flatMap((impl) => {
   const shown = gridRun(impl)
@@ -81,9 +80,9 @@ const suiteCount = data.suites.length
                   <th scope="row" class="suite-col">{s}</th>
                   {rows.map(({ impl, run }) => {
                     const t = run.bySuite[s]
-                    const n = graded(t)
+                    const n = scored(t)
                     const waiting = t.pending + t.untested
-                    if (n === 0)
+                    if (graded(t) === 0)
                       return (
                         <td>
                           <span class="cell-none">
@@ -94,7 +93,7 @@ const suiteCount = data.suites.length
                       )
                     return (
                       <td>
-                        <a class="cell" href={`${implHref(impl.id)}#suite-${s}`} aria-label={`${impl.name}, ${s}: ${t.pass} of ${n} tests pass${notes.filter((g) => t[g]).map((g) => `, ${t[g]} ${GROUP_LABEL[g]}`).join('')}`}>
+                        <a class="cell" href={`${implHref(impl.id)}#suite-${s}`} aria-label={`${impl.name}, ${s}: ${t.pass} of ${n} counted tests pass${notes.filter((g) => t[g]).map((g) => `, ${t[g]} ${GROUP_LABEL[g]}`).join('')}`}>
                           <span class="cell-figure">{t.pass}<span class="of">/{n}</span></span>
                           <Meter tally={t} />
                           {notes.some((g) => t[g]) && (
@@ -125,5 +124,28 @@ const suiteCount = data.suites.length
     </div>
   </section>
 
+  {data.pairings.length > 0 && (
+    <section aria-labelledby="pairings">
+      <div class="section-head">
+        <h2 id="pairings">Pairings</h2>
+        <p>One project&rsquo;s space host working with another project&rsquo;s repo host.</p>
+      </div>
+      <div class="rows-wrap">
+        <table class="rows">
+          <thead><tr><th>Space host</th><th>Repo host</th><th>Spec</th><th>Passing</th></tr></thead>
+          <tbody>
+            {data.pairings.map((p) => (
+              <tr>
+                <td><a href={implHref(p.space_host)}>{data.implementations.find((i) => i.id === p.space_host)?.name ?? p.space_host}</a></td>
+                <td><a href={implHref(p.repo_host)}>{data.implementations.find((i) => i.id === p.repo_host)?.name ?? p.repo_host}</a></td>
+                <td>{p.revision}</td>
+                <td style="font-variant-numeric: var(--hp-font-numeric)">{p.pass} of {p.total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
   <style is:inline set:html={columnHighlight}></style>
 </Base>

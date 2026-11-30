@@ -357,6 +357,10 @@ const site = {
   },
   suites: SUITES,
   implementations,
+  // Pairing runs (one project's space host with another's repo host). The
+  // harness doesn't run pairings yet, so this is always empty for now, and
+  // the home page shows its Pairings section only when it isn't.
+  pairings: [] as { space_host: string; repo_host: string; revision: string; pass: number; total: number }[],
   assertions,
   coverage,
 };
