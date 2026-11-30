@@ -524,6 +524,45 @@ assertions:
           the sf-normalized Atproto-Space-Commit), and its fields equal the body commit and the
           requested repo and space.
 
+  # The two rows below read the space authority's own repo, where a
+  # publishPolicy space keeps com.atproto.space.policy/self
+  # (#publishing-to-readers). The rows above read the owner's repo. On a
+  # standalone space host they differ: the host holds the authority's KEM
+  # key, but may hold a user's repo without that user's.
+  - id: mac.authority-repo-commit-valid
+    suite: mac
+    section: "#commit-mac"
+    since: "2026-11-12"
+    quote: >-
+      The syncer checks that the header matches the commit in the response body, and that `repo`
+      and `space` match the requested repo.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    areas: [mac, httpsig, jwt]
+    checks: >-
+      In a memberspace created with publishPolicy, read with a space credential, getLatestCommit
+      for the authority's own repo carries an atproto-space-commit MAC that verifies against the
+      authority's #atproto_kem, and its fields equal the body commit and the requested repo and
+      space.
+
+  - id: mac.authority-repo-record-valid
+    suite: mac
+    section: "#record-mac"
+    since: "2026-11-12"
+    quote: >-
+      The syncer checks that the URI matches the request, computes the CID of the returned record,
+      and checks that it matches the header's CID.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    areas: [mac, cbor, httpsig, jwt]
+    checks: >-
+      In a memberspace created with publishPolicy, read with a space credential, getRecord for
+      com.atproto.space.policy/self in the authority's repo carries an atproto-space-record MAC
+      that verifies against the authority's #atproto_kem. Its uri is the requested record URI and
+      its cid is the CID of the returned record.
+
   - id: mac.commit-bound-to-repo
     suite: mac
     section: "#shared-secret"
