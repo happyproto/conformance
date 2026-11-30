@@ -394,6 +394,8 @@ describe('the reporter', () => {
     ];
     const env = {
       CONFORMANCE_IMPL: 'reference',
+      // A revision with committed passes, so the digest row isn't provisional.
+      CONFORMANCE_REVISION: '2026-11-25',
       CONFORMANCE_RUN_ID: '2026-11-10T05-24-57Z-reference-d3e5',
       CONFORMANCE_IMAGES: JSON.stringify({ reference: `ghcr.io/x/y@sha256:${'a'.repeat(64)}` }),
       CONFORMANCE_PEERS: JSON.stringify([{ id: 'plc', image: `ghcr.io/x/plc@sha256:${'b'.repeat(64)}` }]),

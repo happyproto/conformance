@@ -5,19 +5,19 @@ image:
   repository: ghcr.io/happyproto/pds-test/zds
   pin: ZDS_IMAGE
   dispatch_target: zds
-spec_revisions: ["2026-11-12"]
+spec_revisions: ["2026-11-25", "2026-11-12"]
 roles: [pds, repo-host, space-host]
 profile: pds
 capabilities:
   # The spec's baseline: every PDS must serve these (#baseline-policies).
-  # At the Nov 13 pin (HAP-427) it serves the memberspace methods at 2026-11-12.
+  # At the Nov 30 pin it serves the memberspace methods at 2026-11-25.
   policies: [personalspace, memberspace, managedspace]
   repo_host:
     foreign_authorities: true
   oauth:
     scripted: false
-# Per area, at the pinned image's revision 8c97e950 (zat.dev/zds v0.12.2), with
-# zat v0.7.0-alpha.8. From this pin zds calls zat.space for all of them; zat's
+# Per area, at the pinned image's revision e487aca6 (zat.dev/zds, two commits
+# past v0.19.0), with zat v0.7.0-beta.1. From this pin zds calls zat.space for all of them; zat's
 # space modules are its own Zig code, written to mirror @atproto/space's design.
 # zat counts as its own lineage in every area, including against @atproto/space
 # (the reference). Lineage tracks shared code: a bug in @atproto/space's

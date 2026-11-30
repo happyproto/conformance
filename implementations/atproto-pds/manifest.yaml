@@ -5,19 +5,19 @@ image:
   repository: ghcr.io/happyproto/pds-test/atproto-pds
   pin: ATPROTO_PDS_IMAGE
   dispatch_target: atproto-pds
-spec_revisions: ["2026-10-29"]
+spec_revisions: ["2026-11-25", "2026-10-29"]
 roles: [pds, repo-host, space-host]
 profile: pds
 capabilities:
   # The spec's baseline: every PDS must serve these (#baseline-policies).
-  # At the Nov 13 pin (HAP-427) it serves the Oct 29 memberspace methods.
+  # At the Nov 30 pin it serves the memberspace methods at 2026-11-25.
   policies: [personalspace, memberspace, managedspace]
   repo_host:
     foreign_authorities: true
   oauth:
     # Advertises an https issuer; no headless consent script yet.
     scripted: false
-# Per area, at the pinned image's revision dc4adf25 (ngerakines.me/atproto-crates):
+# Per area, at the pinned image's revision 4a8b9a4a (ngerakines.me/atproto-crates):
 #   cbor    atproto-dasl: crates/atproto-pds/src/space/writer.rs encode_value
 #   lthash  atproto-space: crates/atproto-space/src/set_hash.rs
 #   mac     atproto-space: crates/atproto-space/src/mac.rs (used by commit.rs)

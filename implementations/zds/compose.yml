@@ -1,5 +1,5 @@
-# ZDS (Zig). Its TLS client reads the Debian system store, so trust-caddy.sh
-# is enough for it to reach https peers.
+# ZDS (Zig). Its TLS client reads SSL_CERT_FILE (the system bundle), which
+# trust-caddy.sh extends, so it can reach https peers.
 services:
   zds:
     image: ${ZDS_IMAGE:?set from pins/images.env}
@@ -28,7 +28,8 @@ services:
       # harness's syncer and authority actors live at harness.test there.
       ZDS_ALLOW_PRIVATE_FETCH: "true"
     healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000 && printf 'GET /xrpc/_health HTTP/1.0\\r\\nHost: zds.test\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      # The image is distroless with busybox from e487aca6: no bash, so wget.
+      test: ["CMD", "sh", "-c", "wget -q -O /dev/null --header 'Host: zds.test' http://127.0.0.1:3000/xrpc/_health"]
       interval: 2s
       timeout: 3s
       retries: 40

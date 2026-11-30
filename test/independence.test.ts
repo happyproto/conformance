@@ -115,12 +115,13 @@ describe('the pass index per revision and per assertion digest (HAP-432)', () =>
 
   it('loads one revision\'s passes', () => {
     const g1 = loadIndependence('2026-10-29').passes;
-    const g2 = loadIndependence('2026-11-12').passes;
+    // The sources grade 2026-10-29 (pds.js) and 2026-11-25 (everyone else).
+    const g2 = loadIndependence('2026-11-25').passes;
     expect(g1.size).toBeGreaterThan(0);
     expect(g2.size).toBeGreaterThan(0);
     // A row can only have passed at a revision it applies at.
     const cat = loadCatalogue(join(ROOT, 'spec', 'assertions.yaml'));
-    for (const [rev, passes] of [['2026-10-29', g1], ['2026-11-12', g2]] as const) {
+    for (const [rev, passes] of [['2026-10-29', g1], ['2026-11-25', g2]] as const) {
       const applies = new Set(resolveCatalogue(cat, rev).map((a) => a.id));
       expect([...passes.keys()].filter((id) => !applies.has(id)), rev).toEqual([]);
     }
