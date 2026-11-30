@@ -423,10 +423,6 @@ section + section {
   vertical-align: top;
 }
 
-.grid thead th {
-  vertical-align: bottom;
-}
-
 .grid tbody tr:last-child > * {
   border-block-end: 0;
 }
@@ -468,6 +464,19 @@ section + section {
   text-decoration: underline;
 }
 
+/* The parenthesised part of a manifest name, dimmed on its own line. Every
+   column keeps the line, empty or not, so the names and the lines under
+   them stay aligned across columns. */
+.impl-detail {
+  display: block;
+  overflow: hidden;
+  color: var(--hp-color-fg-muted);
+  font-size: var(--hp-text-xs);
+  font-weight: var(--hp-weight-regular);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .impl-sub {
   display: grid;
   margin-block-start: var(--hp-space-1);
@@ -489,12 +498,21 @@ a.cell {
   margin: calc(-1 * var(--hp-space-2));
   padding: var(--hp-space-2);
   border-radius: var(--hp-radius-md);
-  transition: background-color var(--hp-motion-duration-fast) var(--hp-motion-ease);
 }
 
-a.cell:hover {
-  background: var(--hp-color-surface);
-  box-shadow: inset 0 0 0 1px var(--hp-color-border);
+a.cell:focus-visible {
+  outline-offset: 0;
+}
+
+/* Row and column highlight. The row is plain CSS; each column's rule is
+   generated on the page (index.astro), since only :has() can select it.
+   Opaque, so the sticky suite column stays readable under it. */
+.grid {
+  --grid-hl: color-mix(in oklab, var(--hp-color-accent) 8%, var(--hp-color-surface-raised));
+}
+
+.grid tbody tr:is(:hover, :focus-within) > * {
+  background: var(--grid-hl);
 }
 
 .cell-figure {
@@ -541,25 +559,46 @@ a.cell:hover {
 /* ---- The legend ----------------------------------------------------------- */
 
 .legend {
-  align-items: start;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--hp-space-3) var(--hp-space-6);
   margin: 0;
   padding: var(--hp-space-4);
   border-block-start: 1px solid var(--hp-color-border);
   list-style: none;
   font-size: var(--hp-text-sm);
+  columns: 2 22rem;
+  column-gap: var(--hp-space-6);
 }
 
 .legend li {
+  /* The mark in a fixed 1em column, the words in one run of text beside it,
+     so names line up and a wrapped note hangs under the name, not the mark. */
   display: grid;
-  gap: 2px;
-  max-inline-size: 20rem;
+  grid-template-columns: 1em minmax(0, 1fr);
+  column-gap: var(--hp-space-2);
+  align-items: baseline;
+  padding-block: 2px;
+  line-height: var(--hp-leading-snug);
+  break-inside: avoid;
 }
 
-.legend .muted {
-  font-size: var(--hp-text-xs);
+/* The mark is an SVG with no baseline: centre it on the first line of text,
+   so it stays beside the name when a note wraps. */
+.legend li .mark {
+  align-self: start;
+  margin-block-start: calc((1lh - 1em) / 2);
+  color: var(--ink, currentColor);
+}
+
+.legend-name {
+  color: var(--ink, currentColor);
+  font-weight: var(--hp-weight-medium);
+}
+
+.legend li[data-group='pass'] .legend-name {
+  color: var(--hp-color-fg);
+}
+
+.legend-note {
+  color: var(--hp-color-fg-muted);
 }
 
 /* ---- Windows used here ---------------------------------------------------- */
@@ -942,8 +981,7 @@ a.cell:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-header nav a,
-  a.cell {
+  .site-header nav a {
     transition: none;
   }
 }
