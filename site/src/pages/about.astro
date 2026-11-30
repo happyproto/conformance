@@ -11,7 +11,7 @@ const REPO = 'https://github.com/happyproto/spaces-conformance'
 const SPEC = 'https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data'
 const states: { group: Group; label?: string; scored: string; text: string }[] = [
   { group: 'pass', scored: 'Passes', text: 'It does what the spec says.' },
-  { group: 'deviation', scored: 'Fails', text: 'It fails in exactly the way the project’s list of known gaps says it will.' },
+  { group: 'deviation', scored: 'Fails', text: 'It fails the way the project’s list of known gaps says it will.' },
   { group: 'fail', scored: 'Fails', text: 'It fails, and nobody has listed it.' },
   { group: 'fail', label: 'deviation changed', scored: 'Fails', text: 'It’s on the list, but it failed differently than the list says, so it’s treated as new.' },
   { group: 'pass', label: 'fixed, still listed', scored: 'Passes', text: 'It passes now, so it can come off the list.' },
