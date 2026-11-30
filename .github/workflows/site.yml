@@ -131,17 +131,18 @@ jobs:
           WISPCTL_APP_PASSWORD: ${{ secrets.WISP_APP_PASSWORD }}
           SHA: ${{ github.event.pull_request.head.sha }}
 
-      # wispctl deploys the preview as site pr-<sha7> on the account, which
-      # sites.wisp.place always serves. The pr-<sha7>-<claim>.preview.wisp.place
-      # name works only once the claim label is registered with wisp.
+      # wispctl deploys the preview as site pr-<sha7> on the account. It's
+      # served at pr-<sha7>-<claim>.preview.wisp.place, under the account's
+      # claimed preview label, and always at sites.wisp.place.
       - name: Post the preview URL
         env:
           GH_TOKEN: ${{ github.token }}
           WISP_HANDLE: ${{ vars.WISP_HANDLE }}
+          WISP_PREVIEW_CLAIM: ${{ vars.WISP_PREVIEW_CLAIM }}
           SHA: ${{ github.event.pull_request.head.sha }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Preview of ${SHA:0:7}: https://sites.wisp.place/${WISP_HANDLE}/pr-${SHA:0:7}/"
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Preview of ${SHA:0:7}: https://pr-${SHA:0:7}-${WISP_PREVIEW_CLAIM}.preview.wisp.place/ (also https://sites.wisp.place/${WISP_HANDLE}/pr-${SHA:0:7}/)"
 
   deploy:
     needs: build
