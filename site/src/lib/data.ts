@@ -59,6 +59,16 @@ export const latestRuns = (impl: Impl) =>
     .sort(([a], [b]) => (a < b ? 1 : -1))
     .map(([revision, run]) => ({ revision, run: run as RunView }))
 
+/**
+ * The one run the grid shows for an implementation: its run at the first
+ * revision its manifest claims (the one nightly grades), else its newest.
+ * Runs at other revisions stay on the implementation's page.
+ */
+export const gridRun = (impl: Impl) => {
+  const runs = latestRuns(impl)
+  return impl.spec_revisions.map((rev) => runs.find((r) => r.revision === rev)).find(Boolean) ?? runs[0]
+}
+
 export const assertionHref = (id: string) => `/assertion/${id}/`
 export const implHref = (id: string) => `/impl/${id}/`
 

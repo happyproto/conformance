@@ -1,13 +1,16 @@
 ---
-// The grid (design ch. 8.1): each implementation's newest run, one row per
-// implementation and revision, one column per suite. A cell counts the rows
-// that run graded in that suite: how many passed, and what didn't.
+// The grid (design ch. 8.1): one column per implementation (gridRun), one row
+// per suite. A cell counts the rows that run graded in that suite: how many
+// passed, and what didn't.
 import Base from '../layouts/Base.astro'
 import Mark from '../components/Mark.astro'
 import Meter from '../components/Meter.astro'
-import { data, day, graded, GROUP_LABEL, implHref, KIND_LABEL, latestRuns, type Group } from '../lib/data'
+import { data, day, graded, GROUP_LABEL, gridRun, implHref, type Group } from '../lib/data'
 
-const rows = data.implementations.flatMap((impl) => latestRuns(impl).map(({ revision, run }) => ({ impl, revision, run })))
+const rows = data.implementations.flatMap((impl) => {
+  const shown = gridRun(impl)
+  return shown ? [{ impl, ...shown }] : []
+})
 const notes: Group[] = ['deviation', 'fail', 'provisional', 'error']
 const legend: { group: Group; text: string }[] = [
   { group: 'pass', text: 'Does what the spec says.' },
