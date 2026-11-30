@@ -351,7 +351,9 @@ const site = {
   generated: {
     store_updated_at: latest.updated_at,
     suite_commits: [...new Set([...views.values()].map((v) => v.suite_commit))],
-    revisions: revisionKeys.map((k) => ({ key: k, commit: revisions.revisions[k].commit, lexicons: revisions.revisions[k].lexicons.commit, url: specUrl(k) })),
+    // Only the revisions some shown run was graded at: a newly pinned revision
+    // nobody has run yet isn't one the results were tested against.
+    revisions: revisionKeys.filter((k) => implementations.some((i) => k in i.latest)).map((k) => ({ key: k, commit: revisions.revisions[k].commit, lexicons: revisions.revisions[k].lexicons.commit, url: specUrl(k) })),
   },
   suites: SUITES,
   implementations,
