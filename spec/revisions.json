@@ -39,6 +39,19 @@
         "commit": "d4def6e9f521896ed8222f576d54923d00b5fbeb",
         "sha256": "1c24342601734f37cda137372e3c4488ef52b2bfd1b37c54c83fd71da4c6bf23"
       }
+    },
+    "2026-11-30": {
+      "proposal": "0016",
+      "repo": "bluesky-social/proposals",
+      "commit": "1363bfcc5a2a6a2fc872cfd95087e3f8265cc506",
+      "path": "0016-permissioned-data/README.md",
+      "sha256": "4122986f406272e4fc5298195f4018fdf512bc77a0fe6538c8e7c17084b41a15",
+      "lexicons": {
+        "repo": "bluesky-social/atproto",
+        "ref": "pull/5187",
+        "commit": "d4def6e9f521896ed8222f576d54923d00b5fbeb",
+        "sha256": "1c24342601734f37cda137372e3c4488ef52b2bfd1b37c54c83fd71da4c6bf23"
+      }
     }
   }
 }

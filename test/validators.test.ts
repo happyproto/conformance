@@ -20,6 +20,8 @@ const G1 = '2026-10-29';
 const G2 = '2026-11-12';
 // The first revision after G2: the at:space/ URI change (proposals#146).
 const G3 = '2026-11-25';
+// The legacy-sessions text (proposals#149).
+const G4 = '2026-11-30';
 
 beforeAll(async () => {
   spec = await loadSpecText(revisions.revisions[revisions.default]);
@@ -236,7 +238,7 @@ describe('revisions', () => {
     const listRepoOps = { section: '#incremental-sync', quote: g1Quote, basis: ['keyword' as const], suite: 'mac', areas: ['mac' as const] };
     const g2Section = '#commit-mac';
     expect(plainText(texts.get(G1)!.text).includes(plainText(g1Quote))).toBe(true);
-    expect(msgs(row(listRepoOps))).toEqual([G2, G3].map((g) => `test.row@${g}: quote not found verbatim in revision ${g}`));
+    expect(msgs(row(listRepoOps))).toEqual([G2, G3, G4].map((g) => `test.row@${g}: quote not found verbatim in revision ${g}`));
     expect(msgs(row({ ...listRepoOps, until: G1 }))).toEqual([]);
     expect(msgs(row({ ...listRepoOps, variants: { [G2]: { quote: g2Quote, section: g2Section, basis: ['definition'] } } }))).toEqual([]);
   });
@@ -244,7 +246,7 @@ describe('revisions', () => {
   it('refuses an until that drops a row whose citation still holds later, unless it says why', () => {
     const msgs = (a: Assertion) => validateCatalogue(catalogueOf(a), 'f', texts, revKeys).map((x) => x.message);
     const crud = cat.assertions.find((a) => a.id === 'records.crud-roundtrip')!;
-    expect(msgs({ ...crud, until: G1 })).toEqual([`until ${G1}, but its quote, section and lexicons still hold at ${G2}, ${G3}: give it a variant, or an ended reason`]);
+    expect(msgs({ ...crud, until: G1 })).toEqual([`until ${G1}, but its quote, section and lexicons still hold at ${G2}, ${G3}, ${G4}: give it a variant, or an ended reason`]);
     expect(msgs({ ...crud, until: G1, ended: 'test: retired on purpose' })).toEqual([]);
     const listRepoOps = row({ section: '#incremental-sync', quote: g1Quote, basis: ['keyword'], suite: 'mac', areas: ['mac'] });
     expect(msgs({ ...listRepoOps, until: G1, ended: 'not needed' })).toEqual(['ended is only for an until whose citation still holds at a later revision']);
@@ -253,7 +255,7 @@ describe('revisions', () => {
   it('checks lexicons at each revision against that revision\'s pins', () => {
     const lexRow = (over: Partial<Assertion>) => row({ basis: ['lexicon'], quote: undefined, section: undefined, suite: 'writer-set', areas: [], ...over });
     const msgs = (a: Assertion) => validateCatalogue(catalogueOf(a), 'f', texts, revKeys).map((x) => x.message);
-    expect(msgs(lexRow({ lexicon: 'com.atproto.space.listRepos' }))).toEqual([G2, G3].map((g) => `lexicon com.atproto.space.listRepos is not in the lexicons pinned for ${g}`));
+    expect(msgs(lexRow({ lexicon: 'com.atproto.space.listRepos' }))).toEqual([G2, G3, G4].map((g) => `lexicon com.atproto.space.listRepos is not in the lexicons pinned for ${g}`));
     expect(msgs(lexRow({ lexicon: 'com.atproto.space.listRepos', variants: { [G2]: { lexicon: 'com.atproto.space.listWriters' } } }))).toEqual([]);
   });
 

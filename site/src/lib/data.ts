@@ -25,6 +25,7 @@ export const REVISION_LABEL: Record<string, string> = {
   '2026-10-29': 'first graded text',
   '2026-11-12': 'Release 11/12',
   '2026-11-25': 'at:space/ URIs',
+  '2026-11-30': 'legacy sessions',
 }
 
 export const GROUP_LABEL: Record<Group, string> = {

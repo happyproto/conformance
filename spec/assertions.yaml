@@ -1091,6 +1091,20 @@ assertions:
 
   # --- scopes ------------------------------------------------------------------
 
+  - id: scope.app-password-session-refused
+    suite: scopes
+    section: "#legacy-sessions"
+    since: "2026-11-30"
+    quote: >-
+      A PDS should not accept sessions created with an app password.
+    level: should
+    basis: [keyword]
+    roles: [pds]
+    areas: []
+    checks: >-
+      A space write (createRecord into the account's own space) with a session created from an app
+      password is refused, while the same write with the account's usual session succeeds.
+
   - id: scope.authority-self
     suite: scopes
     section: "#oauth-scopes"
