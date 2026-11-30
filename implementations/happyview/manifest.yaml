@@ -7,9 +7,9 @@ image:
   pin: HAPPYVIEW_IMAGE
   dispatch_target: happyview
   platforms: [linux/amd64, linux/arm64]
-# 3.0.0-beta.14 predates HappyView's 2026-11-12 support (#467), so it claims
-# only the Oct 29 revision. The pin bump to the first release with #467 adds it.
-spec_revisions: ["2026-10-29"]
+# 3.0.0-beta.36 writes at:space/ URIs (proposals#146), so it claims
+# 2026-11-25 first, then the two earlier revisions its deviation list covers.
+spec_revisions: ["2026-11-25", "2026-11-12", "2026-10-29"]
 roles: [space-host, repo-host]
 profile: bespoke-space-host
 capabilities:
