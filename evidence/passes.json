@@ -10,6 +10,9 @@
       "revision": "2026-11-12",
       "slow": true,
       "stale_passes": [
+        "cred.foreign-authority-accepted",
+        "cred.revocation-idempotent",
+        "cred.revoked-jti-rejected",
         "deletion.credential-error",
         "deletion.notify-retry",
         "deletion.notify-space-deleted",
@@ -36,6 +39,9 @@
       "revision": "2026-10-29",
       "slow": true,
       "stale_passes": [
+        "cred.foreign-authority-accepted",
+        "cred.revocation-idempotent",
+        "cred.revoked-jti-rejected",
         "deletion.notify-retry",
         "deletion.notify-space-deleted",
         "policy.create-get-roundtrip",
@@ -60,6 +66,9 @@
       "revision": "2026-10-29",
       "slow": true,
       "stale_passes": [
+        "cred.foreign-authority-accepted",
+        "cred.revocation-idempotent",
+        "cred.revoked-jti-rejected",
         "writers.list-repos",
         "writers.list-repos-since-space-rev",
         "writers.notify-write-forwarded",
@@ -77,6 +86,9 @@
       "revision": "2026-11-12",
       "slow": true,
       "stale_passes": [
+        "cred.foreign-authority-accepted",
+        "cred.revocation-idempotent",
+        "cred.revoked-jti-rejected",
         "deletion.credential-error",
         "deletion.notify-retry",
         "deletion.notify-space-deleted",
@@ -147,18 +159,6 @@
     "2026-10-29": {
       "cred.delegation-token-kid-enforced": [
         "happyview",
-        "pdsjs"
-      ],
-      "cred.foreign-authority-accepted": [
-        "atproto-pds",
-        "pdsjs"
-      ],
-      "cred.revocation-idempotent": [
-        "atproto-pds",
-        "pdsjs"
-      ],
-      "cred.revoked-jti-rejected": [
-        "atproto-pds",
         "pdsjs"
       ],
       "digest.cid-drisl-plain": [
@@ -270,18 +270,6 @@
       ]
     },
     "2026-11-12": {
-      "cred.foreign-authority-accepted": [
-        "reference",
-        "zds"
-      ],
-      "cred.revocation-idempotent": [
-        "reference",
-        "zds"
-      ],
-      "cred.revoked-jti-rejected": [
-        "reference",
-        "zds"
-      ],
       "digest.cid-drisl-plain": [
         "reference",
         "zds"

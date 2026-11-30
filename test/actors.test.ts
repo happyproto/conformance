@@ -340,8 +340,9 @@ describe('the foreign authority', () => {
 
   it('mints a space credential a host can verify, bound to the syncer key', () => {
     const a = new ForeignAuthority('did:plc:harness-authority', authorityKey('unit'));
-    const space = a.space('com.example.conformance.space', 'k1');
-    expect(space).toBe('at://did:plc:harness-authority/space/com.example.conformance.space/k1');
+    expect(a.space('com.example.conformance.space', '2026-11-12', 'k1')).toBe('at://did:plc:harness-authority/space/com.example.conformance.space/k1');
+    const space = a.space('com.example.conformance.space', '2026-11-25', 'k1');
+    expect(space).toBe('at:space/did:plc:harness-authority/com.example.conformance.space/k1');
     const cnf = generate('p256');
     const c = a.credential(space, cnf, { jti: 'j-1', ttlSec: 120 });
     const jwt = decodeJwt(c.token);

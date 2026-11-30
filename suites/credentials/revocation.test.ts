@@ -38,7 +38,7 @@ function minted(authority: ForeignAuthority, space: string) {
 async function foreignRepo(ctx: RunContext) {
   const authority = await foreignAuthority(ctx, receiver());
   const { owner } = await ownerSpace(ctx);
-  const space = authority.space(SPACE_TYPE);
+  const space = authority.space(SPACE_TYPE, ctx.revision);
   setupOk('createRecord into a space under a foreign authority', await writes({ ctx, owner, space }).create(note('revocable')));
   return { authority, owner, space, c1: minted(authority, space), c2: minted(authority, space) };
 }

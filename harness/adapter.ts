@@ -51,6 +51,6 @@ export interface Adapter {
   /** What this run used for setup. Called by the reporter after the suites ran. */
   setupMode(manifest: Manifest): SetupMode;
   provisionAccount(ctx: StackCtx, name: string): Promise<Account>;
-  /** Create a space owned by `owner` and return its at:// URI. */
+  /** Create a space owned by `owner` and return its URI. */
   createSpace(ctx: StackCtx, owner: Account, spaceType: string, policy: Policy): Promise<string>;
 }

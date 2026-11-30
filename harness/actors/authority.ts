@@ -32,6 +32,9 @@ export interface MintedCredential {
   exp: number;
 }
 
+/** The first revision whose space URIs are `at:space/` (proposals#146). */
+export const AT_SPACE_REVISION = '2026-11-25';
+
 export class ForeignAuthority {
   readonly did: string;
   readonly key: KeyPair;
@@ -52,9 +55,12 @@ export class ForeignAuthority {
     return new ForeignAuthority(did, key);
   }
 
-  /** A space under this authority. */
-  space(spaceType: string, skey = hex(randomBytes(6))): string {
-    return `at://${this.did}/space/${spaceType}/${skey}`;
+  /**
+   * A space under this authority, in the form the graded revision writes:
+   * `at:space/` from 2026-11-25 (proposals#146), `at://.../space/` before.
+   */
+  space(spaceType: string, revision: string, skey = hex(randomBytes(6))): string {
+    return revision >= AT_SPACE_REVISION ? `at:space/${this.did}/${spaceType}/${skey}` : `at://${this.did}/space/${spaceType}/${skey}`;
   }
 
   /** A space credential for `space`, bound to `cnf` (#space-credential). */
