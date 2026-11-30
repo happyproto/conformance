@@ -67,14 +67,16 @@ const g = data.generated
         <slot />
       </main>
       <footer class="site-footer hp-rule">
-        <p>
-          Tested against Proposal 0016 at{' '}
-          {g.revisions.map((r, i) => (
-            <>{i > 0 && (i === g.revisions.length - 1 ? (i > 1 ? ', and ' : ' and ') : ', ')}<a class="hp-link" href={r.url}>{r.key}</a> ({REVISION_LABEL[r.key] ? <>{REVISION_LABEL[r.key]}, </> : null}<code>{r.commit.slice(0, 10)}</code>)</>
-          ))}.
-          Suite {g.suite_commits.length === 1 ? 'commit' : 'commits'} {g.suite_commits.map((c, i) => <>{i > 0 && ', '}<code>{c}</code></>)}.
-          Last run {day(g.store_updated_at)}.
-        </p>
+        {g.revisions.length > 0 && (
+          <p>
+            Tested against Proposal 0016 at{' '}
+            {g.revisions.map((r, i) => (
+              <>{i > 0 && (i === g.revisions.length - 1 ? (i > 1 ? ', and ' : ' and ') : ', ')}<a class="hp-link" href={r.url}>{r.key}</a> ({REVISION_LABEL[r.key] ? <>{REVISION_LABEL[r.key]}, </> : null}<code>{r.commit.slice(0, 10)}</code>)</>
+            ))}.
+            Suite {g.suite_commits.length === 1 ? 'commit' : 'commits'} {g.suite_commits.map((c, i) => <>{i > 0 && ', '}<code>{c}</code></>)}.
+            Last run {day(g.store_updated_at)}.
+          </p>
+        )}
         <p>
           Run by <a class="hp-link" href="https://happyproto.at/">HappyProto</a>.
           The tests, every raw result and each project&rsquo;s list of known gaps are public in{' '}
