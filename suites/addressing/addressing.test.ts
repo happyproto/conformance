@@ -3,9 +3,10 @@
 // (proposals#146) it is `at:space/{spaceDid}/{spaceType}/{skey}`, and there
 // is no `at://` form. Each row checks the form of the revision it grades.
 
-import { assertion, fail } from '../../harness/assert.ts';
+import { assertion, fail, pending } from '../../harness/assert.ts';
 import { AT_SPACE_REVISION } from '../../harness/actors/authority.ts';
 import type { RunContext } from '../../harness/context.ts';
+import { requestedMode } from '../../harness/setup.ts';
 import { COLLECTION, ownerSpace, xrpcUrl } from '../fixtures.ts';
 import { freshRepo, note, setupWrites, writes } from '../repo.ts';
 
@@ -33,6 +34,8 @@ function expected(ctx: RunContext, s: { did: string; type: string; skey: string 
 
 assertion('addressing.space-uri-scheme', async (ctx) => {
   const { space } = await ownerSpace(ctx);
+  // Only space.createSpace is graded: simplespace.createSpace is a pre-0016 setup path.
+  if (requestedMode(ctx.manifest) === 'simplespace') pending('this run creates spaces through simplespace.createSpace, not space.createSpace');
   const evidence = { space };
   if (!space.startsWith('at:space/')) fail(`createSpace returned the space as ${space.slice(0, 200)}, not an at:space/ URI`, evidence);
   const s = spaceParts(space);
@@ -55,5 +58,5 @@ assertion('addressing.record-uri-shape', async (ctx) => {
 
   const g = await owner.auth.request('GET', xrpcUrl(owner.repoHost, 'com.atproto.space.getRecord', { space, repo: owner.did, collection: COLLECTION, rkey: 'listed' }));
   if (g.status !== 200) fail(`getRecord answered ${g.status}`, { body: JSON.stringify(g.body).slice(0, 1000) });
-  if (g.body?.uri !== undefined && g.body.uri !== want('listed')) fail(`getRecord returned uri ${String(g.body.uri).slice(0, 300)}, not ${form}`, { got: String(g.body.uri), want: want('listed') });
+  if (g.body?.uri !== want('listed')) fail(`getRecord returned uri ${String(g.body.uri).slice(0, 300)}, not ${form}`, { got: String(g.body.uri), want: want('listed') });
 });
