@@ -397,8 +397,37 @@ section + section {
 }
 
 .grid-scroll {
+  /* The sticky suite column's width: 9rem by CSS, measured by the script
+     below once the table is laid out. */
+  --sticky: 9rem;
+  --fade: 2.5rem;
+  --fade-start: 0px;
+  --fade-end: 0px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+  /* Scrolling a focused cell into view keeps it clear of the sticky column
+     and its fade on one side, and of the fade on the other. */
+  scroll-padding-inline: calc(var(--sticky) + var(--fade)) var(--fade);
+  /* Edge fades, where there's more to scroll that way. The left fade starts
+     after the sticky column, which never fades. The script below sets the
+     data attributes from the scroll position; without it there are no fades,
+     and the grid still scrolls. */
+  mask-image: linear-gradient(
+    to right,
+    #000 0 var(--sticky),
+    transparent var(--sticky),
+    #000 calc(var(--sticky) + var(--fade-start)),
+    #000 calc(100% - var(--fade-end)),
+    transparent 100%
+  );
+}
+
+.grid-scroll[data-more-start] {
+  --fade-start: var(--fade);
+}
+
+.grid-scroll[data-more-end] {
+  --fade-end: var(--fade);
 }
 
 .grid-scroll:focus-visible {

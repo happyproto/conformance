@@ -148,4 +148,21 @@ const suiteCount = data.suites.length
     </section>
   )}
   <style is:inline set:html={columnHighlight}></style>
+  <script>
+    // Edge fades on the grid: mark which ends have more to scroll to.
+    for (const el of document.querySelectorAll<HTMLElement>('.grid-scroll')) {
+      const sticky = el.querySelector<HTMLElement>('.suite-col')
+      const update = () => {
+        // The fade starts where the sticky column really ends, which the
+        // table's layout decides, not the CSS width alone.
+        if (sticky) el.style.setProperty('--sticky', `${sticky.offsetWidth}px`)
+        const max = el.scrollWidth - el.clientWidth
+        el.toggleAttribute('data-more-start', el.scrollLeft > 1)
+        el.toggleAttribute('data-more-end', el.scrollLeft < max - 1)
+      }
+      el.addEventListener('scroll', update, { passive: true })
+      new ResizeObserver(update).observe(el)
+      update()
+    }
+  </script>
 </Base>
