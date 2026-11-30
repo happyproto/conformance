@@ -16,7 +16,8 @@ name: Candidate
 #
 # Pushes, the pin PR and the issue use a token for the happyproto-infra-bump
 # GitHub App when vars.INFRA_APP_CLIENT_ID is set, so a pin PR starts CI.
-# Without it they fall back to GITHUB_TOKEN, whose PRs start no workflows.
+# Without it, or if minting fails, they fall back to GITHUB_TOKEN, whose PRs
+# start no workflows.
 
 permissions:
   contents: read
