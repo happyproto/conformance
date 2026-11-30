@@ -46,6 +46,7 @@ Each basis must also hold on its own:
 |---|---|---|---|
 | `2026-10-29` | `701ef9c6be` | atproto `98ef3a6b` | The Oct 29 names (`getSpaceCredential`, `putMember`, `notifyWrite`, `Atproto-Space-Want-Mac`) |
 | `2026-11-12` | `2755e73a31` ("Release 11/12", #143) | atproto `d4def6e9` | The settled names (`authorizeSpaceSync`, `putMembers`, `notifyRepoUpdate`, RFC 9421 MACs) |
+| `2026-11-25` | `1831b5db05` ("Update URI scheme", #146) | atproto `d4def6e9` | The settled names, with `at:space/` URIs. There is no `at://` form of a space URI |
 
 How rows span revisions:
 - **One id across revisions.** A row keeps its id while it checks the same thing. Its own fields read as of its first revision: `since`, or the catalogue's base `revision`.

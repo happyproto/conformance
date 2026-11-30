@@ -19,8 +19,30 @@ assertions:
     roles: [repo-host, pds]
     areas: []
     checks: >-
-      Records from listRecords and getRecord, and URIs from createRecord, have the shape
+      The URIs createRecord and getRecord return have the shape
       at://{spaceDid}/space/{spaceType}/{skey}/{authorDid}/{collection}/{rkey}.
+    variants:
+      "2026-11-25":
+        quote: >-
+          A space URI references either a **space** (segments through `skey`) or a **record in a
+          space** (all segments through `rkey`).
+        checks: >-
+          The URIs createRecord and getRecord return have the shape
+          at:space/{spaceDid}/{spaceType}/{skey}/{authorDid}/{collection}/{rkey}.
+
+  - id: addressing.space-uri-scheme
+    suite: addressing
+    section: "#addressing"
+    since: "2026-11-25"
+    quote: >-
+      There is no `at://` form of a space URI.
+    level: must
+    basis: [definition]
+    roles: [space-host, pds]
+    areas: []
+    checks: >-
+      createSpace returns the space as at:space/{spaceDid}/{spaceType}/{skey}, with a DID as
+      spaceDid.
 
   - id: addressing.skey-limits
     suite: addressing

@@ -115,7 +115,7 @@ export function methodMissing(r: HttpResponse): boolean {
 }
 
 /**
- * The created space's at:// URI: `uri` in the Oct 22 and Oct 29 responses,
+ * The created space's URI: `uri` in the Oct 22 and Oct 29 responses,
  * `space` from 2026-11-12 on. Setup takes either, whatever revision is graded.
  */
 const createdSpace = (r: HttpResponse): string | undefined =>
@@ -136,7 +136,7 @@ async function simplespace(baseUrl: string, owner: Account, spaceType: string, s
   });
 }
 
-/** Create a space in the run's mode and return its at:// URI. */
+/** Create a space in the run's mode and return its URI. */
 export function createSpace(manifest: Manifest, baseUrl: string, owner: Account, spaceType: string, policy: Policy): Promise<string> {
   const mode = requestedMode(manifest);
   return setup(`createSpace (${mode})`, async () => {
