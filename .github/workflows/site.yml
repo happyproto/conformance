@@ -150,7 +150,7 @@ jobs:
       vars.WISP_SITE != '' && github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled')
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Not site-deploy: that's the workflow-level group of every non-PR run,
     # and a job can't wait on its own run's group (GitHub fails the job at
     # once, as a deadlock).
@@ -174,18 +174,23 @@ jobs:
           WISPCTL_APP_PASSWORD: ${{ secrets.WISP_APP_PASSWORD }}
 
       # The live page carries the newest run's time the build saw (the
-      # conformance-updated meta tag). Retries cover the CDN catching up.
+      # conformance-updated meta tag). wisp.place can serve an empty page for
+      # a minute or more after a deploy, so the check backs off for five to
+      # seven minutes and passes as soon as the meta matches.
       - name: Smoke check
         if: vars.SITE_URL != ''
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
           expected=$(grep -o '<meta name="conformance-updated" content="[^"]*"' dist/index.html | sed 's/.*content="//; s/"$//')
-          for attempt in 1 2 3 4 5 6; do
-            live=$(curl -sS --max-time 15 "$SITE_URL/" | grep -o '<meta name="conformance-updated" content="[^"]*"' | sed 's/.*content="//; s/"$//' || true)
+          [ -n "$expected" ] || { echo "::error::dist/index.html has no conformance-updated meta"; exit 1; }
+          attempt=0
+          for wait in 0 10 15 20 30 45 60 60 60; do
+            sleep "$wait"
+            attempt=$((attempt + 1))
+            live=$(curl -sS --max-time 15 -H 'Cache-Control: no-cache' "$SITE_URL/?smoke=$GITHUB_RUN_ID-$attempt" | grep -o '<meta name="conformance-updated" content="[^"]*"' | sed 's/.*content="//; s/"$//' || true)
             echo "Attempt $attempt: live '$live', built '$expected'"
-            [ -n "$expected" ] && [ "$live" = "$expected" ] && exit 0
-            sleep 10
+            [ "$live" = "$expected" ] && exit 0
           done
           echo "::error::$SITE_URL/ doesn't show the newest run the build saw ($expected)"
           exit 1
