@@ -3,6 +3,25 @@
   "implementation": "happyview",
   "runs": [
     {
+      "id": "2026-11-30T20-05-13Z-happyview-3369",
+      "path": "runs/happyview/2026/11/2026-11-30T20-05-13Z-happyview-3369.json",
+      "kind": "nightly",
+      "started_at": "2026-11-30T20:05:13.447Z",
+      "finished_at": "2026-11-30T20:05:53.649Z",
+      "revision": "2026-11-25",
+      "image": "ghcr.io/gamesgamesgamesgamesgames/happyview@sha256:52ac10f5b6eaf6ddc941cfb8e0cc1fc30318948cae3627fd111a2e3d55c49ad5",
+      "suite_commit": "a569c5bffc",
+      "slow": true,
+      "ci_url": "https://github.com/happyproto/spaces-conformance/actions/runs/46502142380",
+      "fingerprint": "sha256:692cd65bba4f00f83333617ea2f24f3ccd953a96955a7e414f9c97d70e57b513",
+      "counts": {
+        "pass": 32,
+        "fail": 9,
+        "error": 0,
+        "skip": 11
+      }
+    },
+    {
       "id": "2026-11-27T13-55-44Z-happyview-4594",
       "path": "runs/happyview/2026/11/2026-11-27T13-55-44Z-happyview-4594.json",
       "kind": "nightly",
