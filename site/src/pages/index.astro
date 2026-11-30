@@ -114,9 +114,9 @@ const suiteCount = data.suites.length
         </div>
         <ul class="legend" aria-label="What the states mean">
           {legend.map((l) => (
-            <li>
-              <span class="state" data-group={l.group}><Mark group={l.group} />{GROUP_LABEL[l.group]}</span>
-              {l.text && <span class="muted">: {l.text}</span>}
+            <li data-group={l.group}>
+              <Mark group={l.group} />
+              <span><span class="legend-name">{GROUP_LABEL[l.group]}</span>{l.text && <span class="legend-note">: {l.text}</span>}</span>
             </li>
           ))}
         </ul>

@@ -569,12 +569,36 @@ a.cell:focus-visible {
 }
 
 .legend li {
+  /* The mark in a fixed 1em column, the words in one run of text beside it,
+     so names line up and a wrapped note hangs under the name, not the mark. */
+  display: grid;
+  grid-template-columns: 1em minmax(0, 1fr);
+  column-gap: var(--hp-space-2);
+  align-items: baseline;
   padding-block: 2px;
+  line-height: var(--hp-leading-snug);
   break-inside: avoid;
 }
 
-.legend .state {
-  display: inline-flex;
+/* The mark is an SVG with no baseline: centre it on the first line of text,
+   so it stays beside the name when a note wraps. */
+.legend li .mark {
+  align-self: start;
+  margin-block-start: calc((1lh - 1em) / 2);
+  color: var(--ink, currentColor);
+}
+
+.legend-name {
+  color: var(--ink, currentColor);
+  font-weight: var(--hp-weight-medium);
+}
+
+.legend li[data-group='pass'] .legend-name {
+  color: var(--hp-color-fg);
+}
+
+.legend-note {
+  color: var(--hp-color-fg-muted);
 }
 
 /* ---- Windows used here ---------------------------------------------------- */
