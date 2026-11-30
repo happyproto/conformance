@@ -7,7 +7,7 @@
 import Base from '../layouts/Base.astro'
 import Mark from '../components/Mark.astro'
 import Meter from '../components/Meter.astro'
-import { data, day, graded, GROUP_LABEL, gridRun, implHref, type Group } from '../lib/data'
+import { data, day, graded, GROUP_LABEL, gridRun, implHref, scored, type Group } from '../lib/data'
 
 const rows = data.implementations.flatMap((impl) => {
   const shown = gridRun(impl)
@@ -81,9 +81,9 @@ const suiteCount = data.suites.length
                   <th scope="row" class="suite-col">{s}</th>
                   {rows.map(({ impl, run }) => {
                     const t = run.bySuite[s]
-                    const n = graded(t)
+                    const n = scored(t)
                     const waiting = t.pending + t.untested
-                    if (n === 0)
+                    if (graded(t) === 0)
                       return (
                         <td>
                           <span class="cell-none">
@@ -94,7 +94,7 @@ const suiteCount = data.suites.length
                       )
                     return (
                       <td>
-                        <a class="cell" href={`${implHref(impl.id)}#suite-${s}`} aria-label={`${impl.name}, ${s}: ${t.pass} of ${n} tests pass${notes.filter((g) => t[g]).map((g) => `, ${t[g]} ${GROUP_LABEL[g]}`).join('')}`}>
+                        <a class="cell" href={`${implHref(impl.id)}#suite-${s}`} aria-label={`${impl.name}, ${s}: ${t.pass} of ${n} counted tests pass${notes.filter((g) => t[g]).map((g) => `, ${t[g]} ${GROUP_LABEL[g]}`).join('')}`}>
                           <span class="cell-figure">{t.pass}<span class="of">/{n}</span></span>
                           <Meter tally={t} />
                           {notes.some((g) => t[g]) && (

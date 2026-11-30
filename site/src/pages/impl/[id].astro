@@ -8,7 +8,7 @@ import Digest from '../../components/Digest.astro'
 import History from '../../components/History.astro'
 import Meter from '../../components/Meter.astro'
 import State from '../../components/State.astro'
-import { assertionHref, data, day, graded, KIND_LABEL, latestRuns, moment, pct, shortDigest, trackingUrl, type Impl, type Group } from '../../lib/data'
+import { assertionHref, data, day, graded, KIND_LABEL, scored, latestRuns, moment, pct, shortDigest, trackingUrl, type Impl, type Group } from '../../lib/data'
 
 export function getStaticPaths() {
   return data.implementations.map((impl) => ({ params: { id: impl.id }, props: { impl } }))
@@ -112,7 +112,7 @@ const order: Group[] = ['fail', 'deviation', 'provisional', 'error', 'pass', 'pe
                 </p>
               ) : (
                 <p>
-                  <Digest image={candidate.image} short /> passed {candidate.total.pass} of {graded(candidate.total)} tests.
+                  <Digest image={candidate.image} short /> passed {candidate.total.pass} of {scored(candidate.total)} counted tests.
                   {candidate.unexpected === 0 ? ' Nothing surprising, so we’ll switch to it once the pin PR merges.' : ` ${candidate.unexpected} ${candidate.unexpected === 1 ? 'result was' : 'results were'} unexpected, so we’re staying on the current image for now.`}
                   {candidate.ci_url && <> <a href={candidate.ci_url}>See the run</a>.</>}
                 </p>
@@ -167,7 +167,7 @@ const order: Group[] = ['fail', 'deviation', 'provisional', 'error', 'pass', 'pe
               <div class="suite-block" id={`suite-${s}`}>
                 <h3>
                   {s}
-                  <span class="muted">{graded(t) ? `${t.pass} of ${graded(t)} pass` : 'nothing tested yet'}{t.pending ? `, ${t.pending} pending` : ''}{t.untested ? `, ${t.untested} without a test yet` : ''}{t.na ? `, ${t.na} don’t apply` : ''}</span>
+                  <span class="muted">{graded(t) ? `${t.pass} of ${scored(t)} pass` : 'nothing tested yet'}{t.provisional ? `, ${t.provisional} provisional` : ''}{t.error ? `, ${t.error} ${t.error === 1 ? 'error' : 'errors'}` : ''}{t.pending ? `, ${t.pending} pending` : ''}{t.untested ? `, ${t.untested} without a test yet` : ''}{t.na ? `, ${t.na} don’t apply` : ''}</span>
                 </h3>
                 {graded(t) > 0 && <div style="max-inline-size: 16rem; margin-block-end: var(--hp-space-3)"><Meter tally={t} /></div>}
                 {rows.length > 0 && <div class="rows-wrap">
@@ -213,7 +213,7 @@ const order: Group[] = ['fail', 'deviation', 'provisional', 'error', 'pass', 'pe
                     <td>{h.ci_url ? <a href={h.ci_url}>{day(h.started_at)}</a> : day(h.started_at)}</td>
                     <td>{KIND_LABEL[h.kind]}</td>
                     <td><code title={h.image}>{shortDigest(h.image)}</code></td>
-                    <td style="font-variant-numeric: var(--hp-font-numeric)">{h.total.pass} of {graded(h.total)}</td>
+                    <td style="font-variant-numeric: var(--hp-font-numeric)">{h.total.pass} of {scored(h.total)}</td>
                   </tr>
                 ))}
               </tbody>
