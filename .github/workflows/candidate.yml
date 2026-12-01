@@ -16,7 +16,8 @@ name: Candidate
 #
 # Pushes, the pin PR and the issue use a token for the happyproto-infra-bump
 # GitHub App when vars.INFRA_APP_CLIENT_ID is set, so a pin PR starts CI.
-# Without it they fall back to GITHUB_TOKEN, whose PRs start no workflows.
+# Without it, or if minting fails, they fall back to GITHUB_TOKEN, whose PRs
+# start no workflows.
 
 permissions:
   contents: read
@@ -152,21 +153,26 @@ jobs:
 
       # A one-hour token for the happyproto-infra-bump GitHub App, made after
       # dependencies install, so no write token is around while they do. PRs
-      # it opens start CI, unlike GITHUB_TOKEN's. Without the App configured
-      # (a fork, or a repo without vars.INFRA_APP_CLIENT_ID), the steps below
-      # fall back to github.token.
+      # it opens start CI, unlike GITHUB_TOKEN's. With no owner or
+      # repositories given, the token covers only the repository running the
+      # job, so a fork with its own App works too. Without the App configured
+      # (vars.INFRA_APP_CLIENT_ID unset), or if minting fails, the steps below
+      # fall back to github.token, so results still publish.
       - name: App token
         id: app
         if: vars.INFRA_APP_CLIENT_ID != ''
+        continue-on-error: true
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
           client-id: ${{ vars.INFRA_APP_CLIENT_ID }}
           private-key: ${{ secrets.INFRA_APP_PRIVATE_KEY }}
-          owner: happyproto
-          repositories: spaces-conformance
           permission-contents: write
           permission-pull-requests: write
           permission-issues: write
+
+      - name: Warn on the github.token fallback
+        if: vars.INFRA_APP_CLIENT_ID != '' && steps.app.outcome == 'failure'
+        run: echo "::warning title=App token::couldn't mint a happyproto-infra-bump token, so this job falls back to github.token (PRs it opens start no CI). Check INFRA_APP_PRIVATE_KEY and the App's permissions on this repository."
 
       - name: Allow pushes
         env:
