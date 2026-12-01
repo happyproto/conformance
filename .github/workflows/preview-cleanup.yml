@@ -97,20 +97,29 @@ jobs:
             pr)
               : "${PR:?}"
               # Every SHA this pull request had a preview for: the preview comments, its
-              # commits, and the heads that force-pushes replaced.
+              # commits, and the heads that force-pushes replaced. A failed fetch fails
+              # the job, rather than deleting less than it should and passing.
+              # Only the preview job's own comments count: anyone can comment on a public
+              # pull request. The comments cover every preview deployed, including any
+              # past GitHub's cap of 250 commits per pull request.
+              comments=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" \
+                --jq '.[] | select(.user.login == "github-actions[bot]") | .body')
+              commits=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/commits" --jq '.[].sha[0:7]')
+              # shellcheck disable=SC2016 # the GraphQL variables are GraphQL's, not the shell's
+              pushed=$(gh api graphql --paginate -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -F pr="$PR" -f query='
+                query($owner: String!, $name: String!, $pr: Int!, $endCursor: String) {
+                  repository(owner: $owner, name: $name) {
+                    pullRequest(number: $pr) {
+                      timelineItems(itemTypes: [HEAD_REF_FORCE_PUSHED_EVENT], first: 100, after: $endCursor) {
+                        nodes { ... on HeadRefForcePushedEvent { beforeCommit { oid } afterCommit { oid } } }
+                        pageInfo { hasNextPage endCursor }
+                      }
+                    }
+                  }
+                }' --jq '.data.repository.pullRequest.timelineItems.nodes[] | (.beforeCommit.oid // empty), (.afterCommit.oid // empty) | .[0:7]')
               shas=$(
-                {
-                  # Only the preview job's own comments: anyone can comment on a public PR.
-                  gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | grep -oE 'Preview of [0-9a-f]{7}' | awk '{print $3}' || true
-                  gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/commits" --jq '.[].sha[0:7]'
-                  # shellcheck disable=SC2016 # the GraphQL variables are GraphQL's, not the shell's
-            gh api graphql -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -F pr="$PR" -f query='
-                    query($owner: String!, $name: String!, $pr: Int!) {
-                      repository(owner: $owner, name: $name) { pullRequest(number: $pr) {
-                        timelineItems(itemTypes: [HEAD_REF_FORCE_PUSHED_EVENT], first: 100) {
-                          nodes { ... on HeadRefForcePushedEvent { beforeCommit { oid } afterCommit { oid } } } } } } }' \
-                    --jq '.data.repository.pullRequest.timelineItems.nodes[] | (.beforeCommit.oid // empty), (.afterCommit.oid // empty) | .[0:7]'
-                } | sort -u
+                { grep -oE 'Preview of [0-9a-f]{7}' <<<"$comments" | awk '{print $3}'; echo "$commits"; echo "$pushed"; } \
+                  | grep -E '^[0-9a-f]{7}$' | sort -u || true
               )
               for sha in $shas; do
                 name="pr-${sha}"
