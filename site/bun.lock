@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "spaces-conformance-site",
+      "name": "conformance-site",
       "dependencies": {
         "@happyview/design-system": "1.3.0",
         "astro": "7.3.6",

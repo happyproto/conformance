@@ -1,5 +1,5 @@
 {
-  "name": "spaces-conformance",
+  "name": "conformance",
   "private": true,
   "type": "module",
   "description": "An over-the-wire conformance suite for atproto spaces (Proposal 0016).",

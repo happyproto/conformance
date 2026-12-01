@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './schema.ts';
 
-export const USER_AGENT = 'spaces-conformance (+https://github.com/happyproto/spaces-conformance)';
+export const USER_AGENT = 'conformance (+https://github.com/happyproto/conformance)';
 
 export interface Revision {
   proposal: string;

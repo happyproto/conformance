@@ -87,7 +87,7 @@ const order: Group[] = ['fail', 'deviation', 'provisional', 'error', 'pass', 'pe
             <div><dt>Source revision</dt><dd>{run.source_revision ? <code>{run.source_revision.slice(0, 12)}</code> : <span class="muted">not recorded</span>}</dd></div>
             <div><dt>Run</dt><dd>{runLink(run) ? <a href={runLink(run)!}>CI run and logs</a> : <span class="muted">Run locally, so there&rsquo;s no CI log</span>}</dd></div>
             <div><dt>Run id</dt><dd><code>{run.id}</code></dd></div>
-            <div><dt>Suite commit</dt><dd><a href={`https://github.com/happyproto/spaces-conformance/tree/${run.suite_commit}`}><code>{run.suite_commit}</code></a></dd></div>
+            <div><dt>Suite commit</dt><dd><a href={`https://github.com/happyproto/conformance/tree/${run.suite_commit}`}><code>{run.suite_commit}</code></a></dd></div>
             {run.fingerprint && <div><dt>Fingerprint</dt><dd><code title={run.fingerprint}>{run.fingerprint.slice(7, 19)}</code></dd></div>}
             <div><dt>Setup</dt><dd>spaces {run.setup_mode.spaces}, accounts {run.setup_mode.accounts}, writes by {run.write_auth}</dd></div>
             <div><dt>Also in the stack</dt><dd>{run.peers.map((p, i) => <>{i > 0 && ', '}{p.id}{p.as ? ` as ${p.as}` : ''} <Digest image={p.image} short /></>)}</dd></div>

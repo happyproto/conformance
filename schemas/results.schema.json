@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/happyproto/spaces-conformance/schemas/results.schema.json",
+  "$id": "https://github.com/happyproto/conformance/schemas/results.schema.json",
   "title": "Run results",
   "description": "One run's result file (design ch. 7.1). Statuses are raw; display states are derived and never stored.",
   "type": "object",

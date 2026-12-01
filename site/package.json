@@ -1,5 +1,5 @@
 {
-  "name": "spaces-conformance-site",
+  "name": "conformance-site",
   "private": true,
   "type": "module",
   "description": "The results site: static Astro, built from the results branch (design ch. 8).",

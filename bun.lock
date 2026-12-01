@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "spaces-conformance",
+      "name": "conformance",
       "dependencies": {
         "@atcute/multibase": "1.2.5",
         "@noble/curves": "2.4.0",

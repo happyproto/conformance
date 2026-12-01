@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/happyproto/spaces-conformance/schemas/index.schema.json",
+  "$id": "https://github.com/happyproto/conformance/schemas/index.schema.json",
   "title": "Results store index",
   "description": "index/latest.json or index/<impl>.json on the results branch (design ch. 7.2). Derived from runs/ by harness/store.ts; never edited by hand.",
   "oneOf": [

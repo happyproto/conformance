@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/happyproto/spaces-conformance/schemas/manifest.schema.json",
+  "$id": "https://github.com/happyproto/conformance/schemas/manifest.schema.json",
   "title": "Implementation manifest",
   "description": "implementations/<id>/manifest.yaml (design ch. 4.1).",
   "type": "object",
