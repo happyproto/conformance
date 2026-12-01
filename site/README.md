@@ -26,4 +26,4 @@ How a build works:
 
 ## Where it's served
 
-The site is the wisp site `vars.WISP_SITE` on the `vars.WISP_HANDLE` account. Its canonical hostname is whatever `vars.SITE_URL` names: canonical links and the deploy's smoke check use it, and without it the build falls back to `https://conformance.happyproto.at`. The hostnames themselves are mapped to the site in wisp (`wispctl domain add-site`), not in this repository. The plan is `conformance.happyproto.at` as the canonical name, with `pds-conformance.happyproto.at`, the first name, kept mapped to the same site so old links still work.
+The site is the wisp site `vars.WISP_SITE` (`pds-conformance`) on the `vars.WISP_HANDLE` account (`happyproto.at`). Wisp maps hostnames to it, outside this repository (`wispctl domain …`). Today it's served at `pds-conformance.happyproto.at` and at the wisp subdomain `conformance.wisp.place`. Canonical links and the deploy's smoke check use `vars.SITE_URL`. Without it, the build falls back to `https://conformance.happyproto.at`, the custom domain this is meant to move to, with `pds-conformance.happyproto.at` kept so old links still work.
