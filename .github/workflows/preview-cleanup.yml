@@ -1,0 +1,141 @@
+name: Clean up previews
+
+# Deletes the wisp.place preview sites (pr-<sha7>) that the preview workflow
+# deployed for a pull request, once it's merged or closed. A preview is one
+# site per head SHA, so this deletes the site of every SHA the pull request
+# had a preview for: the SHAs in its "Preview of" comments, its commits, and
+# the heads force-pushes replaced.
+#
+# Run it by hand (workflow_dispatch) to sweep the account: every pr-<sha7>
+# site whose commit is in this repository and in no open pull request. A
+# pr-<sha7> whose SHA this repository doesn't know is left alone, since
+# another repository may share the wisp account.
+#
+# Only names matching ^pr-[0-9a-f]{7}$ are ever deleted, never a production
+# site. The app password reaches wispctl only as WISPCTL_APP_PASSWORD.
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List what would be deleted, and delete nothing
+        type: boolean
+        default: false
+
+concurrency:
+  group: preview-cleanup-${{ github.event.pull_request.number || 'sweep' }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: >-
+      vars.WISP_HANDLE != '' &&
+      (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install wispctl
+        if: ${{ !inputs.dry_run }}
+        run: npm i -g wispctl@2.1.0 --ignore-scripts
+
+      - name: Delete the previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WISP_HANDLE: ${{ vars.WISP_HANDLE }}
+          WISPCTL_APP_PASSWORD: ${{ secrets.WISP_APP_PASSWORD }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && 'sweep' || 'pr' }}
+          PR: ${{ github.event.pull_request.number }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: |
+          set -euo pipefail
+
+          : "${GITHUB_REPOSITORY:?}" "${WISP_HANDLE:?}" "${MODE:?}"
+          DRY_RUN="${DRY_RUN:-}"
+          PREVIEW='^pr-[0-9a-f]{7}$'
+
+          # The account's preview sites, read from its public repo (place.wisp.fs).
+          did=$(curl -fsS "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=${WISP_HANDLE}" | jq -r .did)
+          case "$did" in
+            did:plc:*) doc=$(curl -fsS "https://plc.directory/${did}") ;;
+            did:web:*) doc=$(curl -fsS "https://${did#did:web:}/.well-known/did.json") ;;
+            *) echo "::error::can't resolve ${WISP_HANDLE}" >&2; exit 1 ;;
+          esac
+          pds=$(jq -r '.service[] | select(.id == "#atproto_pds" or .id == "'"$did"'#atproto_pds") | .serviceEndpoint' <<<"$doc" | head -n1)
+          sites=()
+          cursor=''
+          while :; do
+            page=$(curl -fsS "${pds}/xrpc/com.atproto.repo.listRecords?repo=${did}&collection=place.wisp.fs&limit=100${cursor:+&cursor=$cursor}")
+            while IFS= read -r rkey; do
+              [[ "$rkey" =~ $PREVIEW ]] && sites+=("$rkey")
+            done < <(jq -r '.records[].uri | split("/") | last' <<<"$page")
+            cursor=$(jq -r '.cursor // empty' <<<"$page")
+            [ -n "$cursor" ] || break
+          done
+          echo "${WISP_HANDLE} has ${#sites[@]} preview site(s)"
+
+          targets=()
+          case "$MODE" in
+            pr)
+              : "${PR:?}"
+              # Every SHA this pull request had a preview for: the preview comments, its
+              # commits, and the heads that force-pushes replaced.
+              shas=$(
+                {
+                  gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --jq '.[].body' | grep -oE 'Preview of [0-9a-f]{7}' | awk '{print $3}' || true
+                  gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/commits" --jq '.[].sha[0:7]'
+                  # shellcheck disable=SC2016 # the GraphQL variables are GraphQL's, not the shell's
+            gh api graphql -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -F pr="$PR" -f query='
+                    query($owner: String!, $name: String!, $pr: Int!) {
+                      repository(owner: $owner, name: $name) { pullRequest(number: $pr) {
+                        timelineItems(itemTypes: [HEAD_REF_FORCE_PUSHED_EVENT], first: 100) {
+                          nodes { ... on HeadRefForcePushedEvent { beforeCommit { oid } afterCommit { oid } } } } } } }' \
+                    --jq '.data.repository.pullRequest.timelineItems.nodes[] | (.beforeCommit.oid // empty), (.afterCommit.oid // empty) | .[0:7]'
+                } | sort -u
+              )
+              for sha in $shas; do
+                name="pr-${sha}"
+                for s in "${sites[@]}"; do [ "$s" = "$name" ] && targets+=("$name"); done
+              done
+              ;;
+            sweep)
+              for name in "${sites[@]}"; do
+                sha="${name#pr-}"
+                # The pull requests this commit belongs to, in this repository. A SHA
+                # this repository doesn't know is someone else's: leave it.
+                if ! prs=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/pulls" --jq '[.[].state] | join(",")' 2>/dev/null); then
+                  echo "skip ${name}: not a commit of ${GITHUB_REPOSITORY}"
+                  continue
+                fi
+                if [[ ",${prs}," == *",open,"* ]]; then
+                  echo "keep ${name}: in an open pull request"
+                  continue
+                fi
+                targets+=("$name")
+              done
+              ;;
+            *) echo "::error::MODE must be pr or sweep" >&2; exit 1 ;;
+          esac
+
+          if [ "${#targets[@]}" -eq 0 ]; then
+            echo "nothing to delete"
+            exit 0
+          fi
+          args=()
+          for name in "${targets[@]}"; do
+            [[ "$name" =~ $PREVIEW ]] || { echo "::error::refusing to delete ${name}" >&2; exit 1; }
+            echo "delete ${name}"
+            args+=(--site "$name")
+          done
+          if [ -n "$DRY_RUN" ]; then
+            echo "dry run: deleted nothing"
+            exit 0
+          fi
+          wispctl site delete "$WISP_HANDLE" "${args[@]}" --records --ignore-missing --yes --quiet
+          echo "deleted ${#targets[@]} preview site(s)"
