@@ -80,6 +80,18 @@ jobs:
           done
           echo "${WISP_HANDLE} has ${#sites[@]} preview site(s)"
 
+          # The heads of open pull requests: their previews are live, whatever else.
+          open_heads=" $(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json headRefOid --jq '.[].headRefOid[0:7]' | tr '\n' ' ')"
+
+          # Whether a SHA is still in use: an open pull request's head, or a commit of
+          # an open pull request (other than the one being cleaned up).
+          in_use() {
+            local sha=$1 states
+            [[ "$open_heads" == *" ${sha} "* ]] && return 0
+            states=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/pulls" --jq "[.[] | select(.number != ${PR:-0}) | .state] | join(\",\")" 2>/dev/null) || return 1
+            [[ ",${states}," == *",open,"* ]]
+          }
+
           targets=()
           case "$MODE" in
             pr)
@@ -88,7 +100,8 @@ jobs:
               # commits, and the heads that force-pushes replaced.
               shas=$(
                 {
-                  gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --jq '.[].body' | grep -oE 'Preview of [0-9a-f]{7}' | awk '{print $3}' || true
+                  # Only the preview job's own comments: anyone can comment on a public PR.
+                  gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | grep -oE 'Preview of [0-9a-f]{7}' | awk '{print $3}' || true
                   gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/commits" --jq '.[].sha[0:7]'
                   # shellcheck disable=SC2016 # the GraphQL variables are GraphQL's, not the shell's
             gh api graphql -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -F pr="$PR" -f query='
@@ -101,7 +114,10 @@ jobs:
               )
               for sha in $shas; do
                 name="pr-${sha}"
-                for s in "${sites[@]}"; do [ "$s" = "$name" ] && targets+=("$name"); done
+                for s in "${sites[@]}"; do
+                  [ "$s" = "$name" ] || continue
+                  if in_use "$sha"; then echo "keep ${name}: in an open pull request"; else targets+=("$name"); fi
+                done
               done
               ;;
             sweep)
@@ -109,11 +125,11 @@ jobs:
                 sha="${name#pr-}"
                 # The pull requests this commit belongs to, in this repository. A SHA
                 # this repository doesn't know is someone else's: leave it.
-                if ! prs=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/pulls" --jq '[.[].state] | join(",")' 2>/dev/null); then
+                if ! gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}" --silent 2>/dev/null; then
                   echo "skip ${name}: not a commit of ${GITHUB_REPOSITORY}"
                   continue
                 fi
-                if [[ ",${prs}," == *",open,"* ]]; then
+                if in_use "$sha"; then
                   echo "keep ${name}: in an open pull request"
                   continue
                 fi
@@ -135,6 +151,11 @@ jobs:
           done
           if [ -n "$DRY_RUN" ]; then
             echo "dry run: deleted nothing"
+            exit 0
+          fi
+          # A pull request reopened while this ran keeps its previews.
+          if [ "$MODE" = pr ] && [ "$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq .state)" = open ]; then
+            echo "pull request #${PR} is open again: deleted nothing"
             exit 0
           fi
           wispctl site delete "$WISP_HANDLE" "${args[@]}" --records --ignore-missing --yes --quiet
