@@ -396,13 +396,78 @@ section + section {
   overflow: clip;
 }
 
+/* The frame holds the scroller, the two edge fades and the focus ring. The
+   fades and the ring sit over the scroller, not in it, so neither scrolls
+   away, neither fades the scrollbar, and the ring isn't hidden under the
+   sticky column. */
+.grid-frame {
+  /* The sticky suite column's width (9rem by CSS, measured by the script
+     once the table is laid out) and the scrollbar's height. */
+  --sticky: 9rem;
+  --scrollbar: 0px;
+  --fade: 2.5rem;
+  position: relative;
+}
+
 .grid-scroll {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+  /* Scrolling a focused cell into view keeps it clear of the sticky column
+     and its fade on one side, and of the fade on the other. */
+  scroll-padding-inline: calc(var(--sticky) + var(--fade)) var(--fade);
 }
 
+/* The frame draws the ring instead (below). */
 .grid-scroll:focus-visible {
+  outline: none;
+}
+
+/* Edge fades, where there's more to scroll that way: on the left just past
+   the sticky column once scrolled right, on the right while columns are
+   off-screen. The script sets data-more-start and data-more-end; without it
+   there are no fades, and the grid still scrolls. */
+.grid-fade {
+  position: absolute;
+  inset-block: 0 var(--scrollbar);
+  z-index: 2;
+  inline-size: var(--fade);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.grid-fade[data-edge='start'] {
+  inset-inline-start: var(--sticky);
+  background: linear-gradient(to right, var(--hp-color-surface), transparent);
+}
+
+.grid-fade[data-edge='end'] {
+  inset-inline-end: 0;
+  background: linear-gradient(to left, var(--hp-color-surface), transparent);
+}
+
+.grid-frame[data-more-start] .grid-fade[data-edge='start'],
+.grid-frame[data-more-end] .grid-fade[data-edge='end'] {
+  opacity: 1;
+}
+
+/* The scroller's focus ring, drawn on top of the sticky column and the fades. */
+.grid-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.grid-frame:has(> .grid-scroll:focus-visible)::after {
+  outline: 2px solid var(--hp-color-accent);
   outline-offset: -2px;
+}
+
+@media print {
+  .grid-fade {
+    display: none;
+  }
 }
 
 .grid {

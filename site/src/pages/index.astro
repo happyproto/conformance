@@ -55,6 +55,7 @@ const suiteCount = data.suites.length
         <span class="hp-window-meta">{rows.length} implementations, {suiteCount} suites</span>
       </header>
       <div class="hp-window-body flush">
+        <div class="grid-frame">
         <div class="grid-scroll" role="region" aria-labelledby="latest" tabindex="0">
           <table class="grid" style={`--impls: ${rows.length}`}>
             <caption class="sr-only">Tests passed, by suite and implementation</caption>
@@ -112,6 +113,9 @@ const suiteCount = data.suites.length
             </tbody>
           </table>
         </div>
+        <span class="grid-fade" data-edge="start" aria-hidden="true"></span>
+        <span class="grid-fade" data-edge="end" aria-hidden="true"></span>
+        </div>
         <ul class="legend" aria-label="What the states mean">
           {legend.map((l) => (
             <li data-group={l.group}>
@@ -148,4 +152,32 @@ const suiteCount = data.suites.length
     </section>
   )}
   <style is:inline set:html={columnHighlight}></style>
+  <script>
+    // Edge fades on the grid: mark which ends of the scroller have more to
+    // scroll to, and measure what the fades and the ring line up with.
+    for (const frame of document.querySelectorAll<HTMLElement>('.grid-frame')) {
+      const el = frame.querySelector<HTMLElement>('.grid-scroll')
+      const table = el?.querySelector('table')
+      const sticky = el?.querySelector<HTMLElement>('.suite-col')
+      if (!el) continue
+      const ends = () => {
+        const max = el.scrollWidth - el.clientWidth
+        frame.toggleAttribute('data-more-start', el.scrollLeft > 1)
+        frame.toggleAttribute('data-more-end', el.scrollLeft < max - 1)
+      }
+      const measure = () => {
+        // The table's layout decides the sticky column's width, and the
+        // fades stop above a scrollbar that takes room.
+        if (sticky) frame.style.setProperty('--sticky', `${sticky.offsetWidth}px`)
+        frame.style.setProperty('--scrollbar', `${el.offsetHeight - el.clientHeight}px`)
+        ends()
+      }
+      el.addEventListener('scroll', ends, { passive: true })
+      // The table too, so a text-only zoom that widens it updates the ends.
+      const ro = new ResizeObserver(measure)
+      ro.observe(el)
+      if (table) ro.observe(table)
+      measure()
+    }
+  </script>
 </Base>
