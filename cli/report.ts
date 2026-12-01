@@ -55,7 +55,7 @@ const code = (s: string) =>
   !s ? '' : `\`${s.replace(/\r?\n/g, ' ').replace(/`/g, "'").replace(/@/g, '@\u200b').replace(/\|/g, '\\|').slice(0, 200)}\``;
 const digest = (image: string) => image.split('@')[1] ?? image;
 // Only this repository's own Actions runs are linked.
-const ciUrl = file.run.ci_url && /^https:\/\/github\.com\/happyproto\/spaces-conformance\/actions\/runs\/\d+$/.test(file.run.ci_url) ? file.run.ci_url : null;
+const ciUrl = file.run.ci_url && /^https:\/\/github\.com\/happyproto\/(conformance|spaces-conformance)\/actions\/runs\/\d+$/.test(file.run.ci_url) ? file.run.ci_url : null;
 const run = ciUrl ? `[${file.run.id}](${ciUrl})` : code(file.run.id);
 const messages = new Map(file.results.map((r) => [r.id, r.message ?? r.skip_reason ?? '']));
 const lines: string[] = [];

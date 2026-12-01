@@ -45,7 +45,7 @@ on:
         type: string
         default: local
       suite_ref:
-        description: Commit of happyproto/spaces-conformance to run. Empty takes this workflow's own.
+        description: Commit of happyproto/conformance to run. Empty takes this workflow's own.
         type: string
         default: ''
     outputs:
@@ -67,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: happyproto/spaces-conformance
+          repository: happyproto/conformance
           ref: ${{ inputs.suite_ref || github.sha }}
           persist-credentials: false
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/happyproto/spaces-conformance/schemas/deviations.schema.json",
+  "$id": "https://github.com/happyproto/conformance/schemas/deviations.schema.json",
   "title": "Known deviations",
   "description": "An implementation's deviation list (design ch. 4.3). Cross-checks against the catalogue are in harness/deviations.ts. Every entry in a list needs `expect`; result files from before it existed embed entries without it (`$defs/entry`).",
   "type": "array",

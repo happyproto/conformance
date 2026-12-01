@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/happyproto/spaces-conformance/schemas/assertions.schema.json",
+  "$id": "https://github.com/happyproto/conformance/schemas/assertions.schema.json",
   "title": "Assertion catalogue",
   "description": "spec/assertions.yaml. Shape only: the level rule, quote and anchor checks are in harness/catalogue.ts.",
   "type": "object",

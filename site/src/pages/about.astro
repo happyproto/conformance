@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro'
 import State from '../components/State.astro'
 import type { Group } from '../lib/data'
 
-const REPO = 'https://github.com/happyproto/spaces-conformance'
+const REPO = 'https://github.com/happyproto/conformance'
 const SPEC = 'https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data'
 const states: { group: Group; label?: string; scored: string; text: string }[] = [
   { group: 'pass', scored: 'Passes', text: 'It does what the spec says.' },
@@ -140,7 +140,7 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
       from there.
     </p>
     <p>
-      If you&rsquo;d rather do it yourself, send a pull request to <a href={REPO}>happyproto/spaces-conformance</a>. Add a
+      If you&rsquo;d rather do it yourself, send a pull request to <a href={REPO}>happyproto/conformance</a>. Add a
       folder under <code>implementations/</code> with a manifest (which jobs your server does, and which library handles
       each piece of crypto), a compose file that starts it on the test network, and a small adapter if{' '}
       <code>createAccount</code> and <code>createSpace</code> aren&rsquo;t enough to set it up. Then add your image, pinned

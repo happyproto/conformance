@@ -23,3 +23,7 @@ How a build works:
 | `/about/` | How it runs, who runs it, scoring, profiles, adding an implementation, disputing a result. |
 
 `.github/workflows/site.yml` builds it on every PR and push, and deploys it once `vars.WISP_SITE` is set.
+
+## Where it's served
+
+The site is the wisp site `vars.WISP_SITE` (`pds-conformance`) on the `vars.WISP_HANDLE` account (`happyproto.at`). Wisp maps hostnames to it, outside this repository (`wispctl domain …`). Today it's served at `pds-conformance.happyproto.at` and at the wisp subdomain `conformance.wisp.place`. Canonical links and the deploy's smoke check use `vars.SITE_URL`. Without it, the build falls back to `https://conformance.happyproto.at`, the custom domain this is meant to move to, with `pds-conformance.happyproto.at` kept so old links still work.

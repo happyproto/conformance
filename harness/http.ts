@@ -1,7 +1,7 @@
 // The harness's HTTP client: the project user-agent, no redirects followed,
 // and the response body parsed as JSON when it is JSON.
 
-export const USER_AGENT = 'spaces-conformance (+https://github.com/happyproto/spaces-conformance)';
+export const USER_AGENT = 'conformance (+https://github.com/happyproto/conformance)';
 
 export interface HttpResponse<T = any> {
   status: number;

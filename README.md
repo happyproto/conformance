@@ -1,4 +1,4 @@
-# spaces-conformance
+# conformance
 
 An over-the-wire conformance suite for atproto spaces ([Proposal 0016](https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data)). It grades each revision separately: the [October 29](https://github.com/bluesky-social/proposals/tree/701ef9c6be5a99c2d3e87e107fe2531459d1c984/0016-permissioned-data) text and the [November 12](https://github.com/bluesky-social/proposals/tree/2755e73a31511c54729921b50340944ba8b02c93/0016-permissioned-data) "Release 11/12", the [November 25](https://github.com/bluesky-social/proposals/tree/1831b5db05b3caeef2397fdafaf3a16d91c98747/0016-permissioned-data) text, which moves space URIs to `at:space/`, and the [November 30](https://github.com/bluesky-social/proposals/tree/1363bfcc5a2a6a2fc872cfd95087e3f8265cc506/0016-permissioned-data) text, which adds guidance on legacy sessions. It grades space hosts and repo hosts against the spec text, talking to each implementation only over HTTP.
 
