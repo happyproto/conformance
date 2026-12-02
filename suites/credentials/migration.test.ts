@@ -102,13 +102,19 @@ assertion('cred.delegation-token-after-migration', async (ctx: RunContext) => {
   } catch {
     pending(`getRecommendedDidCredentials gave #atproto ${pdsKey}, which isn't a did:key`);
   }
-  await ctx.plc.update(did, rotation, (op) => ({
-    ...op,
-    rotationKeys: [...new Set([...(rec.body.rotationKeys ?? []), ...op.rotationKeys])],
-    verificationMethods: { ...op.verificationMethods, ...rec.body.verificationMethods },
-    services: { ...op.services, ...rec.body.services },
-    alsoKnownAs: rec.body.alsoKnownAs ?? op.alsoKnownAs,
-  }));
+  try {
+    await ctx.plc.update(did, rotation, (op) => ({
+      ...op,
+      rotationKeys: [...new Set([...(rec.body.rotationKeys ?? []), ...op.rotationKeys])],
+      verificationMethods: { ...op.verificationMethods, ...rec.body.verificationMethods },
+      services: { ...op.services, ...rec.body.services },
+      alsoKnownAs: rec.body.alsoKnownAs ?? op.alsoKnownAs,
+    }));
+  } catch (e) {
+    // The op carries the host's recommended credentials, so a refusal may be
+    // about them: setup, not graded.
+    pending(`the PLC directory refused the move's update op: ${(e as Error).message}`);
+  }
   const activated = await moved.auth.request('POST', xrpcUrl(base, 'com.atproto.server.activateAccount'));
   if (activated.status >= 300) pending(`activateAccount after the PLC update answered ${short(activated)}`);
 

@@ -863,7 +863,7 @@ assertions:
       account's signing key.
     level: must
     basis: [definition]
-    roles: [pds]
+    roles: [pds, space-host]
     areas: [jwt]
     checks: >-
       The graded step is the PDS, as the space's authority, verifying a delegation token signed
