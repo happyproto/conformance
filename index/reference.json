@@ -3,6 +3,25 @@
   "implementation": "reference",
   "runs": [
     {
+      "id": "2026-12-02T07-05-12Z-reference-59be",
+      "path": "runs/reference/2026/12/2026-12-02T07-05-12Z-reference-59be.json",
+      "kind": "nightly",
+      "started_at": "2026-12-02T07:05:12.588Z",
+      "finished_at": "2026-12-02T07:27:42.185Z",
+      "revision": "2026-11-30",
+      "image": "ghcr.io/happyproto/pds-test/pds-spaces-alpha@sha256:7edcfdfe1c6e2638de00b1d718d8702bce321389595711aab9f8008b3e269350",
+      "suite_commit": "7efdd401a0",
+      "slow": true,
+      "ci_url": "https://github.com/happyproto/conformance/actions/runs/46829700679",
+      "fingerprint": "sha256:6206079fab704d3a5164e10a947430aece69577df3db5425bf17d2e94f894d36",
+      "counts": {
+        "pass": 52,
+        "fail": 1,
+        "error": 0,
+        "skip": 1
+      }
+    },
+    {
       "id": "2026-12-01T22-43-00Z-reference-53dd",
       "path": "runs/reference/2026/12/2026-12-01T22-43-00Z-reference-53dd.json",
       "kind": "nightly",

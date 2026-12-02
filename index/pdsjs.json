@@ -3,6 +3,25 @@
   "implementation": "pdsjs",
   "runs": [
     {
+      "id": "2026-12-02T07-05-18Z-pdsjs-001d",
+      "path": "runs/pdsjs/2026/12/2026-12-02T07-05-18Z-pdsjs-001d.json",
+      "kind": "nightly",
+      "started_at": "2026-12-02T07:05:18.867Z",
+      "finished_at": "2026-12-02T07:06:17.144Z",
+      "revision": "2026-10-29",
+      "image": "ghcr.io/happyproto/pds-test/pdsjs@sha256:37c16c3499b54b799399118a24154d64e5397ea93a2b4da74c182f133f9e1bca",
+      "suite_commit": "7efdd401a0",
+      "slow": true,
+      "ci_url": "https://github.com/happyproto/conformance/actions/runs/46829700679",
+      "fingerprint": "sha256:e82abeb6b64f0b64d6135885f6ac7a0de407d98bc3b76bf1b3e3bb04479d687b",
+      "counts": {
+        "pass": 32,
+        "fail": 8,
+        "error": 0,
+        "skip": 14
+      }
+    },
+    {
       "id": "2026-12-01T22-42-49Z-pdsjs-46ed",
       "path": "runs/pdsjs/2026/12/2026-12-01T22-42-49Z-pdsjs-46ed.json",
       "kind": "nightly",
