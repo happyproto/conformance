@@ -1,0 +1,718 @@
+{
+  "schema": 1,
+  "run": {
+    "id": "2026-12-02T07-05-44Z-happyview-11d1",
+    "kind": "local",
+    "started_at": "2026-12-02T07:05:44.102Z",
+    "finished_at": "2026-12-02T07:06:15.399Z",
+    "attempt": 1,
+    "slow": true,
+    "fingerprint": {
+      "digest": "sha256:cd2b24b10f8dfd105878f6f4a8ba9a16cbdf39b2fa5865332de78b115a1dc00d",
+      "code": "sha256:78a15207ebe8248ba3c923cf4ecb350372c9c3ad8344b153a8712dfd1daba05f",
+      "images": {
+        "caddy": "caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+        "curl": "curlimages/curl@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69",
+        "happyview": "ghcr.io/gamesgamesgamesgamesgames/happyview@sha256:fb865a1124d112a5ce22076466e0c61836fc652435e210e84c72c50ea581c34f",
+        "harness-base": "node@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "pdsjs": "ghcr.io/happyproto/pds-test/pdsjs@sha256:37c16c3499b54b799399118a24154d64e5397ea93a2b4da74c182f133f9e1bca",
+        "plc": "ghcr.io/happyproto/pds-test/plc@sha256:be4b9b844e460085372b74194d4d6417206f420b1f1d36c8c8ab86b5d8db9ce5",
+        "postgres": "postgres@sha256:b60e90042aa6b8dbecd58e224b3e36114dbf8ad754465264c2476ad58a86e45c"
+      },
+      "revision": {
+        "key": "2026-11-25",
+        "proposal": "1831b5db05b3caeef2397fdafaf3a16d91c98747",
+        "lexicons": "d4def6e9f521896ed8222f576d54923d00b5fbeb"
+      },
+      "slow": true
+    }
+  },
+  "suite": {
+    "commit": "edbbefb811",
+    "assertions_digest": "sha256:2ed6017b5622686dd14c02d8ea1fb500a16eeacad375e86cf9bb7d2981caa204",
+    "assertion_digests": {
+      "addressing.record-uri-shape": "sha256:55d4c0934d84fcc1f8020e2e769402d03d6db864e3365a144e87ed67b5abcd8a",
+      "addressing.skey-limits": "sha256:b5a764603ff0e91468884269c33c6ec88851ba112af550cf0473e897b7d97c50",
+      "addressing.space-uri-scheme": "sha256:85da3aa4bdac6142987e7956a54dbcb69760b43441e681d9d76c98b6c03c73e7",
+      "cred.credential-lifetime-default": "sha256:39a508550c8a9273ed78516da771139df6d4b98aceb24ba1c38bca62e9014800",
+      "cred.credential-shape": "sha256:50f4cc8bba2569bbc02bb7abb9a79804b1bca4982203568446ad3b7b33d6c329",
+      "cred.delegation-token-kid-enforced": "sha256:89c7f2825e5de26449b0c3959338dfa4c31ac68b5c1067d42fb89ab0f168a1e6",
+      "cred.delegation-token-lifetime": "sha256:a35e7021f034732b2c8e53ad7b429672f646be9967035270a93995665a8993f2",
+      "cred.delegation-token-shape": "sha256:4e1f581927a015bbefdde46a3b03facbca9628e1b4dea4a6d1319e7aad1fab0c",
+      "cred.delegation-token-single-use": "sha256:b8b9e5e078e411b3cb973a6ccffc9060b283f5699c7ea38e416181163dba878e",
+      "cred.delegation-token-verifiable": "sha256:abcf0974323cac18c26d5989aa2eb37e109df38348d7aeee287fe13c8b7a17c9",
+      "cred.extra-assertion-not-rejected": "sha256:a69ff7775f7c7e983209a71f9d231e98f84ada7765c0f73feac071a3b2ec48fa",
+      "cred.foreign-authority-accepted": "sha256:323d568c43e0f2de5b0a5294b5016147cf25816fef0df7f66b9697ade7088997",
+      "cred.httpsig-expired": "sha256:3ee3b353e5b822c73a1d2cdb0c556be3b020b064c055200b4f2f3f4e4a374eb8",
+      "cred.httpsig-high-s-accepted": "sha256:c554ecfae2ec8c9f57c37a5831e2723dbd139dab28fca67f4ce4d9a61c984095",
+      "cred.httpsig-no-signature": "sha256:11f6ff49e737e04abfbf0970ce7032bd0bd21ebd8f7dfc57b070b1ff0b02c1d1",
+      "cred.httpsig-non-p256-key": "sha256:2ed0dd38d4b18e7732104be865e19e38d2b678dd35f124a1618880e0fd19fdae",
+      "cred.httpsig-wrong-audience": "sha256:180d444c2a1ef919a56b16d7a3cdfdd99060f90c9b2d3cc634af5f1be8b4ce23",
+      "cred.httpsig-wrong-components": "sha256:8b6cdcdd11723417fb0db9817a2ecc4a9780e992ca6ec9a9f548bfe35c617b61",
+      "cred.httpsig-wrong-tag": "sha256:ce1f4bda0cbeb14b8d7549eeccf248fd50ad1df36f53b298587f95420aa213a1",
+      "cred.reuse-allowed": "sha256:8cb54902ff4dd34a02df14db6c723355f4c5156b484a7e6be0fa3486a7d0ce4a",
+      "cred.revocation-idempotent": "sha256:65dd1e293470bc461f05dfdecc44ecc4ed6cc3ca778c0090e894d5e752ce1e21",
+      "cred.revoked-jti-rejected": "sha256:eefccb688fd1df047eb6da72f920c81f1496e8defef57dd43fffbcb84069ae7c",
+      "cred.scheme-case-insensitive": "sha256:f7a1a6e819130413241bbe1ad05f4dbc1051d7dfe71e207ba0ff0c33330cafe1",
+      "deletion.credential-error": "sha256:4d6332d2d9ed522ebb2d52b99da5699f14aa98c473829b0edaa948490eeeefd5",
+      "deletion.member-records-survive": "sha256:1a139d2267f818691ae376a51a568ff5b041e591914ac1b1af865dd85e891e2e",
+      "deletion.notify-retry": "sha256:901f0452bd195ac5a2b529a831e00668a1623176107518126ffa4cf861c6c3e9",
+      "deletion.notify-space-deleted": "sha256:6cd488c3f482cb519f28107955a34d9e8924ae7fa6baff55a5c4acbb4b6f3b9f",
+      "digest.cid-drisl-plain": "sha256:00f567fec5a113e783891cf55280f06517eb9f493f56f4ea8c3b4325e03d18db",
+      "digest.cid-drisl-typed": "sha256:451caf25c88d337441ac850ade7fd1379c8181761ed02f8f8bd7efeb6cfba2b5",
+      "digest.covers-overwrite-and-delete": "sha256:8d630c652be98cf1506944316a17206aa4c7dc93108a47139c53d80609bdadb3",
+      "digest.empty-repo": "sha256:5811cbcfe422c599ad54129a5fbcbb0fe064bc5c69ab984576d5bec3c314b044",
+      "digest.matches-record-set": "sha256:b590b194315af6d5faf7d7a3d9178b8af3b4a85bbb798553c23915c489b7c945",
+      "digest.multi-batch": "sha256:bd53725f353de60f2458df822f8f61309d8e6b1b8a0c842da2b15a5f22cdd1d1",
+      "digest.order-independent": "sha256:9147fb878c360d6ae32047b176d1032c5c87f802a3fad25a5e2f4d82e0d88509",
+      "export.blob-roundtrip": "sha256:d6f1ac226e76611dbbbf11f3b0f9e5d86c130c95c05641afd4043c01729e007e",
+      "export.star-digest": "sha256:18a19dc17bf45b3260d534575a4f4c0a302b611fdc9fa30a2f5d0559be1b1c5a",
+      "export.star-magic-and-metadata": "sha256:db22466e9cefd2b2912d6ca20f29bd20f6a6a5d9a157bf4c8a9b1f0be6ca9553",
+      "export.star-sorted-unique": "sha256:c1560845039a5acfd69024f0c78f56386c0f7289d94ef0e19608d24a8aec4b46",
+      "info.read-auth-status": "sha256:5162c741999771f919148e3f1dbfe6d731e7e27101e8607ecd8823dcbf160b8d",
+      "info.unknown-method-status": "sha256:15567860668932a1745cc22f0e587314adbc2042c2058dd7523372eb166f7353",
+      "lifecycle.authority-names-space-host": "sha256:d321bd9ddb2b0244d4f353060153508396cb09425fceac31909621b4ea378508",
+      "lifecycle.clear-records-empty-digest": "sha256:4e470dbe088a08b86e8140ff14458b8dd51fe44226efe361fe50d2bfce635714",
+      "lifecycle.create-caller-is-authority": "sha256:d09091009b87bf72c09706502ef351fe13283ce73d2db3173ee1dae719c3d571",
+      "lifecycle.empty-equals-missing": "sha256:906d1689a36b56a4037faecc48234a6d5b12f37abaefe65e708da809f59f6cc0",
+      "lifecycle.implicit-create": "sha256:33eac96fb2029cf9475fb04dc5a6bb5b46a6ec676fbcd2472dc8439a71e286d0",
+      "lifecycle.list-spaces": "sha256:6e68f231f7b60eb2c4ccc89d664347b9b4db3b74c1bd524ec7b56ae7e1b5cc55",
+      "lifecycle.self-authority-needs-space": "sha256:b43e14b882c2d011ebb716881c77bd7ad3c18deddacc29e291c4fda5c8dc4317",
+      "mac.authority-repo-commit-valid": "sha256:b70121358af233d3570d2a7641b0ff61aab5dee8cc9383777782f2d8abe9c31b",
+      "mac.authority-repo-record-valid": "sha256:09ad17b281b11c78085737b8291f469c9a30c94a89e3977c55771da32b6f22db",
+      "mac.commit-bound-to-repo": "sha256:5bb66fcad47ce9dfecdbf773d921bc22af78b8aa7de1ea1ea05e7883d06ed3b6",
+      "mac.commit-header-present": "sha256:0ac0c0cb5e63e2395a02437c5ee4baaf8a311af5c0777a2e8316d5658eb266bd",
+      "mac.commit-valid": "sha256:7385b86e31c776e3db5571a1c06264111c89fe1107a801ab1ad7806ec8e27cd1",
+      "mac.kem-key-published": "sha256:523e01c2ffc3e57116ea4be9dbc797b9e97dab65e824dafd9426b7954330f331",
+      "mac.list-repo-ops-every-page": "sha256:dfa51c4aef8970ea2c29db8e6809332b9172c403b0cdbbecfbf2bf6eacb29f4a",
+      "mac.malformed-request-rejected": "sha256:e278fa29eb098639900cd5b0ae82da6e9d1fcde4d7e262ba49e9d4438cbd1ab1",
+      "mac.record-valid": "sha256:a5f37b55c5ac284b884fa049eea8ba615523a1dde247326ac5697805a8b65fd0",
+      "mac.vary-header": "sha256:30f3b24fa9049d239af464f528d89d0032c797dca61ab2806981fdbd2f200811",
+      "migration.export-meta": "sha256:92ee1bb9c825b65f2ea46381a19471d6838543a112f2d6d6547e014ed83e4992",
+      "migration.get-import-repo": "sha256:6c27a6432a30fe9d5f7f1f7e7688809538ed86f1c26f354d3d8ecea9a142db9e",
+      "migration.import-meta": "sha256:bce8586a292f7b5404c1ed6ae5525740176c3f0487fb3a29f9cc5e3ba6631f5c",
+      "oplog.commit-every-page": "sha256:11c09616276c5cea2f5020c0da6e4912915796343d62a5ec844f7fd18d102d5b",
+      "oplog.entry-shape": "sha256:0a88edb1992c0770f5ffb65026045926a1e15fb63fa8c2584300a08be5b9a343",
+      "oplog.exclude-values": "sha256:b836c9a845d12fe03536464e69b85cceb9934a9042b7024f4762e6c08ebe7261",
+      "oplog.fold-matches-commit": "sha256:906a76b333a5a99386f8f28fe6c70bd01b199d2065c0caf263a36101fb3f4d4b",
+      "oplog.pagination-batch-boundary": "sha256:02cc3729b563c81eefe1666df34c03022ace11851572f9a16ca8599b310d2d96",
+      "oplog.pagination-complete": "sha256:47465651931ab5dd3880457e5d71824c1d17a90cc9efb981ad3a4a0cd7e5fcf0",
+      "oplog.since-exclusive": "sha256:2a97a4ca8a317872779a24b83d2c7cd13f4c18f54ae68c22ee359e4a52b9af3c",
+      "oplog.stale-values-omitted": "sha256:8339ee4b77a8046cacb15a953faab20594b0d67703ab6db03b243d77b6ee7d2a",
+      "policy.allowed-apps": "sha256:5425c29532e65fd52a619c9f693b9f741b7421fcbd6edf878323ed4e7c81b60b",
+      "policy.authority-always-authorized": "sha256:b087968d7d69064d1a7d411cdb4b9eb3bd9075affef96883cf411641a1ab1796",
+      "policy.baseline-supported": "sha256:208da20446ec27c29777f67421ce336c642d1d78abdf6bd872af784b116dc75d",
+      "policy.create-get-roundtrip": "sha256:a80099994523bd09f0a429e686350d2e516c790c583c8f283ae5de703d7c0c92",
+      "policy.managed-check-user-access": "sha256:5ff3233f65bff621b4e792be2b6092bfae2202dc6d659dea1444f04913fb5164",
+      "policy.member-methods": "sha256:44596581aba458c58acd0a0f24388bd3824d6b26a96f1ab37fb799fc3731ad85",
+      "policy.member-read-gate": "sha256:8aae9bcfa439390368f306fc6556132eb6cbb6a9a0a62e554292a0a67320d4a7",
+      "policy.personalspace-owner-only": "sha256:26952ee310d33939cffae3af4418af8c5f3ba7558e08d4e32373dfdfa2def221",
+      "policy.public-read": "sha256:de85cb973931642f67d66ed43c8abcb46786247e11ab7c13f29160f8d08b37d8",
+      "policy.publish-records": "sha256:65c4aa728a3b6de2c10e7bf735ab18024f0d9a90b35cb4e0d03c570849e1be33",
+      "policy.publish-records-protected": "sha256:62fdbee88f6bb590ae17aa196d1f018981f8e575d8992376023cb57d98ed1cd4",
+      "policy.put-member-upsert": "sha256:055062a661f1b26f60f787ebbbc6d587954546038f61840b520bfa1654ede74d",
+      "policy.remove-member-drops-writer": "sha256:b5f7701b658e8c507515a577c8e28f6ac5a4a541474cb5275346510e15be3223",
+      "policy.type-change-discards-state": "sha256:905551f74146408349ad405c996de8628feaec84b034db3d30040dc69707deb3",
+      "policy.unsupported-policy-error": "sha256:b20ccb56c513aa6443ff6a25bec0c6c7c8a38504b9cefee021babdf1cdd5706b",
+      "records.apply-writes-atomic": "sha256:eea33edd00db50b06070e7a2349edf51e9c9c6aca7603be3f68f96b554790cf5",
+      "records.commit-bytes-encoding": "sha256:ac2814d8d2cfcfe1c3e806bdfe5f792504e574e3be9c9ae96ea7f6a19950053e",
+      "records.commit-fields": "sha256:1b729d89c5a9185bc56422716a6cf59bd3a25e479a418cb27a34d1db5723eb64",
+      "records.commit-repo-space-match": "sha256:71abbb01d518499d9412b185d5e52753f4215c705bd51d6e15cd3da0dd00d16c",
+      "records.crud-roundtrip": "sha256:9cd963dbfe9b724e295dda4c1c5768410b15e097c35d172d9cd8d68e8a0ac19c",
+      "records.list-exclude-values": "sha256:9c928c854f9244e741255bb02554a61191bdc5dbfb944b1b943297e0ebacdf8a",
+      "records.list-inlines-values": "sha256:6b5ada972cd3ec5b492212c36c55afbc9c3179d8deaf6f52044f66702a319948",
+      "records.params-repo": "sha256:3e26e63be21a244e2a6f3574ae62938d2effcb6a7018d2ec85cca1be5d575c40",
+      "records.read-requires-auth": "sha256:05f485b6c12171b4ea7fe0ed85e8c82c3e7596ce1d3cc98b6022c2aa1e5204a4",
+      "records.write-refuses-credential": "sha256:1a6552f2eba9f8f7ac681d32a990096e13d52cff9370eedac66399d2df2a220d",
+      "scope.authority-self": "sha256:8e2eea7c8b99e611b9d42aa6b3cea73f7f041080d976bcade3d66938a2d40a01",
+      "scope.bare-grant-declared-collections": "sha256:039426f05f549feac512cbb84a1c4a0da673e952a15bc57576adb504c496941f",
+      "scope.collection-star-widens": "sha256:0d33b9e8145fdaadbe4226f54ebe9598fdcdebb0fb129ca8e8e2117bda4108b7",
+      "scope.manage-create-required": "sha256:c29e4051890acbfb6e41bf83dfdf586d04b875a5d5c106e802aa76a4deae8ad1",
+      "scope.manage-delete-required": "sha256:e1368387d971aa72b5c0952c8f1f04177a1094a5c29ea6dff1da196e668708b2",
+      "scope.manage-update-required": "sha256:01dbfb51effe95a1a8487d6ed507092f29462a98f47689b48caef81223588313",
+      "scope.omitted-action-all": "sha256:bbf596ce65f3815e98c03e96200facac07bda5d963d81ae5dd663ff1c918cb96",
+      "scope.read-self-own-repo-only": "sha256:049785db56ab94c349ca68e1ba0cc0d1c951be67d030ad8ac5b3019662bc84e2",
+      "scope.wildcard-type-no-writes": "sha256:78b077ba25ba6fd9b15f5b03846633070d67b5d817af056ededc57a79c6565cf",
+      "writers.future-rev-rejected": "sha256:a93fb1e975a927100cc0b2b5a930433018b4c04329a595e79c8fe636ad6493c7",
+      "writers.list-repos": "sha256:56ef6dd0eec9a8bf40136fac6ec04f74e36be938c9f610285d3a4d913df565d0",
+      "writers.list-repos-since-space-rev": "sha256:41012562a266a5e901a21873ddd6e1ac55880297281faae35bd17c0dee8e0c52",
+      "writers.notify-write-forwarded": "sha256:7d5da6a3ab6569f96574c4aa8a71cbc013a441f968196ace88fb1e83de50e393",
+      "writers.notify-write-sent": "sha256:49de8b3871191bd816dd056a84264a27d2872d6f78040abb808cd592852ea31e",
+      "writers.register-expiry": "sha256:9cb75d4199aa2c491c214b95f26548dbc3258a6973fabb95b9ba607ead03873a",
+      "writers.remove-writer": "sha256:f474860f9f0d4076b0b4862cb63338d5a60986d70f7b37187737927776523a25",
+      "writers.removed-writer-retracked": "sha256:336442c5ab7bd6c4a4988ca8207bcf5ace52262fd0b4b726a7c824e02ecd24eb",
+      "writers.repos-resolve-to-host": "sha256:5ada2ec05061356899cde838cf47b3f798af35286641cfcf4a3dd269f308372e",
+      "writers.stale-rev-ignored": "sha256:34de53fc27466804508413e78560a2cbb5749c630231057638244fd1ef95ca10",
+      "writers.unauthorized-write-rejected": "sha256:488c626cee4fc2b82a9c22a94e5e9cc899cea3d50690968a1899361c12f56049",
+      "xrpc.error.PolicyMismatch": "sha256:086d8823db5f20efee5d4f863cd92bc2c8e880ea32a36de163a6d2976b1871be",
+      "xrpc.error.RecordNotFound": "sha256:8912839ce41d7b6e1a3bd71d2a56387b23d640e6ee0247d93fd97dd45c997c6e",
+      "xrpc.error.RepoNotFound": "sha256:926752a149a1d6c7f13d97dc145c497233020aa54509c821a90bebb11f9a3948",
+      "xrpc.error.SpaceDeleted": "sha256:738534f915e810de68388aa15ab698e8ba3ddd737ceb411c22150eb6dcec944c",
+      "xrpc.error.SpaceNotFound": "sha256:62cf461b866a02dfe62cad0a21f9e2ae530f9b1a77369caee29370e3e8d5e6fc",
+      "xrpc.error.UnsupportedPolicy": "sha256:505c2bb95f5bc8ccb2d401b7c34cf6e45d3e8317fb2fa5d006ac5d59f89806ae"
+    }
+  },
+  "spec": {
+    "proposal": "0016",
+    "revision": "2026-11-25",
+    "commit": "1831b5db05",
+    "lexicons": "atproto@d4def6e9"
+  },
+  "implementation": {
+    "id": "happyview",
+    "image": "ghcr.io/gamesgamesgamesgamesgames/happyview@sha256:fb865a1124d112a5ce22076466e0c61836fc652435e210e84c72c50ea581c34f",
+    "roles": [
+      "space-host",
+      "repo-host"
+    ],
+    "profile": "bespoke-space-host",
+    "write_auth": "oauth-dpop",
+    "setup_mode": {
+      "accounts": "external",
+      "spaces": "oct29",
+      "bootstrap": "seed.sql"
+    }
+  },
+  "peers": [
+    {
+      "id": "pdsjs",
+      "image": "ghcr.io/happyproto/pds-test/pdsjs@sha256:37c16c3499b54b799399118a24154d64e5397ea93a2b4da74c182f133f9e1bca"
+    },
+    {
+      "id": "plc",
+      "image": "ghcr.io/happyproto/pds-test/plc@sha256:be4b9b844e460085372b74194d4d6417206f420b1f1d36c8c8ab86b5d8db9ce5"
+    }
+  ],
+  "deviations_applied": [
+    {
+      "assertion": "mac.commit-header-present",
+      "cause": "polyfill-repo-no-kem",
+      "reason": "The rows read a member's repo that HappyView hosts as a polyfill. HappyView doesn't hold that member's #atproto_kem key, so it can't MAC the repo, and it refuses a credential read that asks for a MAC with InvalidSpaceMac. It MACs the repos whose key it holds: a space DID's own repo.",
+      "spec": "#commit-authenticity",
+      "tracking": "HAP-570",
+      "since": "2026-11-30",
+      "revisions": [
+        "2026-10-29",
+        "2026-11-12",
+        "2026-11-25",
+        "2026-11-30"
+      ],
+      "expect": {
+        "message": "getLatestCommit answered 400"
+      }
+    },
+    {
+      "assertion": "mac.commit-valid",
+      "cause": "polyfill-repo-no-kem",
+      "reason": "The rows read a member's repo that HappyView hosts as a polyfill. HappyView doesn't hold that member's #atproto_kem key, so it can't MAC the repo, and it refuses a credential read that asks for a MAC with InvalidSpaceMac. It MACs the repos whose key it holds: a space DID's own repo.",
+      "spec": "#commit-authenticity",
+      "tracking": "HAP-570",
+      "since": "2026-11-30",
+      "revisions": [
+        "2026-10-29",
+        "2026-11-12",
+        "2026-11-25",
+        "2026-11-30"
+      ],
+      "expect": {
+        "message": "getLatestCommit answered 400"
+      }
+    },
+    {
+      "assertion": "mac.vary-header",
+      "cause": "polyfill-repo-no-kem",
+      "reason": "The rows read a member's repo that HappyView hosts as a polyfill. HappyView doesn't hold that member's #atproto_kem key, so it can't MAC the repo, and it refuses a credential read that asks for a MAC with InvalidSpaceMac. It MACs the repos whose key it holds: a space DID's own repo.",
+      "spec": "#commit-authenticity",
+      "tracking": "HAP-570",
+      "since": "2026-11-30",
+      "revisions": [
+        "2026-10-29",
+        "2026-11-12",
+        "2026-11-25",
+        "2026-11-30"
+      ],
+      "expect": {
+        "message": "getLatestCommit answered 400"
+      }
+    },
+    {
+      "assertion": "mac.commit-bound-to-repo",
+      "cause": "polyfill-repo-no-kem",
+      "reason": "The rows read a member's repo that HappyView hosts as a polyfill. HappyView doesn't hold that member's #atproto_kem key, so it can't MAC the repo, and it refuses a credential read that asks for a MAC with InvalidSpaceMac. It MACs the repos whose key it holds: a space DID's own repo.",
+      "spec": "#commit-authenticity",
+      "tracking": "HAP-570",
+      "since": "2026-11-30",
+      "revisions": [
+        "2026-10-29",
+        "2026-11-12",
+        "2026-11-25",
+        "2026-11-30"
+      ],
+      "expect": {
+        "message": "getLatestCommit with a space credential answered 400"
+      }
+    },
+    {
+      "assertion": "mac.list-repo-ops-every-page",
+      "cause": "polyfill-repo-no-kem",
+      "reason": "The rows read a member's repo that HappyView hosts as a polyfill. HappyView doesn't hold that member's #atproto_kem key, so it can't MAC the repo, and it refuses a credential read that asks for a MAC with InvalidSpaceMac. It MACs the repos whose key it holds: a space DID's own repo.",
+      "spec": "#commit-authenticity",
+      "tracking": "HAP-570",
+      "since": "2026-11-30",
+      "revisions": [
+        "2026-11-12",
+        "2026-11-25",
+        "2026-11-30"
+      ],
+      "expect": {
+        "message": "listRepoOps answered 400"
+      }
+    },
+    {
+      "assertion": "mac.record-valid",
+      "cause": "polyfill-repo-no-kem",
+      "reason": "The rows read a member's repo that HappyView hosts as a polyfill. HappyView doesn't hold that member's #atproto_kem key, so it can't MAC the repo, and it refuses a credential read that asks for a MAC with InvalidSpaceMac. It MACs the repos whose key it holds: a space DID's own repo.",
+      "spec": "#commit-authenticity",
+      "tracking": "HAP-570",
+      "since": "2026-11-30",
+      "revisions": [
+        "2026-11-12",
+        "2026-11-25",
+        "2026-11-30"
+      ],
+      "expect": {
+        "message": "getRecord answered 400"
+      }
+    },
+    {
+      "assertion": "writers.register-expiry",
+      "cause": "notify-registration",
+      "reason": "authorizeSpaceSync refuses a `notify` registration by name: this release doesn't take registrations that way yet.",
+      "spec": "#registering-for-notifications",
+      "tracking": "HAP-388 (PR 6)",
+      "since": "2026-11-22",
+      "revisions": [
+        "2026-11-12",
+        "2026-11-25",
+        "2026-11-30"
+      ],
+      "expect": {
+        "message": "authorizeSpaceSync with notify answered 400 \\{\"error\":\"InvalidRequest\",\"message\":\"this host does not take notification registrations through authorizeSpaceSync yet; omit notify\"\\}, though it issues credentials without one"
+      }
+    },
+    {
+      "assertion": "writers.remove-writer",
+      "cause": "no-remove-writer",
+      "reason": "removeWriter isn't served yet: this release keeps no removed state in the writer set, and answers the method MethodNotImplemented.",
+      "spec": "#the-sync-boundary-writer-set",
+      "tracking": "HAP-566",
+      "since": "2026-11-30",
+      "expect": {
+        "message": "removeWriter answered 501 \\{\"error\":\"MethodNotImplemented\",\"message\":\"com\\.atproto\\.space\\.removeWriter is not implemented by this host\"\\}"
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "addressing.record-uri-shape",
+      "suite": "addressing",
+      "status": "pass",
+      "ms": 102
+    },
+    {
+      "id": "addressing.space-uri-scheme",
+      "suite": "addressing",
+      "status": "pass",
+      "ms": 324
+    },
+    {
+      "id": "cred.delegation-token-kid-enforced",
+      "suite": "credentials",
+      "status": "pass",
+      "ms": 321
+    },
+    {
+      "id": "cred.foreign-authority-accepted",
+      "suite": "credentials",
+      "status": "skip",
+      "skip_reason": "role pds not claimed"
+    },
+    {
+      "id": "cred.revocation-idempotent",
+      "suite": "credentials",
+      "status": "skip",
+      "skip_reason": "capability repo_host.foreign_authorities not claimed"
+    },
+    {
+      "id": "cred.revoked-jti-rejected",
+      "suite": "credentials",
+      "status": "skip",
+      "skip_reason": "pending: needs the adapter's revokeCredential hook: the implementation claims no foreign authorities, so the harness can't be the authority"
+    },
+    {
+      "id": "deletion.credential-error",
+      "suite": "deletion",
+      "status": "pass",
+      "ms": 500
+    },
+    {
+      "id": "deletion.notify-retry",
+      "suite": "deletion",
+      "status": "skip",
+      "skip_reason": "pending: authorizeSpaceSync answered 400 {\"error\":\"InvalidRequest\",\"message\":\"this host does not take notification registrations through authorizeSpaceSync yet; omit notify\"}, so the row can't be set up"
+    },
+    {
+      "id": "deletion.notify-space-deleted",
+      "suite": "deletion",
+      "status": "skip",
+      "skip_reason": "pending: authorizeSpaceSync answered 400 {\"error\":\"InvalidRequest\",\"message\":\"this host does not take notification registrations through authorizeSpaceSync yet; omit notify\"}, so the row can't be set up"
+    },
+    {
+      "id": "digest.cid-drisl-plain",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 248
+    },
+    {
+      "id": "digest.cid-drisl-typed",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 38
+    },
+    {
+      "id": "digest.covers-overwrite-and-delete",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 59
+    },
+    {
+      "id": "digest.matches-record-set",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 265
+    },
+    {
+      "id": "digest.multi-batch",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 106
+    },
+    {
+      "id": "info.read-auth-status",
+      "suite": "records",
+      "status": "pass",
+      "ms": 2,
+      "message": "listRecords with no auth answered 401"
+    },
+    {
+      "id": "info.unknown-method-status",
+      "suite": "records",
+      "status": "pass",
+      "ms": 1,
+      "message": "an unknown method answered 501"
+    },
+    {
+      "id": "lifecycle.authority-names-space-host",
+      "suite": "lifecycle",
+      "status": "pass",
+      "ms": 198
+    },
+    {
+      "id": "lifecycle.implicit-create",
+      "suite": "lifecycle",
+      "status": "skip",
+      "skip_reason": "role pds not claimed"
+    },
+    {
+      "id": "mac.authority-repo-commit-valid",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 477
+    },
+    {
+      "id": "mac.authority-repo-record-valid",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 71
+    },
+    {
+      "id": "mac.commit-bound-to-repo",
+      "suite": "mac",
+      "status": "fail",
+      "ms": 38,
+      "message": "getLatestCommit with a space credential answered 400",
+      "evidence": {
+        "read_auth": "space-credential",
+        "status": 400,
+        "covered": null,
+        "signature_input": null,
+        "signature": null,
+        "vary": true,
+        "commit": "none"
+      }
+    },
+    {
+      "id": "mac.commit-header-present",
+      "suite": "mac",
+      "status": "fail",
+      "ms": 55,
+      "message": "getLatestCommit answered 400",
+      "evidence": {
+        "read_auth": "space-credential",
+        "status": 400,
+        "covered": null,
+        "signature_input": null,
+        "signature": null,
+        "vary": true
+      }
+    },
+    {
+      "id": "mac.commit-valid",
+      "suite": "mac",
+      "status": "fail",
+      "ms": 42,
+      "message": "getLatestCommit answered 400",
+      "evidence": {
+        "read_auth": "space-credential",
+        "status": 400
+      }
+    },
+    {
+      "id": "mac.kem-key-published",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 168
+    },
+    {
+      "id": "mac.list-repo-ops-every-page",
+      "suite": "mac",
+      "status": "fail",
+      "ms": 62,
+      "message": "listRepoOps answered 400",
+      "evidence": {
+        "read_auth": "space-credential",
+        "pages": "[{\"status\":400,\"ops\":0,\"commit\":false,\"mac\":false,\"verified\":false}]",
+        "body": "{\"error\":\"InvalidSpaceMac\",\"message\":\"this host can't MAC did:plc:dufu424ew3youylf2uzkkrk2's repo: it doesn't hold the repo's #atproto_kem key\"}"
+      }
+    },
+    {
+      "id": "mac.malformed-request-rejected",
+      "suite": "mac",
+      "status": "skip",
+      "skip_reason": "pending: getLatestCommit answered 400 to a well-formed MAC request, so a refusal below couldn't be told apart"
+    },
+    {
+      "id": "mac.record-valid",
+      "suite": "mac",
+      "status": "fail",
+      "ms": 62,
+      "message": "getRecord answered 400",
+      "evidence": {
+        "read_auth": "space-credential",
+        "status": 400,
+        "uri": "at:space/did:plc:tmt2ax7qzlde4boqs2srl4mq/com.example.conformance.space/364d5ccd2769/did:plc:dufu424ew3youylf2uzkkrk2/com.example.conformance.note/m",
+        "covered": null,
+        "signature_input": null,
+        "signature": null,
+        "vary": true,
+        "body": "{\"error\":\"InvalidSpaceMac\",\"message\":\"this host can't MAC did:plc:dufu424ew3youylf2uzkkrk2's repo: it doesn't hold the repo's #atproto_kem key\"}"
+      }
+    },
+    {
+      "id": "mac.vary-header",
+      "suite": "mac",
+      "status": "fail",
+      "ms": 38,
+      "message": "getLatestCommit answered 400",
+      "evidence": {
+        "read_auth": "space-credential",
+        "status": 400,
+        "request": "sig1=(\"atproto-space-commit\";sf);keyid=\"did:key:zDnaejSRmhTHcRno7RtqJbUL6rfHwcUebEMtxh15n1Rqo9jAj\";tag=\"atproto-space-commit\";alg=\"hmac-sha256\"",
+        "covered": null,
+        "signature_input": null,
+        "signature": null,
+        "vary": true,
+        "vary_header": "Accept-Signature, Atproto-Space-Want-Mac"
+      }
+    },
+    {
+      "id": "oplog.commit-every-page",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 114
+    },
+    {
+      "id": "oplog.entry-shape",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 573
+    },
+    {
+      "id": "oplog.fold-matches-commit",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 174
+    },
+    {
+      "id": "oplog.pagination-batch-boundary",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 100
+    },
+    {
+      "id": "oplog.pagination-complete",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 251
+    },
+    {
+      "id": "oplog.since-exclusive",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 105
+    },
+    {
+      "id": "oplog.stale-values-omitted",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 136
+    },
+    {
+      "id": "policy.create-get-roundtrip",
+      "suite": "policy",
+      "status": "pass",
+      "ms": 402
+    },
+    {
+      "id": "policy.member-methods",
+      "suite": "policy",
+      "status": "pass",
+      "ms": 457
+    },
+    {
+      "id": "policy.put-member-upsert",
+      "suite": "policy",
+      "status": "pass",
+      "ms": 36
+    },
+    {
+      "id": "records.apply-writes-atomic",
+      "suite": "records",
+      "status": "pass",
+      "ms": 81
+    },
+    {
+      "id": "records.commit-bytes-encoding",
+      "suite": "records",
+      "status": "pass",
+      "ms": 11
+    },
+    {
+      "id": "records.commit-fields",
+      "suite": "records",
+      "status": "pass",
+      "ms": 206
+    },
+    {
+      "id": "records.commit-repo-space-match",
+      "suite": "records",
+      "status": "pass",
+      "ms": 13
+    },
+    {
+      "id": "records.crud-roundtrip",
+      "suite": "records",
+      "status": "pass",
+      "ms": 522
+    },
+    {
+      "id": "records.read-requires-auth",
+      "suite": "records",
+      "status": "pass",
+      "ms": 204
+    },
+    {
+      "id": "scope.app-password-session-refused",
+      "suite": "scopes",
+      "status": "skip",
+      "skip_reason": "not in revision 2026-11-25"
+    },
+    {
+      "id": "writers.list-repos",
+      "suite": "writer-set",
+      "status": "pass",
+      "ms": 319
+    },
+    {
+      "id": "writers.list-repos-since-space-rev",
+      "suite": "writer-set",
+      "status": "pass",
+      "ms": 100
+    },
+    {
+      "id": "writers.notify-write-forwarded",
+      "suite": "writer-set",
+      "status": "skip",
+      "skip_reason": "pending: authorizeSpaceSync answered 400 {\"error\":\"InvalidRequest\",\"message\":\"this host does not take notification registrations through authorizeSpaceSync yet; omit notify\"}, so the row can't be set up"
+    },
+    {
+      "id": "writers.notify-write-sent",
+      "suite": "writer-set",
+      "status": "skip",
+      "skip_reason": "capability repo_host.foreign_authorities not claimed"
+    },
+    {
+      "id": "writers.register-expiry",
+      "suite": "writer-set",
+      "status": "fail",
+      "ms": 48,
+      "message": "authorizeSpaceSync with notify answered 400 {\"error\":\"InvalidRequest\",\"message\":\"this host does not take notification registrations through authorizeSpaceSync yet; omit notify\"}, though it issues credentials without one",
+      "evidence": {
+        "answer": "400 {\"error\":\"InvalidRequest\",\"message\":\"this host does not take notification registrations through authorizeSpaceSync yet; omit notify\"}"
+      }
+    },
+    {
+      "id": "writers.remove-writer",
+      "suite": "writer-set",
+      "status": "fail",
+      "ms": 90,
+      "message": "removeWriter answered 501 {\"error\":\"MethodNotImplemented\",\"message\":\"com.atproto.space.removeWriter is not implemented by this host\"}",
+      "evidence": {
+        "credential": "200 {\"credential\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IiNhdHByb3RvIiwidHlwIjoiYXRwcm90by1zcGFjZS1jcmVkZW50aWFsK2p3dCJ9.eyJpc3MiOiJkaWQ6cGxjOnFjeWRuMjR5ZGQ2bHR1bTV2aGtuanp2YiIsInN1YiI6ImF0OnNwYWNlL2RpZDpwbGM6cWN5ZG4yNHlkZDZsdHVtNXZoa25qenZiL2NvbS5leGFtcGxlLmNvbmZvcm1hbmNlLnNwYWNlL2FkOTU3MThhMjcwYyIsImlhdCI6MTc5",
+        "member_list": "the member was put on the member list: the host refused its write under publicWrite",
+        "commit_form": "owner 0016, member 0016",
+        "removeWriter": "501 {\"error\":\"MethodNotImplemented\",\"message\":\"com.atproto.space.removeWriter is not implemented by this host\"}",
+        "before": "{\"pages\":[{\"status\":200,\"n\":2,\"cursor\":\"3n3o75elwpkj5\"},{\"status\":200,\"n\":0}],\"writers\":[{\"repo\":\"did:plc:dufu424ew3youylf2uzkkrk2\",\"present\":true,\"repoRev\":\"3n3o75ekymvak\",\"data\":\"SrqgsKEp7Sg3WqbNcHVQr5p5gCKW38K8Ez7JsU1whT4\",\"spaceRev\":\"3n3o75el4rgsz\",\"$type\":\"com.atproto.space.defs#repoWrite\"},{\"repo\":\"did:plc:boz2vduydi7es544h2odzqik\",\"present\":true,\"repoRev\":\"3n3o75eltgfe2\",\"data\":\"xFbCphd76bXHRPaISiamIWpIR5HhNgIROAT9EfTgVbg\",\"spaceRev\":\"3n3o75elwpkj5\",\"$type\":\"com.atproto.space.defs#repoWrite\"}]}"
+      }
+    },
+    {
+      "id": "writers.removed-writer-retracked",
+      "suite": "writer-set",
+      "status": "skip",
+      "skip_reason": "pending: createRecord as bob.test answered 403 {\"error\":\"You are not a member of this space\"}, so the row can't be set up"
+    },
+    {
+      "id": "xrpc.error.SpaceDeleted",
+      "suite": "deletion",
+      "status": "pass",
+      "ms": 165
+    }
+  ],
+  "summary": {
+    "by_role": {
+      "space-host": {
+        "must_applicable": 10,
+        "must_pass": 8,
+        "should_applicable": 1,
+        "should_pass": 1
+      },
+      "repo-host": {
+        "must_applicable": 28,
+        "must_pass": 22,
+        "should_applicable": 0,
+        "should_pass": 0
+      }
+    },
+    "unexpected": 0
+  }
+}

@@ -24,6 +24,13 @@ services:
       HAPPYVIEW_USER_AGENT: conformance (+https://github.com/happyproto/conformance)
       # The env fallback for feature.spaces_enabled, so no database row is needed.
       FEATURE_SPACES_ENABLED: "true"
+      # The instance's default rate-limit budget. From 3.0.0-beta.38 (HappyView
+      # #591) it also sizes a per-caller budget on the space routes, keyed by
+      # service DID, user DID or address, which the harness's peers and users
+      # spend in their hundreds of calls a run. Rate limiting isn't graded, so the
+      # default is set out of reach.
+      DEFAULT_RATE_LIMIT_CAPACITY: "1000000"
+      DEFAULT_RATE_LIMIT_REFILL_RATE: "100000"
       # Peers are on private addresses, which HappyView otherwise refuses.
       ALLOW_PRIVATE_DESTINATIONS: "true"
     healthcheck:
