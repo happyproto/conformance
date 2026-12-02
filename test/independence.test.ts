@@ -115,7 +115,7 @@ describe('the pass index per revision and per assertion digest (HAP-432)', () =>
 
   it('loads one revision\'s passes', () => {
     const g1 = loadIndependence('2026-10-29').passes;
-    // The sources grade 2026-10-29 (pds.js) and 2026-11-25 (everyone else).
+    // The sources grade 2026-10-29 (pds.js) and 2026-11-25 (the other three servers' earlier sources).
     const g2 = loadIndependence('2026-11-25').passes;
     expect(g1.size).toBeGreaterThan(0);
     expect(g2.size).toBeGreaterThan(0);
