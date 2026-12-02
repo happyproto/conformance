@@ -21,13 +21,13 @@
       "slow": true
     },
     {
-      "file": "test/fixtures/results/happyview-2026-11-30.json",
+      "file": "test/fixtures/results/happyview-at-2026-11-30.json",
       "implementation": "happyview",
-      "run": "2026-11-30T19-56-38Z-happyview-306b",
-      "suite_commit": "b6a56c89c2",
-      "assertions_digest": "sha256:64a24858a04149a440f49aacf8aedaf7e01578b1f2d98339120f79770d612854",
-      "image": "ghcr.io/gamesgamesgamesgamesgames/happyview@sha256:52ac10f5b6eaf6ddc941cfb8e0cc1fc30318948cae3627fd111a2e3d55c49ad5",
-      "revision": "2026-11-25",
+      "run": "2026-12-02T06-59-22Z-happyview-34ae",
+      "suite_commit": "c8e63e55cd",
+      "assertions_digest": "sha256:2ed6017b5622686dd14c02d8ea1fb500a16eeacad375e86cf9bb7d2981caa204",
+      "image": "ghcr.io/gamesgamesgamesgamesgames/happyview@sha256:fb865a1124d112a5ce22076466e0c61836fc652435e210e84c72c50ea581c34f",
+      "revision": "2026-11-30",
       "slow": true
     },
     {
@@ -136,6 +136,10 @@
     {
       "file": "test/fixtures/results/happyview-2026-11-20.json",
       "reason": "Ran happyview 3.0.0-beta.22 (e8d08cd6), at 2026-10-29; superseded by happyview-2026-11-30.json (3.0.0-beta.36, 2026-11-25)."
+    },
+    {
+      "file": "test/fixtures/results/happyview-2026-11-30.json",
+      "reason": "Ran happyview 3.0.0-beta.37 (52ac10f5) at 2026-11-25; superseded by happyview-at-2026-11-30.json (3.0.0-beta.38, 2026-11-30)."
     }
   ],
   "passes": {
@@ -237,6 +241,263 @@
     "2026-11-25": {
       "addressing.record-uri-shape": [
         "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "addressing.space-uri-scheme": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "cred.foreign-authority-accepted": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "cred.revocation-idempotent": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "cred.revoked-jti-rejected": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "deletion.credential-error": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "deletion.notify-retry": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "deletion.notify-space-deleted": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "digest.cid-drisl-plain": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "digest.cid-drisl-typed": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "digest.covers-overwrite-and-delete": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "digest.matches-record-set": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "digest.multi-batch": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "info.read-auth-status": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "info.unknown-method-status": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "lifecycle.authority-names-space-host": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "lifecycle.implicit-create": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.authority-repo-commit-valid": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.authority-repo-record-valid": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.commit-bound-to-repo": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.commit-header-present": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.commit-valid": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.kem-key-published": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.list-repo-ops-every-page": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.malformed-request-rejected": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.record-valid": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "mac.vary-header": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "oplog.commit-every-page": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "oplog.entry-shape": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "oplog.fold-matches-commit": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "oplog.pagination-batch-boundary": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "oplog.pagination-complete": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "oplog.since-exclusive": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "oplog.stale-values-omitted": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "policy.create-get-roundtrip": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "policy.member-methods": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "policy.put-member-upsert": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "records.apply-writes-atomic": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "records.commit-bytes-encoding": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "records.commit-fields": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "records.commit-repo-space-match": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "records.crud-roundtrip": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "records.read-requires-auth": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "writers.list-repos": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "writers.list-repos-since-space-rev": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "writers.notify-write-forwarded": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "writers.notify-write-sent": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "writers.register-expiry": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "writers.remove-writer": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "writers.removed-writer-retracked": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ],
+      "xrpc.error.SpaceDeleted": [
+        "atproto-pds",
+        "reference",
+        "zds"
+      ]
+    },
+    "2026-11-30": {
+      "addressing.record-uri-shape": [
+        "atproto-pds",
         "happyview",
         "reference",
         "zds"
@@ -336,11 +597,13 @@
       ],
       "mac.authority-repo-commit-valid": [
         "atproto-pds",
+        "happyview",
         "reference",
         "zds"
       ],
       "mac.authority-repo-record-valid": [
         "atproto-pds",
+        "happyview",
         "reference",
         "zds"
       ],
@@ -478,266 +741,6 @@
       "records.read-requires-auth": [
         "atproto-pds",
         "happyview",
-        "reference",
-        "zds"
-      ],
-      "writers.list-repos": [
-        "atproto-pds",
-        "happyview",
-        "reference",
-        "zds"
-      ],
-      "writers.list-repos-since-space-rev": [
-        "atproto-pds",
-        "happyview",
-        "reference",
-        "zds"
-      ],
-      "writers.notify-write-forwarded": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "writers.notify-write-sent": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "writers.register-expiry": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "writers.remove-writer": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "writers.removed-writer-retracked": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "xrpc.error.SpaceDeleted": [
-        "atproto-pds",
-        "happyview",
-        "reference",
-        "zds"
-      ]
-    },
-    "2026-11-30": {
-      "addressing.record-uri-shape": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "addressing.space-uri-scheme": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "cred.foreign-authority-accepted": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "cred.revocation-idempotent": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "cred.revoked-jti-rejected": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "deletion.credential-error": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "deletion.notify-retry": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "deletion.notify-space-deleted": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "digest.cid-drisl-plain": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "digest.cid-drisl-typed": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "digest.covers-overwrite-and-delete": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "digest.matches-record-set": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "digest.multi-batch": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "info.read-auth-status": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "info.unknown-method-status": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "lifecycle.authority-names-space-host": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "lifecycle.implicit-create": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.authority-repo-commit-valid": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.authority-repo-record-valid": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.commit-bound-to-repo": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.commit-header-present": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.commit-valid": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.kem-key-published": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.list-repo-ops-every-page": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.malformed-request-rejected": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.record-valid": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "mac.vary-header": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "oplog.commit-every-page": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "oplog.entry-shape": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "oplog.fold-matches-commit": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "oplog.pagination-batch-boundary": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "oplog.pagination-complete": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "oplog.since-exclusive": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "oplog.stale-values-omitted": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "policy.create-get-roundtrip": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "policy.member-methods": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "policy.put-member-upsert": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "records.apply-writes-atomic": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "records.commit-bytes-encoding": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "records.commit-fields": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "records.commit-repo-space-match": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "records.crud-roundtrip": [
-        "atproto-pds",
-        "reference",
-        "zds"
-      ],
-      "records.read-requires-auth": [
-        "atproto-pds",
         "reference",
         "zds"
       ],
@@ -748,11 +751,13 @@
       ],
       "writers.list-repos": [
         "atproto-pds",
+        "happyview",
         "reference",
         "zds"
       ],
       "writers.list-repos-since-space-rev": [
         "atproto-pds",
+        "happyview",
         "reference",
         "zds"
       ],
@@ -783,6 +788,7 @@
       ],
       "xrpc.error.SpaceDeleted": [
         "atproto-pds",
+        "happyview",
         "reference",
         "zds"
       ]

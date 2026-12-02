@@ -24,6 +24,12 @@ services:
       HAPPYVIEW_USER_AGENT: conformance (+https://github.com/happyproto/conformance)
       # The env fallback for feature.spaces_enabled, so no database row is needed.
       FEATURE_SPACES_ENABLED: "true"
+      # From 3.0.0-beta.38 HappyView rate-limits API clients (instance default:
+      # 100 tokens, refilling 2 a second). The harness makes hundreds of calls a
+      # run through one client, and rate limiting isn't graded, so the default
+      # is set out of reach. Earlier images ignore these.
+      DEFAULT_RATE_LIMIT_CAPACITY: "1000000"
+      DEFAULT_RATE_LIMIT_REFILL_RATE: "100000"
       # Peers are on private addresses, which HappyView otherwise refuses.
       ALLOW_PRIVATE_DESTINATIONS: "true"
     healthcheck:
