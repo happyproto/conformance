@@ -13,9 +13,9 @@
     {
       "file": "test/fixtures/results/atproto-pds-at-2026-11-30.json",
       "implementation": "atproto-pds",
-      "run": "2026-11-30T21-49-33Z-atproto-pds-eff7",
-      "suite_commit": "30b15cda2f",
-      "assertions_digest": "sha256:2ed6017b5622686dd14c02d8ea1fb500a16eeacad375e86cf9bb7d2981caa204",
+      "run": "2026-12-02T06-11-14Z-atproto-pds-70f1",
+      "suite_commit": "16526e6cb7",
+      "assertions_digest": "sha256:d3e3d03647248ccd57ed5921c2e3489304d89bcb0308aacf89227cecd4f7ae92",
       "image": "ghcr.io/happyproto/pds-test/atproto-pds@sha256:d343d853bdce567491ccb0d61713393898c6f292790227184d2e1043130df634",
       "revision": "2026-11-30",
       "slow": true
@@ -86,9 +86,9 @@
     {
       "file": "test/fixtures/results/zds-at-2026-11-30.json",
       "implementation": "zds",
-      "run": "2026-11-30T21-05-21Z-zds-3d9c",
-      "suite_commit": "b03f6aac59",
-      "assertions_digest": "sha256:2ed6017b5622686dd14c02d8ea1fb500a16eeacad375e86cf9bb7d2981caa204",
+      "run": "2026-12-02T05-49-13Z-zds-778f",
+      "suite_commit": "16526e6cb7",
+      "assertions_digest": "sha256:d3e3d03647248ccd57ed5921c2e3489304d89bcb0308aacf89227cecd4f7ae92",
       "image": "ghcr.io/happyproto/pds-test/zds@sha256:f3a1408a5d60ecfef2bc252943f498276139345e00ea96682102781b0215ab2a",
       "revision": "2026-11-30",
       "slow": true
@@ -149,7 +149,7 @@
     },
     {
       "file": "test/fixtures/results/happyview-2026-11-30.json",
-      "reason": "Ran happyview 3.0.0-beta.37 (52ac10f5) at 2026-11-25; superseded by happyview-at-2026-11-30.json (3.0.0-beta.38, 2026-11-30)."
+      "reason": "Ran happyview 3.0.0-beta.37 (52ac10f5) at 2026-11-25; superseded by happyview-at-2026-11-25.json and happyview-at-2026-11-30.json (3.0.0-beta.38)."
     }
   ],
   "passes": {
@@ -552,6 +552,10 @@
         "atproto-pds",
         "happyview",
         "reference",
+        "zds"
+      ],
+      "cred.delegation-token-after-migration": [
+        "atproto-pds",
         "zds"
       ],
       "cred.delegation-token-kid-enforced": [
