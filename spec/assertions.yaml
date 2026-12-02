@@ -866,14 +866,16 @@ assertions:
     roles: [pds]
     areas: [jwt]
     checks: >-
-      An account the harness made, with its signing key on the other curve from the PDS's own
-      keys, is a reader of a private space on the PDS, and the PDS grants a credential for a
-      delegation token signed with that key. The account then migrates in (createAccount with its
-      DID and a service-auth token, a PLC op moving #atproto and the PDS service to the PDS's
-      recommended credentials, activateAccount). A fresh delegation token from getDelegationToken,
-      signed with the new #atproto, must get a credential from the same PDS. The owner's own token
-      for the space is the control. A PDS that can't import an account or add a reader, or won't
-      mint a token, pends the row.
+      The graded step is the PDS, as the space's authority, verifying a delegation token signed
+      with the account's current signing key. An account the harness made, with its signing key on
+      the other curve from the PDS's own keys, is a reader of a private space on the PDS, and the
+      PDS grants a credential for a token signed with that key. The account then migrates in
+      (createAccount with its DID and a service-auth token, a PLC op moving #atproto and the PDS
+      service to the PDS's recommended credentials, activateAccount). The PDS's fresh token from
+      getDelegationToken must verify against the current #atproto (else the row pends:
+      cred.delegation-token-verifiable grades the signer), and authorizeSpaceSync on the same PDS
+      must grant a credential for it. The owner's own token for the space is the control. A PDS
+      that can't import an account, add a reader or mint a token pends the row.
 
   - id: cred.delegation-token-kid-enforced
     suite: credentials

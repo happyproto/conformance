@@ -21,9 +21,13 @@
 //   4. Move in: createAccount with the DID and a service-auth token from the
 //      old key, a PLC op moving #atproto and the PDS service to the PDS's
 //      recommended credentials, activateAccount.
-//   5. Graded: getDelegationToken for the space from the PDS, then
-//      authorizeSpaceSync with it.
-// A PDS that can't import an account, or won't mint a token, pends the row.
+//   5. getDelegationToken for the space from the PDS. The harness checks the
+//      token verifies against the account's current #atproto (alg, kid and
+//      signature); a token that doesn't is cred.delegation-token-verifiable's
+//      business, so this row pends.
+//   6. Graded: authorizeSpaceSync on the same PDS with that token.
+// A PDS that can't import an account, add a reader or mint a token pends the
+// row.
 
 import { randomBytes } from 'node:crypto';
 import type { Account } from '../../harness/adapter.ts';
@@ -32,7 +36,7 @@ import type { RunContext } from '../../harness/context.ts';
 import { hex } from '../../harness/crypto/bytes.ts';
 import { verificationKey } from '../../harness/actors/plc.ts';
 import { generate, parseMultikey } from '../../harness/crypto/keys.ts';
-import { signJwt } from '../../harness/crypto/jwt.ts';
+import { decodeJwt, signJwt, verifyJwt } from '../../harness/crypto/jwt.ts';
 import { http, type HttpResponse, json } from '../../harness/http.ts';
 import { bearer, PASSWORD } from '../../harness/setup.ts';
 import { ownerSpace, settled, SPACE_TYPE, xrpcUrl } from '../fixtures.ts';
@@ -103,6 +107,7 @@ assertion('cred.delegation-token-after-migration', async (ctx: RunContext) => {
     rotationKeys: [...new Set([...(rec.body.rotationKeys ?? []), ...op.rotationKeys])],
     verificationMethods: { ...op.verificationMethods, ...rec.body.verificationMethods },
     services: { ...op.services, ...rec.body.services },
+    alsoKnownAs: rec.body.alsoKnownAs ?? op.alsoKnownAs,
   }));
   const activated = await moved.auth.request('POST', xrpcUrl(base, 'com.atproto.server.activateAccount'));
   if (activated.status >= 300) pending(`activateAccount after the PLC update answered ${short(activated)}`);
@@ -110,11 +115,22 @@ assertion('cred.delegation-token-after-migration', async (ctx: RunContext) => {
   // 5. Graded: a fresh token from the PDS, signed with the new #atproto.
   const fresh = await pdsToken(moved, space);
   if (!fresh.token) pending(`getDelegationToken for the migrated account answered ${short(fresh.response)}`);
+  // The token must verify against the account's current #atproto, or a
+  // refusal below would say nothing about the verifier.
+  const current = verificationKey(await ctx.plc.resolve(did), 'atproto');
+  let jwt;
+  try {
+    jwt = decodeJwt(fresh.token!);
+  } catch (e) {
+    return pending(`getDelegationToken returned something that isn't a JWT (${(e as Error).message})`);
+  }
+  if (!current || jwt.header.kid !== '#atproto' || !verifyJwt(jwt, current))
+    pending(`the PDS's delegation token (alg ${String(jwt.header.alg)}, kid ${String(jwt.header.kid)}) doesn't verify against the account's current #atproto, so a refusal couldn't be blamed on the verifier`);
   const r = await requestCredential(ctx, moved, space, fresh.token!);
   if (r.status === 429 || r.status >= 500) pending(`authorizeSpaceSync answered ${short(r)}`);
   if (r.status !== 200)
     fail(
-      'authorizeSpaceSync refused a fresh delegation token from the PDS for an account that migrated in, signed with its current #atproto key, after accepting one under the old key',
+      'authorizeSpaceSync refused a delegation token that verifies against the account\'s current #atproto, for an account that migrated in, after accepting one under its old key',
       { space, did, old_key_curve: oldCurve, atproto: pdsKey, token_header: fresh.token!.split('.')[0], answer: short(r) },
     );
 });

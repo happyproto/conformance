@@ -66,7 +66,9 @@ export class Plc {
   async update(did: string, rotation: KeyPair, change: (op: Omit<UnsignedOp, 'prev'>) => Omit<UnsignedOp, 'prev'>): Promise<void> {
     const log = await http(`${this.url}/${did}/log/audit`);
     if (log.status !== 200 || !Array.isArray(log.body) || !log.body.length) throw new Error(`PLC has no audit log for ${did} (${log.status})`);
-    const last = log.body[log.body.length - 1] as { cid: string; operation: UnsignedOp & { sig?: string } };
+    const live = (log.body as { cid: string; nullified?: boolean; operation: UnsignedOp & { sig?: string } }[]).filter((e) => !e.nullified);
+    const last = live[live.length - 1];
+    if (!last) throw new Error(`PLC has no live op for ${did}`);
     const { sig: _sig, prev: _prev, ...current } = last.operation;
     const op = { ...change(current), prev: last.cid };
     const sig = curveOf(rotation.curve).sign(encode(op as never), rotation.secret, { lowS: true });
