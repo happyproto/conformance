@@ -11,11 +11,14 @@
 // test writes into a space under it, and the harness sends
 // notifyCredentialsRevoked (2026-10-29: notifyCredentialRevoked) for a jti
 // that was never issued, so nothing is revoked:
-//   1. Controls: the write is accepted, and a revocation signed by a key the
-//      DID document doesn't list is refused on auth grounds.
+//   1. Setup: the write is accepted.
 //   2. Prime: a revocation signed with the authority's first key is accepted.
 //   3. A PLC op moves #atproto to a key on the other curve.
-//   4. Graded: a revocation signed with the new key must be accepted.
+//   4. Graded: a revocation signed with the new key must be accepted within
+//      a 30-second window (retried every 5 seconds, each with a new token;
+//      the assertion deadline is just under a minute).
+//   5. Control, last: a revocation signed by a key the DID document doesn't
+//      list is refused on auth grounds.
 
 import { randomBytes } from 'node:crypto';
 import { assertion, fail, pending } from '../../harness/assert.ts';
@@ -44,6 +47,10 @@ function revokeNothing(ctx: RunContext, authority: ForeignAuthority, owner: Acco
 
 const refusedOnAuth = (r: HttpResponse) => r.status === 401 || r.status === 403;
 
+/** How long a host gets to accept the new key, and how often the harness asks. */
+const WINDOW_MS = 30_000;
+const RETRY_MS = 5_000;
+
 assertion('cred.service-auth-after-key-change', async (ctx) => {
   const { owner } = await ownerSpace(ctx);
 
@@ -69,23 +76,42 @@ assertion('cred.service-auth-after-key-change', async (ctx) => {
   }
   if (!aud) pending(`${revokeMethod(ctx)} with service auth from the authority's first key wasn't accepted with either aud (${JSON.stringify(tried)})`);
 
-  // Control: a key the DID document doesn't list is refused, so an acceptance below means something.
-  const stranger = new ForeignAuthority(authority.did, generate('p256'));
-  const control = await revokeNothing(ctx, stranger, owner, space, aud!);
-  if (!refusedOnAuth(control)) pending(`service auth signed by a key the authority's DID document doesn't list answered ${short(control)}, so the host isn't checking the signature`);
-
   // Move #atproto to a key on the other curve.
   const next = generate('p256');
   await ctx.plc.update(authority.did, first, (op) => ({ ...op, verificationMethods: { ...op.verificationMethods, atproto: didKey(next) } }));
   const moved = new ForeignAuthority(authority.did, next);
 
-  const r = await revokeNothing(ctx, moved, owner, space, aud!);
-  if (transient(r)) pending(`${revokeMethod(ctx)} answered ${short(r)}`);
-  if (r.status >= 300)
-    fail(`${revokeMethod(ctx)} refused service auth signed with the authority's current #atproto (moved from secp256k1 to P-256), after accepting it under the old key`, {
+  // Graded, over a short window: 0016 doesn't say how soon a host must see
+  // the new key, so a host whose cached document expires within the window
+  // passes. Each try carries a new token.
+  const started = Date.now();
+  const answers: string[] = [];
+  let r: HttpResponse;
+  for (;;) {
+    r = await revokeNothing(ctx, moved, owner, space, aud!);
+    answers.push(short(r));
+    if (r.status < 300 || transient(r) || Date.now() - started >= WINDOW_MS) break;
+    await new Promise((res) => setTimeout(res, RETRY_MS));
+  }
+
+  // Control, after the graded calls: service auth signed by a key the DID
+  // document doesn't list is refused, so an acceptance above means something.
+  // It runs last so a host that re-fetches a document only so often can't
+  // spend that re-fetch on the control.
+  const stranger = new ForeignAuthority(authority.did, generate('p256'));
+  const control = await revokeNothing(ctx, stranger, owner, space, aud!);
+  if (transient(control)) pending(`the control call answered ${short(control)}`);
+  if (!refusedOnAuth(control)) pending(`service auth signed by a key the authority's DID document doesn't list answered ${short(control)}, so the host isn't checking the signature`);
+
+  if (transient(r!)) pending(`${revokeMethod(ctx)} answered ${short(r!)}`);
+  if (r!.status >= 300)
+    fail(`${revokeMethod(ctx)} refused service auth signed with the authority's current #atproto (moved from secp256k1 to P-256) for ${WINDOW_MS / 1000}s, after accepting it under the old key`, {
       authority: authority.did,
       aud: aud!,
       atproto: didKey(next),
-      answer: short(r),
+      first_call: tried[aud!],
+      tries: answers.length,
+      window_seconds: WINDOW_MS / 1000,
+      answer: short(r!),
     });
 });
