@@ -21,7 +21,7 @@ export interface UnsignedOp {
   verificationMethods: Record<string, string>;
   alsoKnownAs: string[];
   services: Record<string, { type: string; endpoint: string }>;
-  prev: null;
+  prev: string | null;
 }
 
 export function genesisOp(g: GenesisInput): UnsignedOp {
@@ -56,6 +56,24 @@ export class Plc {
     const r = await http(`${this.url}/${did}`, json(signed));
     if (r.status >= 300) throw new Error(`PLC refused the genesis op for ${did} (${r.status}): ${JSON.stringify(r.body)}`);
     return did;
+  }
+
+  /**
+   * Apply a change to a DID's current state as a signed update op (rotation
+   * key `rotation`, which must be one of the DID's rotation keys). `prev` is
+   * the CID of the newest op, from the directory's audit log.
+   */
+  async update(did: string, rotation: KeyPair, change: (op: Omit<UnsignedOp, 'prev'>) => Omit<UnsignedOp, 'prev'>): Promise<void> {
+    const log = await http(`${this.url}/${did}/log/audit`);
+    if (log.status !== 200 || !Array.isArray(log.body) || !log.body.length) throw new Error(`PLC has no audit log for ${did} (${log.status})`);
+    const live = (log.body as { cid: string; nullified?: boolean; operation: UnsignedOp & { sig?: string } }[]).filter((e) => !e.nullified);
+    const last = live[live.length - 1];
+    if (!last) throw new Error(`PLC has no live op for ${did}`);
+    const { sig: _sig, prev: _prev, ...current } = last.operation;
+    const op = { ...change(current), prev: last.cid };
+    const sig = curveOf(rotation.curve).sign(encode(op as never), rotation.secret, { lowS: true });
+    const r = await http(`${this.url}/${did}`, json({ ...op, sig: b64url(sig) }));
+    if (r.status >= 300) throw new Error(`PLC refused the update op for ${did} (${r.status}): ${JSON.stringify(r.body)}`);
   }
 
   async resolve(did: string): Promise<DidDocument> {
