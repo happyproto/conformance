@@ -13,9 +13,9 @@
     {
       "file": "test/fixtures/results/atproto-pds-at-2026-11-30.json",
       "implementation": "atproto-pds",
-      "run": "2026-11-30T21-49-33Z-atproto-pds-eff7",
-      "suite_commit": "30b15cda2f",
-      "assertions_digest": "sha256:2ed6017b5622686dd14c02d8ea1fb500a16eeacad375e86cf9bb7d2981caa204",
+      "run": "2026-12-02T03-26-20Z-atproto-pds-acc6",
+      "suite_commit": "35644c2cff",
+      "assertions_digest": "sha256:8aa1afdfbbf16f74379b0f55006f004f2b6f4ecbda36e9c325900672075eb579",
       "image": "ghcr.io/happyproto/pds-test/atproto-pds@sha256:d343d853bdce567491ccb0d61713393898c6f292790227184d2e1043130df634",
       "revision": "2026-11-30",
       "slow": true
@@ -76,9 +76,9 @@
     {
       "file": "test/fixtures/results/zds-at-2026-11-30.json",
       "implementation": "zds",
-      "run": "2026-11-30T21-05-21Z-zds-3d9c",
-      "suite_commit": "b03f6aac59",
-      "assertions_digest": "sha256:2ed6017b5622686dd14c02d8ea1fb500a16eeacad375e86cf9bb7d2981caa204",
+      "run": "2026-12-02T03-04-15Z-zds-18de",
+      "suite_commit": "35644c2cff",
+      "assertions_digest": "sha256:8aa1afdfbbf16f74379b0f55006f004f2b6f4ecbda36e9c325900672075eb579",
       "image": "ghcr.io/happyproto/pds-test/zds@sha256:f3a1408a5d60ecfef2bc252943f498276139345e00ea96682102781b0215ab2a",
       "revision": "2026-11-30",
       "slow": true
@@ -534,6 +534,10 @@
       "addressing.space-uri-scheme": [
         "atproto-pds",
         "reference",
+        "zds"
+      ],
+      "cred.delegation-token-after-migration": [
+        "atproto-pds",
         "zds"
       ],
       "cred.foreign-authority-accepted": [
