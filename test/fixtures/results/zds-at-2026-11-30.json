@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "run": {
-    "id": "2026-12-02T05-49-13Z-zds-778f",
+    "id": "2026-12-02T21-05-57Z-zds-230c",
     "kind": "local",
-    "started_at": "2026-12-02T05:49:13.528Z",
-    "finished_at": "2026-12-02T06:11:10.492Z",
+    "started_at": "2026-12-02T21:05:57.888Z",
+    "finished_at": "2026-12-02T21:29:24.780Z",
     "attempt": 1,
     "slow": true,
     "fingerprint": {
-      "digest": "sha256:1480b7ce2f45632556aa2bf4c241055ef21103d2f9da7400e39251f58c4000bd",
-      "code": "sha256:0dcea1b31beb863a3ada79c8b833909ec68f817ebcbd9b4e7dc9cef0c5b8dbef",
+      "digest": "sha256:a09692d26b6aff76ea603f67a1e0f8f966be99626912494fae4fccadd1505f09",
+      "code": "sha256:d2ea07ea6399745e5711dd4d6d849c28d4b0a53bd9295700590acc48ba1ade79",
       "images": {
         "caddy": "caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
         "curl": "curlimages/curl@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69",
@@ -27,8 +27,8 @@
     }
   },
   "suite": {
-    "commit": "16526e6cb7",
-    "assertions_digest": "sha256:d3e3d03647248ccd57ed5921c2e3489304d89bcb0308aacf89227cecd4f7ae92",
+    "commit": "908f716290",
+    "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
     "assertion_digests": {
       "addressing.record-uri-shape": "sha256:df5171f775b9227db74f1f7e59a83dd48da47a27e7e80e12cb36b6dc751390e1",
       "addressing.skey-limits": "sha256:a85eb1217c9f35c6e1923a04139fb69cf7243ca0edb7f7811be4d7205812ac35",
@@ -54,6 +54,7 @@
       "cred.revocation-idempotent": "sha256:3e6f0916dd9bb2ca1eafab6713d2d688a7d10ce0b711af1cd8fd6cbf6e7c4cf3",
       "cred.revoked-jti-rejected": "sha256:39a66d522debd091a9c66c99da36b593adbe21892fdf5e4b6783d5527536a513",
       "cred.scheme-case-insensitive": "sha256:e483d038949c9f23e383187d20d8faf084f579ff258ab03a6fec64aa4cb8bd32",
+      "cred.service-auth-after-key-change": "sha256:9a5cdd52004958f3aac5ee5f3b2ab444163d0d40c405de87cfb777ab2cda1220",
       "deletion.credential-error": "sha256:f25546e3cc4598b4a683a29212389754a7bf63d9987487caa5c2d3fc7f5b1bc7",
       "deletion.member-records-survive": "sha256:f8202adf3a29d02e9594b9821bc3742d47d9b577338ce81f1d7058fc588b435a",
       "deletion.notify-retry": "sha256:801be1a22cf04fb425d8e3beaa61f9e7a270928fcebf66a9443ef328d6874c8b",
@@ -186,19 +187,19 @@
       "id": "addressing.record-uri-shape",
       "suite": "addressing",
       "status": "pass",
-      "ms": 13
+      "ms": 17
     },
     {
       "id": "addressing.space-uri-scheme",
       "suite": "addressing",
       "status": "pass",
-      "ms": 109
+      "ms": 123
     },
     {
       "id": "cred.delegation-token-after-migration",
       "suite": "credentials",
       "status": "pass",
-      "ms": 282
+      "ms": 435
     },
     {
       "id": "cred.delegation-token-kid-enforced",
@@ -210,303 +211,309 @@
       "id": "cred.foreign-authority-accepted",
       "suite": "credentials",
       "status": "pass",
-      "ms": 223
+      "ms": 247
     },
     {
       "id": "cred.revocation-idempotent",
       "suite": "credentials",
       "status": "pass",
-      "ms": 107
+      "ms": 136
     },
     {
       "id": "cred.revoked-jti-rejected",
       "suite": "credentials",
       "status": "pass",
-      "ms": 99
+      "ms": 136
+    },
+    {
+      "id": "cred.service-auth-after-key-change",
+      "suite": "credentials",
+      "status": "pass",
+      "ms": 375
     },
     {
       "id": "deletion.credential-error",
       "suite": "deletion",
       "status": "pass",
-      "ms": 143
+      "ms": 3129
     },
     {
       "id": "deletion.notify-retry",
       "suite": "deletion",
       "status": "pass",
-      "ms": 60449
+      "ms": 61327
     },
     {
       "id": "deletion.notify-space-deleted",
       "suite": "deletion",
       "status": "pass",
-      "ms": 614983
+      "ms": 616437
     },
     {
       "id": "digest.cid-drisl-plain",
       "suite": "digest",
       "status": "pass",
-      "ms": 132
+      "ms": 173
     },
     {
       "id": "digest.cid-drisl-typed",
       "suite": "digest",
       "status": "pass",
-      "ms": 20
+      "ms": 42
     },
     {
       "id": "digest.covers-overwrite-and-delete",
       "suite": "digest",
       "status": "pass",
-      "ms": 17
+      "ms": 29
     },
     {
       "id": "digest.matches-record-set",
       "suite": "digest",
       "status": "pass",
-      "ms": 165
+      "ms": 176
     },
     {
       "id": "digest.multi-batch",
       "suite": "digest",
       "status": "pass",
-      "ms": 25
+      "ms": 67
     },
     {
       "id": "info.read-auth-status",
       "suite": "records",
       "status": "pass",
-      "ms": 1,
+      "ms": 4,
       "message": "listRecords with no auth answered 401"
     },
     {
       "id": "info.unknown-method-status",
       "suite": "records",
       "status": "pass",
-      "ms": 1,
+      "ms": 2,
       "message": "an unknown method answered 404"
     },
     {
       "id": "lifecycle.authority-names-space-host",
       "suite": "lifecycle",
       "status": "pass",
-      "ms": 129
+      "ms": 150
     },
     {
       "id": "lifecycle.implicit-create",
       "suite": "lifecycle",
       "status": "pass",
-      "ms": 190
+      "ms": 313
     },
     {
       "id": "mac.authority-repo-commit-valid",
       "suite": "mac",
       "status": "pass",
-      "ms": 150
+      "ms": 225
     },
     {
       "id": "mac.authority-repo-record-valid",
       "suite": "mac",
       "status": "pass",
-      "ms": 15
+      "ms": 22
     },
     {
       "id": "mac.commit-bound-to-repo",
       "suite": "mac",
       "status": "pass",
-      "ms": 15
+      "ms": 6375
     },
     {
       "id": "mac.commit-header-present",
       "suite": "mac",
       "status": "pass",
-      "ms": 41
+      "ms": 166
     },
     {
       "id": "mac.commit-valid",
       "suite": "mac",
       "status": "pass",
-      "ms": 19
+      "ms": 152
     },
     {
       "id": "mac.kem-key-published",
       "suite": "mac",
       "status": "pass",
-      "ms": 118
+      "ms": 346
     },
     {
       "id": "mac.list-repo-ops-every-page",
       "suite": "mac",
       "status": "pass",
-      "ms": 30
+      "ms": 2243
     },
     {
       "id": "mac.malformed-request-rejected",
       "suite": "mac",
       "status": "pass",
-      "ms": 47
+      "ms": 258
     },
     {
       "id": "mac.record-valid",
       "suite": "mac",
       "status": "pass",
-      "ms": 13
+      "ms": 121
     },
     {
       "id": "mac.vary-header",
       "suite": "mac",
       "status": "pass",
-      "ms": 15
+      "ms": 107
     },
     {
       "id": "oplog.commit-every-page",
       "suite": "oplog",
       "status": "pass",
-      "ms": 42
+      "ms": 60
     },
     {
       "id": "oplog.entry-shape",
       "suite": "oplog",
       "status": "pass",
-      "ms": 163
+      "ms": 203
     },
     {
       "id": "oplog.fold-matches-commit",
       "suite": "oplog",
       "status": "pass",
-      "ms": 43
+      "ms": 62
     },
     {
       "id": "oplog.pagination-batch-boundary",
       "suite": "oplog",
       "status": "pass",
-      "ms": 15
+      "ms": 23
     },
     {
       "id": "oplog.pagination-complete",
       "suite": "oplog",
       "status": "pass",
-      "ms": 50
+      "ms": 79
     },
     {
       "id": "oplog.since-exclusive",
       "suite": "oplog",
       "status": "pass",
-      "ms": 22
+      "ms": 32
     },
     {
       "id": "oplog.stale-values-omitted",
       "suite": "oplog",
       "status": "pass",
-      "ms": 35
+      "ms": 52
     },
     {
       "id": "policy.create-get-roundtrip",
       "suite": "policy",
       "status": "pass",
-      "ms": 115
+      "ms": 147
     },
     {
       "id": "policy.member-methods",
       "suite": "policy",
       "status": "pass",
-      "ms": 91
+      "ms": 94
     },
     {
       "id": "policy.put-member-upsert",
       "suite": "policy",
       "status": "pass",
-      "ms": 5
+      "ms": 6
     },
     {
       "id": "records.apply-writes-atomic",
       "suite": "records",
       "status": "pass",
-      "ms": 33
+      "ms": 61
     },
     {
       "id": "records.commit-bytes-encoding",
       "suite": "records",
       "status": "pass",
-      "ms": 4
+      "ms": 6
     },
     {
       "id": "records.commit-fields",
       "suite": "records",
       "status": "pass",
-      "ms": 120
+      "ms": 136
     },
     {
       "id": "records.commit-repo-space-match",
       "suite": "records",
       "status": "pass",
-      "ms": 6
+      "ms": 10
     },
     {
       "id": "records.crud-roundtrip",
       "suite": "records",
       "status": "pass",
-      "ms": 126
+      "ms": 180
     },
     {
       "id": "records.read-requires-auth",
       "suite": "records",
       "status": "pass",
-      "ms": 111
+      "ms": 286
     },
     {
       "id": "scope.app-password-session-refused",
       "suite": "scopes",
       "status": "pass",
-      "ms": 328
+      "ms": 389
     },
     {
       "id": "writers.list-repos",
       "suite": "writer-set",
       "status": "pass",
-      "ms": 127
+      "ms": 881
     },
     {
       "id": "writers.list-repos-since-space-rev",
       "suite": "writer-set",
       "status": "pass",
-      "ms": 37
+      "ms": 211
     },
     {
       "id": "writers.notify-write-forwarded",
       "suite": "writer-set",
       "status": "pass",
-      "ms": 173
+      "ms": 588
     },
     {
       "id": "writers.notify-write-sent",
       "suite": "writer-set",
       "status": "pass",
-      "ms": 319
+      "ms": 776
     },
     {
       "id": "writers.register-expiry",
       "suite": "writer-set",
       "status": "pass",
-      "ms": 625610
+      "ms": 626466
     },
     {
       "id": "writers.remove-writer",
       "suite": "writer-set",
       "status": "pass",
-      "ms": 26
+      "ms": 176
     },
     {
       "id": "writers.removed-writer-retracked",
       "suite": "writer-set",
       "status": "pass",
-      "ms": 31
+      "ms": 247
     },
     {
       "id": "xrpc.error.SpaceDeleted",
       "suite": "deletion",
       "status": "pass",
-      "ms": 20
+      "ms": 158
     }
   ],
   "summary": {

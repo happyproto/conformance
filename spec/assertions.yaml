@@ -1067,6 +1067,27 @@ assertions:
       Controls: it refuses the same read with no credential, and with a credential for the space
       signed by a key that isn't the authority's.
 
+  - id: cred.service-auth-after-key-change
+    suite: credentials
+    section: "#space-authority"
+    quote: >-
+      A space authority is resolved like any other atproto account. Its `#atproto_pds` service
+      endpoint is the space host, and its `#atproto` key signs the space's credentials and any
+      service auth it sends as the authority.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    requires: [repo_host.foreign_authorities]
+    areas: [jwt]
+    checks: >-
+      The harness, as a space's authority, sends the repo host a revocation of a jti nobody holds,
+      with service auth signed by its first #atproto key (secp256k1), and the host accepts it. A
+      PLC op then moves #atproto to a P-256 key, and the same revocation signed with the new key
+      must be accepted within 30 seconds (tried every 5 seconds). Any refusal past that window
+      fails; 429 or 5xx pends. After the graded calls, service auth signed by a key the DID
+      document doesn't list must be refused on auth grounds, or the row pends. A refusal of the
+      first call with either aud pends the row.
+
   - id: cred.revoked-jti-rejected
     suite: credentials
     section: "#credential-expiration-and-revocation"
