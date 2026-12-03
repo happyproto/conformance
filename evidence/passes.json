@@ -13,9 +13,9 @@
     {
       "file": "test/fixtures/results/atproto-pds-at-2026-11-30.json",
       "implementation": "atproto-pds",
-      "run": "2026-12-02T06-11-14Z-atproto-pds-70f1",
-      "suite_commit": "16526e6cb7",
-      "assertions_digest": "sha256:d3e3d03647248ccd57ed5921c2e3489304d89bcb0308aacf89227cecd4f7ae92",
+      "run": "2026-12-02T21-29-30Z-atproto-pds-adcf",
+      "suite_commit": "908f716290",
+      "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
       "image": "ghcr.io/happyproto/pds-test/atproto-pds@sha256:d343d853bdce567491ccb0d61713393898c6f292790227184d2e1043130df634",
       "revision": "2026-11-30",
       "slow": true
@@ -86,9 +86,9 @@
     {
       "file": "test/fixtures/results/zds-at-2026-11-30.json",
       "implementation": "zds",
-      "run": "2026-12-02T05-49-13Z-zds-778f",
-      "suite_commit": "16526e6cb7",
-      "assertions_digest": "sha256:d3e3d03647248ccd57ed5921c2e3489304d89bcb0308aacf89227cecd4f7ae92",
+      "run": "2026-12-02T21-05-57Z-zds-230c",
+      "suite_commit": "908f716290",
+      "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
       "image": "ghcr.io/happyproto/pds-test/zds@sha256:f3a1408a5d60ecfef2bc252943f498276139345e00ea96682102781b0215ab2a",
       "revision": "2026-11-30",
       "slow": true
@@ -574,6 +574,10 @@
       "cred.revoked-jti-rejected": [
         "atproto-pds",
         "reference",
+        "zds"
+      ],
+      "cred.service-auth-after-key-change": [
+        "atproto-pds",
         "zds"
       ],
       "deletion.credential-error": [
