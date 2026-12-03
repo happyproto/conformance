@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T07:27:45.798Z",
+  "updated_at": "2026-12-03T03:54:58.677Z",
   "implementations": {
     "atproto-pds": {
       "2026-11-30": {
@@ -17,6 +17,10 @@
       }
     },
     "happyview": {
+      "2026-11-30": {
+        "run": "2026-12-03T03-54-17Z-happyview-9c2a",
+        "path": "runs/happyview/2026/12/2026-12-03T03-54-17Z-happyview-9c2a.json"
+      },
       "2026-11-25": {
         "run": "2026-12-02T07-05-37Z-happyview-aa56",
         "path": "runs/happyview/2026/12/2026-12-02T07-05-37Z-happyview-aa56.json"
