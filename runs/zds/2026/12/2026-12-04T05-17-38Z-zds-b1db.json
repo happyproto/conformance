@@ -1,0 +1,544 @@
+{
+  "schema": 1,
+  "run": {
+    "id": "2026-12-04T05-17-38Z-zds-b1db",
+    "kind": "nightly",
+    "started_at": "2026-12-04T05:17:38.376Z",
+    "finished_at": "2026-12-04T05:40:02.048Z",
+    "attempt": 1,
+    "slow": true,
+    "ci_url": "https://github.com/happyproto/conformance/actions/runs/47272719180",
+    "logs_artifact": "logs-zds-47272719180-1",
+    "fingerprint": {
+      "digest": "sha256:a09692d26b6aff76ea603f67a1e0f8f966be99626912494fae4fccadd1505f09",
+      "code": "sha256:d2ea07ea6399745e5711dd4d6d849c28d4b0a53bd9295700590acc48ba1ade79",
+      "images": {
+        "caddy": "caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+        "curl": "curlimages/curl@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69",
+        "harness-base": "node@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "plc": "ghcr.io/happyproto/pds-test/plc@sha256:be4b9b844e460085372b74194d4d6417206f420b1f1d36c8c8ab86b5d8db9ce5",
+        "postgres": "postgres@sha256:b60e90042aa6b8dbecd58e224b3e36114dbf8ad754465264c2476ad58a86e45c",
+        "zds": "ghcr.io/happyproto/pds-test/zds@sha256:f3a1408a5d60ecfef2bc252943f498276139345e00ea96682102781b0215ab2a"
+      },
+      "revision": {
+        "key": "2026-11-30",
+        "proposal": "1363bfcc5a2a6a2fc872cfd95087e3f8265cc506",
+        "lexicons": "d4def6e9f521896ed8222f576d54923d00b5fbeb"
+      },
+      "slow": true
+    }
+  },
+  "suite": {
+    "commit": "82b7ddb9f3",
+    "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
+    "assertion_digests": {
+      "addressing.record-uri-shape": "sha256:df5171f775b9227db74f1f7e59a83dd48da47a27e7e80e12cb36b6dc751390e1",
+      "addressing.skey-limits": "sha256:a85eb1217c9f35c6e1923a04139fb69cf7243ca0edb7f7811be4d7205812ac35",
+      "addressing.space-uri-scheme": "sha256:4f96ed11d356aff4d399968146bf8564396599cdd477592a4474992b4e194f10",
+      "cred.credential-lifetime-default": "sha256:adf4cc8c174756f10b0a3a06e65c640a5f312a6726301529b586fabb64ab4fe8",
+      "cred.credential-shape": "sha256:bbfc0cd3629aedea1317d6f793e03def9da6ab2316163f299998171bd294d13c",
+      "cred.delegation-token-after-migration": "sha256:9f84b26cc035fd652488f4973d5bff34861d70af81efd9b852377857f752a329",
+      "cred.delegation-token-kid-enforced": "sha256:2074ffc4037169904a95f2a50d4974879e74f80aaf0800b85c7425f0496b63b6",
+      "cred.delegation-token-lifetime": "sha256:1bd0bdd1cad565e4871280ea84cffc82abf9b4c637d85bc9cd6767b07df2a1ef",
+      "cred.delegation-token-shape": "sha256:a2acb7a7898b234572d31acfedbfea73711f3438b09db275378f5d6024e4448a",
+      "cred.delegation-token-single-use": "sha256:6516b4466548365452ca561e721303b88896d557485f753d556b81b2ed3bc0ce",
+      "cred.delegation-token-verifiable": "sha256:4be550d562648cfd8fc56587a1b33a7d89804d9e6d0acbe26aa178eeb15a7db1",
+      "cred.extra-assertion-not-rejected": "sha256:5e0dafc01375a3920511d408fa1c3d1d0969966d939165a633cb92dc8604b168",
+      "cred.foreign-authority-accepted": "sha256:d35860a3530044c4948f89ad5805dc66db467063ac8e584129bfc08f4ad5f677",
+      "cred.httpsig-expired": "sha256:da9cd703e29d33c18acee9137d9003ec4b16409f3556b574822b81310ed87dca",
+      "cred.httpsig-high-s-accepted": "sha256:c54ff9c260e179f7744a468f5b3040c69f19f86f21482db2176ed6bd9d0bc38d",
+      "cred.httpsig-no-signature": "sha256:6df8f7a9d71e399e16fe09a37488485122936416f1ec74704e9808b2d309f152",
+      "cred.httpsig-non-p256-key": "sha256:8c844232e22e4cc6b67dff11d5f3ce99f00eadbb9b0a511eb58adefeed726e90",
+      "cred.httpsig-wrong-audience": "sha256:5b9300cca15f4e7a0677dcbd1250935a91fab87c2966327f6027332a7c30fc9b",
+      "cred.httpsig-wrong-components": "sha256:73d532b7476fc912478fb83437762ca0042acb86f5460f824dd6ab694eb620cc",
+      "cred.httpsig-wrong-tag": "sha256:764316097ea791bea191dc4805e2a4ec1499ffaac7b5f923819608181aac027d",
+      "cred.reuse-allowed": "sha256:2e8ee4a821dc7bb378b054a10f4d5cf80e8654d98682baa7dfbae3cb2f0b76f2",
+      "cred.revocation-idempotent": "sha256:3e6f0916dd9bb2ca1eafab6713d2d688a7d10ce0b711af1cd8fd6cbf6e7c4cf3",
+      "cred.revoked-jti-rejected": "sha256:39a66d522debd091a9c66c99da36b593adbe21892fdf5e4b6783d5527536a513",
+      "cred.scheme-case-insensitive": "sha256:e483d038949c9f23e383187d20d8faf084f579ff258ab03a6fec64aa4cb8bd32",
+      "cred.service-auth-after-key-change": "sha256:9a5cdd52004958f3aac5ee5f3b2ab444163d0d40c405de87cfb777ab2cda1220",
+      "deletion.credential-error": "sha256:f25546e3cc4598b4a683a29212389754a7bf63d9987487caa5c2d3fc7f5b1bc7",
+      "deletion.member-records-survive": "sha256:f8202adf3a29d02e9594b9821bc3742d47d9b577338ce81f1d7058fc588b435a",
+      "deletion.notify-retry": "sha256:801be1a22cf04fb425d8e3beaa61f9e7a270928fcebf66a9443ef328d6874c8b",
+      "deletion.notify-space-deleted": "sha256:16aa406623143f1cb611bc0870886ac83165187db505bb9cf6319aca94ac1085",
+      "digest.cid-drisl-plain": "sha256:012f36ef3d49de70235acefe6675eb969928ba2acaeb3d797967f4771f896c7c",
+      "digest.cid-drisl-typed": "sha256:7ef6e158bbf27cc8644438a6f963c24805618b33fba326872aa1d8541e25106e",
+      "digest.covers-overwrite-and-delete": "sha256:e6e1d046ab2936edf952d855c5fac544fc5fa2265780df8ba606772b9fc13d8b",
+      "digest.empty-repo": "sha256:30bb7714449931125eaca82a19edca499ea184234065c0e22e530fb7f4af1f70",
+      "digest.matches-record-set": "sha256:393af4be8244a1bc6a76b8ccef2cfcc8764479ff76f8a181947422e3e87bbf19",
+      "digest.multi-batch": "sha256:36810f7da76addf0463804cc5294d80d4b6b1eb1670623b3fa576d357faab050",
+      "digest.order-independent": "sha256:d49ff41ce3f555ff50ed932bbd1f4bb4cc794c9ac19fc9e98a9ce90a2f54f19e",
+      "export.blob-roundtrip": "sha256:0b58d4bc202b451272304e9787d9b6e6f22cb685ad40ef5679789bda1ae66fab",
+      "export.star-digest": "sha256:f5906b70a7483be7698c54e24a50bd2e09a89c39a9e41c8a65ffa1eef262f0d7",
+      "export.star-magic-and-metadata": "sha256:c1c3a7dc2304987b6dd8b15901018429707d127ff71af963924e651adac791c0",
+      "export.star-sorted-unique": "sha256:0dd5bf9bf18c64c5047fb4df5834d928364fa5556fe31a2b051cbcd2ff9bfb22",
+      "info.read-auth-status": "sha256:17c22208c957c546c97b59a903fb624576da8e716576cf537faedf15450b750b",
+      "info.unknown-method-status": "sha256:fdfa1e173dcbe48b4ffc529d5563ec8aa27b65c8c226e07ac9e57c4abaa41aa8",
+      "lifecycle.authority-names-space-host": "sha256:b246d899cae92e147176e104ee6a75e9b616a3d71abe6b751c60a20ea85e7ad3",
+      "lifecycle.clear-records-empty-digest": "sha256:c0523b6253d2cc4a31931d7aa79d73c7db4dff3cf9898c30ec0603838e46bdc8",
+      "lifecycle.create-caller-is-authority": "sha256:484507a8684a3be0834c0256d9ad992eb13f54c780a26ca6269d80f6699634ec",
+      "lifecycle.empty-equals-missing": "sha256:e637e841c9013d12b9614d4a9406c3986606838da310be87b4b8c501b87e0bbf",
+      "lifecycle.implicit-create": "sha256:1fadadfe874ab7bbbc7c305e32c0bf2d9de093ea8948568b8c72acb322c0d295",
+      "lifecycle.list-spaces": "sha256:cafc454d04ed9115491c139fdd838cf019abbc2e64622756beb3562b34d87422",
+      "lifecycle.self-authority-needs-space": "sha256:12abc10c399859d99c9156cf73b63e3f3375aa6301d7846b2cc7f93dbd91d0aa",
+      "mac.authority-repo-commit-valid": "sha256:30fda6a51bf6f7910886140117625a27aebcea7dd96ac07c38a547937f27f105",
+      "mac.authority-repo-record-valid": "sha256:1687d821aee9a88f6216d534111c120f1ed1b8d3f5047467e4774fa5cc087945",
+      "mac.commit-bound-to-repo": "sha256:f6ab3da6a57d01e1b42177dc341edbc5ab2462704d86f2f883b62217a8d75c1a",
+      "mac.commit-header-present": "sha256:893ab6f4217fbd1f90ab127a0ad3dc05f28c545d605269d17847effeb9734159",
+      "mac.commit-valid": "sha256:5ba36e60e332bf64f5446a7cb26a41fd525aa9156823b31fbf97f1d121acadb0",
+      "mac.kem-key-published": "sha256:4c654d37b558fcce6224fe4855c0e54ee51570534893a8e9b44f5ab8332e9e40",
+      "mac.list-repo-ops-every-page": "sha256:1a807a4b46451d197eabdb1551fe96f4428559b32b94c21abd2534cf7cfb4f70",
+      "mac.malformed-request-rejected": "sha256:64fce55c3d8379e5f1c998156b74338f0272e1f0ad4ec4f6d21db6cb5a5326ea",
+      "mac.record-valid": "sha256:633b575b98aef99304e87f00b3ae7676907a8c67ea109642dcb8453803688572",
+      "mac.vary-header": "sha256:eb6d5c329674683b304e39638882222e829e341d321c29d4e9675ada9c0c8e07",
+      "migration.export-meta": "sha256:f855e1dc4509ede2e6931264fa8112d0d5356fae8068b6e0cfaa3b8fe34ceece",
+      "migration.get-import-repo": "sha256:7c913fe2b5c3c647c8f68bb0b189ab53fd1c689163669c880c22b42b037b5f04",
+      "migration.import-meta": "sha256:4c27db756dc27d79fb51a035314337570c917b3c8ab04018e86083540b04cc71",
+      "oplog.commit-every-page": "sha256:7097866de4b8b00ab817f57f9a58b8f49b96cb00a2559d60c68f633f755155a4",
+      "oplog.entry-shape": "sha256:aee517c97086aeb660a5f934eae2c956563b88eb895c1aab312afaa29c6f3f9a",
+      "oplog.exclude-values": "sha256:78fd78bea5bbe6f934dd0e52e71f3aa109e8ce977687411ab64ab2698e7a1978",
+      "oplog.fold-matches-commit": "sha256:f23de82111562db25a0bb3e9137b96cd326e237e5307e76865b8ebff3ced1068",
+      "oplog.pagination-batch-boundary": "sha256:2ffd6d4324577d17aee0327b9a3cf400c1188a96926107a1cf1a19bacafe5adf",
+      "oplog.pagination-complete": "sha256:b9768347cc065996e5ff77645446b21858f68106f3b8a567695c6e7a1322ed1b",
+      "oplog.since-exclusive": "sha256:28a630ea15a8f4521975d3e7130ce8433f2691bfab2997cde85fdb32b8961adb",
+      "oplog.stale-values-omitted": "sha256:c76b6b7a080e9cd0a25fe39b0e15fdb936d58810bebc6c65e57d88993f13d224",
+      "policy.allowed-apps": "sha256:e7fb27f6c83916fa24c842db2fe18947b227c922b9e2f385ff7921a687c84c7d",
+      "policy.authority-always-authorized": "sha256:9145e48cac16f1ff26579540375dad2babebaf6155993897fb35ab93731ba6fb",
+      "policy.baseline-supported": "sha256:fc8da95aed09f0ca4c500db2e969a088c25b5ba943ba724926731f33e4f50b06",
+      "policy.create-get-roundtrip": "sha256:ef948d0466153ccedee2d894cf98b900245b6691f5d507873d076906c47771a6",
+      "policy.managed-check-user-access": "sha256:29f0587f26529c4bf8aff14df2fc7d7238a6088b772bf242a2ece3f35c772fed",
+      "policy.member-methods": "sha256:baaa58bbb8d8d6e7d1598eafafbf7d0f6dec772736b8616794abca7066a1900c",
+      "policy.member-read-gate": "sha256:fbcfd73a290f89a1270928396e26eaa13d6270cb6ef4639a77cc22b34aaed31d",
+      "policy.personalspace-owner-only": "sha256:1ca45e23ba749a5c941cec46c363b6873d523e59f1c4a1a59dce6b675df1f739",
+      "policy.public-read": "sha256:e24f5322ca347c02e5c0b0e8548ec8e696395c0c137d9b07b1b12a435cbce858",
+      "policy.publish-records": "sha256:cd21d843553cb9651f293c1ae50d41455c86e4c802da955919dfc43356ca1c1d",
+      "policy.publish-records-protected": "sha256:745a8dd293079123648266dc2d417ecbec5e4d7becb0ab06725e3199f537f193",
+      "policy.put-member-upsert": "sha256:cdc118bb78f96b2a9ac57733ce4708d5cb14d65a6a0aa158121d3347d34d47c9",
+      "policy.remove-member-drops-writer": "sha256:4c34dfced1dc2b0f44b1c4dd767f8b43b19829da056a3b1dfe292f00507f701f",
+      "policy.type-change-discards-state": "sha256:4ea8161613da67b53020ed029e893569dc61d1ab90141895f78744558fab2b12",
+      "policy.unsupported-policy-error": "sha256:b20d31e93d39e97fcc025d571fa833ea519cb5d32b2d1f396661ce0190563896",
+      "records.apply-writes-atomic": "sha256:62bb7fc14db0d269ad0d5a6f4d3b47f65c27efce823f74ab2ed4efd477522ba1",
+      "records.commit-bytes-encoding": "sha256:0e5cbe32c881661679a720627c331799c0b9cea85aa331d89c13ad377ae2ee8e",
+      "records.commit-fields": "sha256:5b314144ba5cb7782cd5f239f6c19cc63c35c79e0dd556051f0dc62a3308c140",
+      "records.commit-repo-space-match": "sha256:a037156b598a6c27fb5dfa5a3094cb0dbee0515883bd4ea0afd2c8ede1ca6286",
+      "records.crud-roundtrip": "sha256:fcbf3513496169a3ec03bcef89dadc553b37c11b4ec83f266f4a094cd980160e",
+      "records.list-exclude-values": "sha256:dbcc8ccdcf4e7f572e44dfb1b88e9a0e1f459506617dd4c205f5d50a18ec393f",
+      "records.list-inlines-values": "sha256:292a124133c341647d0a961ef9c9b03823eaade9bf6eae4d250a3f1545a9ebdb",
+      "records.params-repo": "sha256:4f380358ab1532785c8cf578a05f0a005c5d92572aba1a755ff72b1daf2a5495",
+      "records.read-requires-auth": "sha256:52f7a3e5841a4192ad567ec54390245c296baaa41e84d9a7032e3d58bcea06b0",
+      "records.write-refuses-credential": "sha256:83469f17cd4b1a79840cfdb55cfc42f0ebd19bdd87224a2650a064134ef9e661",
+      "scope.app-password-session-refused": "sha256:f56f06d2eebd3bf00ffa7985991d8a4c5e0c719d3550a1e4b8bc9540ff2daaed",
+      "scope.authority-self": "sha256:caa122b7b951630cfd538ad65f5b3c8263eff97c8126efd23ae33311eee4f2ea",
+      "scope.bare-grant-declared-collections": "sha256:6da66cd8bb2cc45bf93d70c4a7bfd249392577f69277e2108a0b3f5266b5e36d",
+      "scope.collection-star-widens": "sha256:9ccc9e8c3033ffc42c711bc8c2cba826ae832069f7b7afa5013a86a75c40102f",
+      "scope.manage-create-required": "sha256:db255b43dc5511ca967191461289baab3602f3f78f5118ff89122bfa5602b634",
+      "scope.manage-delete-required": "sha256:47fdee4cbc00db3ebbcee2f3cb433f59f3e701bf0b33236a07904d10a30bbb22",
+      "scope.manage-update-required": "sha256:14a673e5a1c0642c576c5f3eef9748325b73ec0f350183e1c69ad1e855f56ec0",
+      "scope.omitted-action-all": "sha256:5d224d5ac7c3237dab3e5780779d1c5296ded12a144a7dd0a942bb77fb9b0270",
+      "scope.read-self-own-repo-only": "sha256:11d6337f1cfbcb8fe6c7ef899a4b9cf53f92dee48b56ef3db044f02d78c680a6",
+      "scope.wildcard-type-no-writes": "sha256:5aeb8fa4a5b4183895c2bcc05ef0bd817bb35154261c7ca7d0de0ac67d9b0167",
+      "writers.future-rev-rejected": "sha256:d1aec51f6231162e92b01f974d2dc5ab32bd2a91e993eacfd1285f0d6832d9fb",
+      "writers.list-repos": "sha256:d7c11302c4dc9ba7fe38c2fff486402eeb89513c400919e39ff1d7a2042344a6",
+      "writers.list-repos-since-space-rev": "sha256:9dcf88522b4d31ac1f0980a81ea4bbf8df61256eeb7ee80055fc4a30b95f0603",
+      "writers.notify-write-forwarded": "sha256:d6d49f88d450ee73fa67cc884f7480a40bcd754d7be0cc8e19273ceecd588c6a",
+      "writers.notify-write-sent": "sha256:094eaec0c5dd269fcd031ca57c0a6e43e90dcf774f28837078c92e39bac53a90",
+      "writers.register-expiry": "sha256:cbd10dac7c13c3d4103c2429768caa61fea818dc0e08a8a14ded1fde537f26d2",
+      "writers.remove-writer": "sha256:cf60d1d89d74e886be0181622fad4236f87e297820f7cb325605dada0efce023",
+      "writers.removed-writer-retracked": "sha256:eb3dadb01b15108f1d96088365b0b42a4b13adf367abca25e1d0df783969870e",
+      "writers.repos-resolve-to-host": "sha256:04466c44e9b630cac62b30ee966124c9234e84b03e80107bed612bb2e347addc",
+      "writers.stale-rev-ignored": "sha256:60982f9d8e6be049cfec1f2df3b00ddaaa11c60a307e16c5b19bbc6891155150",
+      "writers.unauthorized-write-rejected": "sha256:0c8a419c31226efbff0da42af5e28f6769fef9eb5b3b29f328e602c4b03ab57e",
+      "xrpc.error.PolicyMismatch": "sha256:6a75a6fb33626844a61b5b2085f938613784d405eccad84dbedb788b4227faa2",
+      "xrpc.error.RecordNotFound": "sha256:e52da66d21a6e0334bc75de66299cda21a0f6343cfdb5e97323b4fa61f08a270",
+      "xrpc.error.RepoNotFound": "sha256:b5123f54115a4d800e3eeedb076b5edde7669898b3bb425779b33d9e86a4c3a1",
+      "xrpc.error.SpaceDeleted": "sha256:a049bceef7d59b5d0be0b6f0c1137e1d0aaf2f37bf543cbaa00e80d2920d68de",
+      "xrpc.error.SpaceNotFound": "sha256:412ca54fe95a3013f458be747602856fc4658b23cbc26dcbd29860c4e906807c",
+      "xrpc.error.UnsupportedPolicy": "sha256:95b4c2db6ec9de51c0acb4d6c4559645efd831a897eafa4742217aa3b3d26fc1"
+    }
+  },
+  "spec": {
+    "proposal": "0016",
+    "revision": "2026-11-30",
+    "commit": "1363bfcc5a",
+    "lexicons": "atproto@d4def6e9"
+  },
+  "implementation": {
+    "id": "zds",
+    "image": "ghcr.io/happyproto/pds-test/zds@sha256:f3a1408a5d60ecfef2bc252943f498276139345e00ea96682102781b0215ab2a",
+    "roles": [
+      "pds",
+      "repo-host",
+      "space-host"
+    ],
+    "profile": "pds",
+    "write_auth": "password-session",
+    "setup_mode": {
+      "accounts": "create-account",
+      "spaces": "oct29"
+    }
+  },
+  "peers": [
+    {
+      "id": "plc",
+      "image": "ghcr.io/happyproto/pds-test/plc@sha256:be4b9b844e460085372b74194d4d6417206f420b1f1d36c8c8ab86b5d8db9ce5"
+    }
+  ],
+  "deviations_applied": [],
+  "results": [
+    {
+      "id": "addressing.record-uri-shape",
+      "suite": "addressing",
+      "status": "pass",
+      "ms": 22
+    },
+    {
+      "id": "addressing.space-uri-scheme",
+      "suite": "addressing",
+      "status": "pass",
+      "ms": 165
+    },
+    {
+      "id": "cred.delegation-token-after-migration",
+      "suite": "credentials",
+      "status": "pass",
+      "ms": 403
+    },
+    {
+      "id": "cred.delegation-token-kid-enforced",
+      "suite": "credentials",
+      "status": "skip",
+      "skip_reason": "pending: the harness doesn't hold this account's signing key"
+    },
+    {
+      "id": "cred.foreign-authority-accepted",
+      "suite": "credentials",
+      "status": "pass",
+      "ms": 294
+    },
+    {
+      "id": "cred.revocation-idempotent",
+      "suite": "credentials",
+      "status": "pass",
+      "ms": 140
+    },
+    {
+      "id": "cred.revoked-jti-rejected",
+      "suite": "credentials",
+      "status": "pass",
+      "ms": 117
+    },
+    {
+      "id": "cred.service-auth-after-key-change",
+      "suite": "credentials",
+      "status": "pass",
+      "ms": 337
+    },
+    {
+      "id": "deletion.credential-error",
+      "suite": "deletion",
+      "status": "pass",
+      "ms": 210
+    },
+    {
+      "id": "deletion.notify-retry",
+      "suite": "deletion",
+      "status": "pass",
+      "ms": 61164
+    },
+    {
+      "id": "deletion.notify-space-deleted",
+      "suite": "deletion",
+      "status": "pass",
+      "ms": 615568
+    },
+    {
+      "id": "digest.cid-drisl-plain",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 204
+    },
+    {
+      "id": "digest.cid-drisl-typed",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 20
+    },
+    {
+      "id": "digest.covers-overwrite-and-delete",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 24
+    },
+    {
+      "id": "digest.matches-record-set",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 210
+    },
+    {
+      "id": "digest.multi-batch",
+      "suite": "digest",
+      "status": "pass",
+      "ms": 45
+    },
+    {
+      "id": "info.read-auth-status",
+      "suite": "records",
+      "status": "pass",
+      "ms": 2,
+      "message": "listRecords with no auth answered 401"
+    },
+    {
+      "id": "info.unknown-method-status",
+      "suite": "records",
+      "status": "pass",
+      "ms": 2,
+      "message": "an unknown method answered 404"
+    },
+    {
+      "id": "lifecycle.authority-names-space-host",
+      "suite": "lifecycle",
+      "status": "pass",
+      "ms": 197
+    },
+    {
+      "id": "lifecycle.implicit-create",
+      "suite": "lifecycle",
+      "status": "pass",
+      "ms": 298
+    },
+    {
+      "id": "mac.authority-repo-commit-valid",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 235
+    },
+    {
+      "id": "mac.authority-repo-record-valid",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 26
+    },
+    {
+      "id": "mac.commit-bound-to-repo",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 19
+    },
+    {
+      "id": "mac.commit-header-present",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 67
+    },
+    {
+      "id": "mac.commit-valid",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 25
+    },
+    {
+      "id": "mac.kem-key-published",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 193
+    },
+    {
+      "id": "mac.list-repo-ops-every-page",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 46
+    },
+    {
+      "id": "mac.malformed-request-rejected",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 66
+    },
+    {
+      "id": "mac.record-valid",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 20
+    },
+    {
+      "id": "mac.vary-header",
+      "suite": "mac",
+      "status": "pass",
+      "ms": 23
+    },
+    {
+      "id": "oplog.commit-every-page",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 44
+    },
+    {
+      "id": "oplog.entry-shape",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 256
+    },
+    {
+      "id": "oplog.fold-matches-commit",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 43
+    },
+    {
+      "id": "oplog.pagination-batch-boundary",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 21
+    },
+    {
+      "id": "oplog.pagination-complete",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 58
+    },
+    {
+      "id": "oplog.since-exclusive",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 29
+    },
+    {
+      "id": "oplog.stale-values-omitted",
+      "suite": "oplog",
+      "status": "pass",
+      "ms": 28
+    },
+    {
+      "id": "policy.create-get-roundtrip",
+      "suite": "policy",
+      "status": "pass",
+      "ms": 173
+    },
+    {
+      "id": "policy.member-methods",
+      "suite": "policy",
+      "status": "pass",
+      "ms": 127
+    },
+    {
+      "id": "policy.put-member-upsert",
+      "suite": "policy",
+      "status": "pass",
+      "ms": 7
+    },
+    {
+      "id": "records.apply-writes-atomic",
+      "suite": "records",
+      "status": "pass",
+      "ms": 65
+    },
+    {
+      "id": "records.commit-bytes-encoding",
+      "suite": "records",
+      "status": "pass",
+      "ms": 6
+    },
+    {
+      "id": "records.commit-fields",
+      "suite": "records",
+      "status": "pass",
+      "ms": 184
+    },
+    {
+      "id": "records.commit-repo-space-match",
+      "suite": "records",
+      "status": "pass",
+      "ms": 6
+    },
+    {
+      "id": "records.crud-roundtrip",
+      "suite": "records",
+      "status": "pass",
+      "ms": 191
+    },
+    {
+      "id": "records.read-requires-auth",
+      "suite": "records",
+      "status": "pass",
+      "ms": 182
+    },
+    {
+      "id": "scope.app-password-session-refused",
+      "suite": "scopes",
+      "status": "pass",
+      "ms": 479
+    },
+    {
+      "id": "writers.list-repos",
+      "suite": "writer-set",
+      "status": "pass",
+      "ms": 146
+    },
+    {
+      "id": "writers.list-repos-since-space-rev",
+      "suite": "writer-set",
+      "status": "pass",
+      "ms": 38
+    },
+    {
+      "id": "writers.notify-write-forwarded",
+      "suite": "writer-set",
+      "status": "pass",
+      "ms": 166
+    },
+    {
+      "id": "writers.notify-write-sent",
+      "suite": "writer-set",
+      "status": "pass",
+      "ms": 376
+    },
+    {
+      "id": "writers.register-expiry",
+      "suite": "writer-set",
+      "status": "pass",
+      "ms": 625420
+    },
+    {
+      "id": "writers.remove-writer",
+      "suite": "writer-set",
+      "status": "pass",
+      "ms": 30
+    },
+    {
+      "id": "writers.removed-writer-retracked",
+      "suite": "writer-set",
+      "status": "pass",
+      "ms": 39
+    },
+    {
+      "id": "xrpc.error.SpaceDeleted",
+      "suite": "deletion",
+      "status": "pass",
+      "ms": 21
+    }
+  ],
+  "summary": {
+    "by_role": {
+      "pds": {
+        "must_applicable": 11,
+        "must_pass": 11,
+        "should_applicable": 1,
+        "should_pass": 1
+      },
+      "repo-host": {
+        "must_applicable": 33,
+        "must_pass": 33,
+        "should_applicable": 0,
+        "should_pass": 0
+      },
+      "space-host": {
+        "must_applicable": 14,
+        "must_pass": 14,
+        "should_applicable": 2,
+        "should_pass": 2
+      }
+    },
+    "unexpected": 0
+  }
+}
