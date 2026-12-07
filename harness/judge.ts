@@ -64,6 +64,21 @@ export interface JudgedFile {
   listed: Map<string, Deviation>;
 }
 
+export interface Decision {
+  decision: 'pin' | 'issue' | 'none';
+  unexpected: number;
+  errors: number;
+  warnings: number;
+}
+
+/** What CI does with a judged run (cli/report.ts --decision): an error or infrastructure note is no result, an unexpected result opens the issue, anything else pins. */
+export function decide(judged: Judged[], infrastructure?: string): Decision {
+  const errors = judged.filter((j) => j.raw === 'error').length;
+  const unexpected = judged.filter((j) => j.gate === 'fail' && j.raw !== 'error').length;
+  const warnings = judged.filter((j) => j.gate === 'warn').length;
+  return { decision: errors || infrastructure ? 'none' : unexpected ? 'issue' : 'pin', unexpected, errors, warnings };
+}
+
 export function judgeFile(file: ResultsFile, deviations: Deviation[] = file.deviations_applied): JudgedFile {
   const catalogue = loadCatalogue(join(ROOT, 'spec', 'assertions.yaml'));
   const revision = file.spec.revision;

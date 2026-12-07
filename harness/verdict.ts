@@ -14,6 +14,10 @@
 // | skip  | n/a               | n/a         | not applicable       | excluded    | ok        |
 //
 // "As expected" means the fail matches the entry's `expect` (harness/deviations.ts).
+//
+// A fail on a `should` row only warns, whatever its display: it lowers the
+// recommended score and never fails the gate (judgeAll, gateFor). An error
+// still fails, at any level.
 
 import type { Assertion, Role } from './catalogue.ts';
 import { type Deviation, expectMismatch } from './deviations.ts';
@@ -65,6 +69,11 @@ export function judge(raw: Raw, listed: boolean, provisional: boolean, flaky = f
     : { display: 'fail', gate: 'fail', scored: true, passing: false };
 }
 
+/** A `should` row's fail (listed or not) gates as warn, never fail. */
+export function gateFor(gate: Gate, raw: Raw, level: Assertion['level'] | undefined): Gate {
+  return gate === 'fail' && raw === 'fail' && level === 'should' ? 'warn' : gate;
+}
+
 export interface Summary {
   by_role: Partial<Record<Role, { must_applicable: number; must_pass: number; should_applicable: number; should_pass: number }>>;
   unexpected: number;
@@ -88,11 +97,13 @@ export function judgeAll(
     const a = byId.get(r.id);
     const provisional = a ? provisionalReason(a, areas, independence) : 'not in the catalogue';
     const changed = r.status === 'fail' && listed.has(r.id) ? expectMismatch(listed.get(r.id)!.expect, r) : null;
+    const base = judge(r.status, listed.has(r.id), provisional !== null, !!r.flaky, changed === null);
     const j: Judged = {
       id: r.id,
       raw: r.status,
       provisional,
-      ...judge(r.status, listed.has(r.id), provisional !== null, !!r.flaky, changed === null),
+      ...base,
+      gate: gateFor(base.gate, r.status, a?.level),
       ...(changed ? { changed } : {}),
     };
     judged.push(j);
