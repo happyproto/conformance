@@ -202,7 +202,7 @@ describe('setup hangs', () => {
     const cat = loadCatalogue(join(ROOT, 'spec', 'assertions.yaml'));
     const row = cat.assertions.find((a) => a.id === 'mac.commit-bound-to-repo')!;
     expect(row.requires ?? []).toEqual([]);
-    for (const impl of ['zds', 'pdsjs', 'reference', 'atproto-pds', 'happyview']) {
+    for (const impl of ['zds', 'pdsjs', 'reference', 'atproto-pds', 'happyview', 'vlpds']) {
       const m = loadManifest(join(ROOT, 'implementations', impl, 'manifest.yaml'));
       expect(notApplicable(row, m)).toBeNull();
     }
@@ -365,11 +365,14 @@ describe('the shipped deviation lists', () => {
   // Each list's expect must describe the failure its newest committed parity run recorded.
   const fixtures = readdirSync(join(ROOT, 'test', 'fixtures', 'results'));
   const impls = readdirSync(join(ROOT, 'implementations')).filter((id) => existsSync(join(ROOT, 'implementations', id, 'deviations.yaml')));
-  const newestParity = (impl: string) =>
+  const newest = (prefix: string) =>
     fixtures
-      .filter((f) => f.startsWith(`parity-${impl}-`) && /^\d{4}-\d{2}-\d{2}\.json$/.test(f.slice(`parity-${impl}-`.length)))
-      .sort()
+      .filter((f) => f.startsWith(prefix) && /^(at-)?\d{4}-\d{2}-\d{2}\.json$/.test(f.slice(prefix.length)))
+      .sort((a, b) => a.replace(/at-/, '').localeCompare(b.replace(/at-/, '')))
       .at(-1);
+  // An implementation onboarded after the parity runs has none: its newest
+  // committed run stands in.
+  const newestParity = (impl: string) => newest(`parity-${impl}-`) ?? newest(`${impl}-`);
 
   it('covers every implementation that ships a list', () => {
     expect(impls.length).toBeGreaterThan(0);

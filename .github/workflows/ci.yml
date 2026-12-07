@@ -59,4 +59,5 @@ jobs:
           -f implementations/zds/compose.yml
           -f implementations/reference/compose.yml
           -f implementations/atproto-pds/compose.yml
+          -f implementations/vlpds/compose.yml
           config -q
