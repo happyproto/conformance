@@ -74,6 +74,8 @@ The schema follows design ch. 4.1, except that `spec_revisions` lists every revi
 
 ## Deviations
 
+A deviation covers a limit of the test stack, not of the implementation: a private Docker address the implementation won't call, an account it can't create, the PLC URL rewrite, emulation timing and the like. Behaviour that doesn't match the spec is a fail, even when it fails closed, so it never gets an entry.
+
 A deviation file is a list of entries, each with `assertion`, `cause`, `reason`, `spec`, `tracking`, `since` and `expect`. The validator rejects:
 - an assertion id that isn't in the catalogue at this commit, so retired ids get pruned;
 - an assertion listed twice for the same revision;
