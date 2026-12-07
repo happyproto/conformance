@@ -1,5 +1,6 @@
 id: rsky
-name: rsky
+# Unreleased: graded from an open upstream pull request, not a release.
+name: "rsky, unreleased upstream PR #360 @ 6aeed45c"
 source: https://github.com/blacksky-algorithms/rsky
 image:
   # Upstream publishes no public image. happyproto/pds-test builds this one
@@ -9,15 +10,17 @@ image:
   dispatch_target: rsky
   platforms: [linux/amd64, linux/arm64]
   # rsky's main (rsky-pds 1.15.3) serves the Oct 22 simplespace generation.
-  # Its 0016 work is on the open pull request blacksky-algorithms/rsky#360
-  # (branch pr-branch-319), which the image builds.
+  # Its 0016 work is on the open pull request blacksky-algorithms/rsky#360,
+  # and the image builds that pull request's head commit, 6aeed45c.
   patches:
-    - "Built from the open pull request blacksky-algorithms/rsky#360 (branch pr-branch-319), not from a release: rsky publishes no public image, and its main branch predates the revisions graded here."
+    - "Unreleased: built from commit 6aeed45c, the head of the open upstream pull request blacksky-algorithms/rsky#360, which is work in progress. rsky publishes no public image, and its released main branch serves an earlier generation of spaces."
 # #360 at 6aeed45c (rsky-pds 1.16.0). Its vendored space lexicons are its
 # own edit of the 2026-10-29 set (98ef3a6b): the same 39 ids, changed in most
 # of them. Its code also serves the beta's methods (authorizeSpaceSync,
 # confirmRegistration, notifyRepoUpdate, putMembers) and writes at:space/
-# URIs, so it claims 2026-11-30 first, then 2026-11-25.
+# URIs, so it claims 2026-11-30 first, then 2026-11-25. It doesn't claim
+# 2026-10-29 or 2026-11-12: those revisions address records with at://
+# URIs, and rsky writes only the newer at:space/ form.
 spec_revisions: ["2026-11-30", "2026-11-25"]
 roles: [pds, repo-host, space-host]
 profile: pds
