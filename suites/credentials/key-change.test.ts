@@ -6,6 +6,10 @@
 // auth signed with the new one. A verifier that checks the token's alg
 // against a cached DID document, before refreshing it, fails exactly there.
 //
+// The row is graded at should (basis open-deadline): 0016 requires the current
+// key but doesn't say how soon a verifier must see a change, so the 30-second
+// window is the harness's.
+//
 // The harness is the authority, with its own DID (not the shared one other
 // rows use, since this row changes its key). An account on the host under
 // test writes into a space under it, and the harness sends

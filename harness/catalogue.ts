@@ -5,7 +5,10 @@
 //   must    the quote has MUST / MUST NOT / REQUIRED / SHALL or a lowercase
 //           "must"; or basis includes definition, lexicon or host-honours-may.
 //   should  the quote has SHOULD / RECOMMENDED / "should"; or basis includes
-//           default and the quote states the value as a default.
+//           default and the quote states the value as a default; or basis
+//           includes open-deadline with definition, lexicon or
+//           host-honours-may (a requirement the row checks within a
+//           deadline the spec doesn't give).
 //   info    anything.
 //
 // and each declared basis must hold on its own: `keyword` needs a keyword of
@@ -22,7 +25,7 @@ import { checkSchema } from './schema.ts';
 import { anchors, plainText, sectionText } from './spec.ts';
 
 export type Level = 'must' | 'should' | 'info';
-export type Basis = 'keyword' | 'definition' | 'lexicon' | 'host-honours-may' | 'default';
+export type Basis = 'keyword' | 'definition' | 'lexicon' | 'host-honours-may' | 'default' | 'open-deadline';
 export type Role = 'repo-host' | 'space-host' | 'pds';
 export type Profile = 'pds' | 'bespoke-space-host';
 
@@ -98,11 +101,25 @@ export function levelProblems(a: Assertion): string[] {
     if (basis.has('default')) out.push('basis default only supports level should');
   }
   if (a.level === 'should') {
-    const ok = (basis.has('keyword') && SHOULD_KEYWORD.test(quote)) || (basis.has('default') && DEFAULT_WORD.test(quote));
-    if (!ok && basis.size > 0) out.push('level should needs a SHOULD keyword in the quote, or a default basis whose quote states the default');
-    for (const b of ['definition', 'lexicon', 'host-honours-may'] as const) {
-      if (basis.has(b)) out.push(`basis ${b} makes a row must, not should`);
+    // open-deadline: the quote states a requirement (definition, lexicon or
+    // host-honours-may) but no deadline, and the row checks it within one the
+    // harness picks, so it's graded at should.
+    const deadline = basis.has('open-deadline');
+    const requirement = basis.has('definition') || basis.has('lexicon') || basis.has('host-honours-may');
+    const ok = (basis.has('keyword') && SHOULD_KEYWORD.test(quote)) || (basis.has('default') && DEFAULT_WORD.test(quote)) || (deadline && requirement);
+    if (!ok && basis.size > 0) out.push('level should needs a SHOULD keyword in the quote, a default basis whose quote states the default, or open-deadline with a definition, lexicon or host-honours-may basis');
+    if (!deadline) {
+      for (const b of ['definition', 'lexicon', 'host-honours-may'] as const) {
+        if (basis.has(b)) out.push(`basis ${b} makes a row must, not should`);
+      }
     }
+  }
+
+  if (basis.has('open-deadline')) {
+    if (a.level !== 'should') out.push('basis open-deadline only supports level should');
+    if (!(basis.has('definition') || basis.has('lexicon') || basis.has('host-honours-may')))
+      out.push('basis open-deadline needs a definition, lexicon or host-honours-may basis');
+    if (basis.has('keyword') || basis.has('default')) out.push('basis open-deadline cannot be combined with keyword or default');
   }
 
   if (basis.has('keyword')) {

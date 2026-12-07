@@ -10,6 +10,10 @@
 // that verifies against a cached DID document has to refresh it when the
 // signature doesn't match.
 //
+// The row is graded at should (basis open-deadline): 0016 requires the
+// account's current key but doesn't say how soon a verifier must see a change,
+// and this row asks right after the move. See bluesky-social/atproto#6098.
+//
 // Steps (all setup until the last request):
 //   1. Control: an account the PDS created owns a private space, gets a
 //      delegation token from the PDS for it, and gets a credential.
