@@ -1,5 +1,3 @@
-# Draft: CIRRUS_IMAGE waits for the first published pds-test/cirrus digest
-# (happyproto/pds-test#3). Until then its results fail validation.
 id: cirrus
 name: Cirrus
 homepage: https://cirrus.earth/
@@ -9,6 +7,8 @@ image:
   # builds this one: the npm release (@getcirrus/pds 0.20.2) under wrangler dev.
   repository: ghcr.io/happyproto/pds-test/cirrus
   pin: CIRRUS_IMAGE
+  dispatch_target: cirrus
+  platforms: [linux/amd64, linux/arm64]
   patches:
     - "Cirrus 0.20 always looks up did:plc identities at https://plc.directory, and the test stack has no internet access. The image rewrites that address to the stack's own PLC directory (PLC_URL), until Cirrus has a setting for it."
 # at:space/ URIs and the d4def6e9 method set (putMembers, listWriters,
