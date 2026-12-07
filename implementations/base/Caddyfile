@@ -71,6 +71,12 @@ cirrus-bob.test {
 	reverse_proxy cirrus-bob:3000
 }
 
+rsky.test {
+	import logged
+	tls internal
+	reverse_proxy rsky:3000
+}
+
 harness.test {
 	import logged
 	tls internal

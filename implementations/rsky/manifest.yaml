@@ -1,0 +1,55 @@
+id: rsky
+name: rsky
+source: https://github.com/blacksky-algorithms/rsky
+image:
+  # Upstream publishes no public image. happyproto/pds-test builds this one
+  # with rsky's own rsky-pds/Dockerfile.
+  repository: ghcr.io/happyproto/pds-test/rsky
+  pin: RSKY_IMAGE
+  dispatch_target: rsky
+  platforms: [linux/amd64, linux/arm64]
+  # rsky's main (rsky-pds 1.15.3) serves the Oct 22 simplespace generation.
+  # Its 0016 work is on the open pull request blacksky-algorithms/rsky#360
+  # (branch pr-branch-319), which the image builds.
+  patches:
+    - "Built from the open pull request blacksky-algorithms/rsky#360 (branch pr-branch-319), not from a release: rsky publishes no public image, and its main branch predates the revisions graded here."
+# #360 at 6aeed45c (rsky-pds 1.16.0). Its vendored space lexicons are its
+# own edit of the 2026-10-29 set (98ef3a6b): the same 39 ids, changed in most
+# of them. Its code also serves the beta's methods (authorizeSpaceSync,
+# confirmRegistration, notifyRepoUpdate, putMembers) and writes at:space/
+# URIs, so it claims 2026-11-30 first, then 2026-11-25.
+spec_revisions: ["2026-11-30", "2026-11-25"]
+roles: [pds, repo-host, space-host]
+profile: pds
+capabilities:
+  # The spec's baseline: every PDS must serve these (#baseline-policies).
+  policies: [personalspace, memberspace, managedspace]
+  repo_host:
+    foreign_authorities: true
+  oauth:
+    scripted: false
+# Per area, at 6aeed45c. rsky's space code is its own Rust: rsky-space
+# describes itself as the Rust analog of @atproto/space but shares no code
+# with it, so rsky counts as its own lineage in those areas, as vlpds and
+# cocoon do. Records are encoded with serde_ipld_dagcbor, a separate codebase.
+#   cbor    serde_ipld_dagcbor: rsky-common struct_to_cbor
+#   lthash  rsky: rsky-space/src/lthash.rs (BLAKE3 from the blake3 crate)
+#   mac     rsky: rsky-space/src/mac.rs and kem.rs (HKDF and HMAC over the p256, hkdf and hmac crates)
+#   httpsig rsky: rsky-space/src/http_signature.rs (structured fields from the sfv crate)
+#   jwt     rsky: rsky-space/src/credential.rs and rsky-pds/src/space_auth.rs
+#   star    rsky: rsky-space/src/star.rs, which getRepo serves
+lineage: { cbor: serde_ipld_dagcbor, lthash: rsky, mac: rsky, httpsig: rsky, jwt: rsky, star: rsky }
+compose: compose.yml
+base_url: https://rsky.test
+health: /xrpc/_health
+accounts:
+  mode: create-account
+  write_auth: password-session
+spaces:
+  authority: account
+  # Setup only (ungraded). #360 serves the Oct 29 createSpace, and a
+  # simplespace adapter beside it.
+  create: oct29
+  modes: [oct29, simplespace, auto]
+setup: adapter.ts
+deviations: deviations.yaml

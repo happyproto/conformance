@@ -1,0 +1,54 @@
+# rsky-pds (Rust), built by happyproto/pds-test from blacksky-algorithms/rsky
+# with its own rsky-pds/Dockerfile. State is SQLite and a disk blobstore under
+# a tmpfs, so a run keeps nothing and needs no other service.
+services:
+  rsky:
+    image: ${RSKY_IMAGE:?set from pins/images.env}
+    # trust-caddy.sh adds Caddy's root CA to the system store, which needs
+    # root, so rsky can reach https peers (the harness's syncer and authority
+    # at harness.test).
+    user: root
+    entrypoint: ["/bin/sh", "/trust-caddy.sh"]
+    command: ["sh", "-c", "mkdir -p /data/blobs /data/tmp && exec ./rsky-pds"]
+    init: true
+    volumes:
+      - ./base/trust-caddy.sh:/trust-caddy.sh:ro
+      - caddy_data:/caddy-data:ro
+    tmpfs:
+      - /data
+    environment:
+      ROCKET_ADDRESS: 0.0.0.0
+      ROCKET_PORT: "3000"
+      PDS_PORT: "3000"
+      PDS_HOSTNAME: rsky.test
+      PDS_SERVICE_DID: did:web:rsky.test
+      PDS_SERVICE_HANDLE_DOMAINS: .test
+      # Dev mode lets outbound requests reach the stack's private, and
+      # plain-http, addresses (the PLC directory and harness.test).
+      PDS_DEV_MODE: "true"
+      PDS_DATA_DIRECTORY: /data
+      PDS_BLOBSTORE_DISK_LOCATION: /data/blobs
+      PDS_BLOBSTORE_DISK_TMP_LOCATION: /data/tmp
+      PDS_DID_PLC_URL: http://plc:2582
+      PDS_INVITE_REQUIRED: "false"
+      PDS_RATE_LIMITS_ENABLED: "false"
+      PDS_CRAWLERS: ""
+      PDS_ADMIN_PASS: conformance-admin
+      PDS_CONTACT_EMAIL_ADDRESS: conformance@example.invalid
+      # Throwaway keys for the closed stack.
+      PDS_JWT_SECRET: conformance-rsky-jwt-secret
+      PDS_REPO_SIGNING_KEY_K256_PRIVATE_KEY_HEX: 1ae26505b8fc6d5ccead25a0860571285db55b1d7639ce66edc4896006fb40d2
+      PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX: bc42be7eeaa3e12bd8e8bbf1cbaf90ad5bbd785d9fadaa559d6d4af46a632ca4
+      PDS_DPOP_SECRET: 9d1ef200dc45e6d0b81b90911e857992dcfc3e8f2834adf1b4346c99d918e429
+      PDS_LOG_FORMAT: text
+    healthcheck:
+      # The image has no curl or wget.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000 && printf 'GET /xrpc/_health HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]
+      interval: 2s
+      timeout: 3s
+      retries: 90
+    depends_on:
+      plc:
+        condition: service_started
+      caddy:
+        condition: service_healthy

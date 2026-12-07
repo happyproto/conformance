@@ -61,4 +61,5 @@ jobs:
           -f implementations/atproto-pds/compose.yml
           -f implementations/vlpds/compose.yml
           -f implementations/cocoon/compose.yml
+          -f implementations/rsky/compose.yml
           config -q
