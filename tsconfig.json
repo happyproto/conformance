@@ -12,5 +12,6 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["harness", "cli", "test", "site/scripts", "implementations/**/*.ts", "vitest.config.ts", "vitest.stack.config.ts", "vitest.suite.config.ts", "suites"]
+  "include": ["harness", "cli", "test", "site/scripts", "implementations/**/*.ts", "vitest.config.ts", "vitest.stack.config.ts", "vitest.suite.config.ts", "suites"],
+  "exclude": ["implementations/cirrus/worker"]
 }

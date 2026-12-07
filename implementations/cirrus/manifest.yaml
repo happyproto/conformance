@@ -1,0 +1,41 @@
+# Draft (spike/cirrus). The image is built locally and not yet pinned by
+# digest, so its results fail validation until it is published.
+id: cirrus
+name: Cirrus
+homepage: https://cirrus.earth/
+source: https://github.com/ascorbic/cirrus
+image:
+  # No published image: Cirrus is a Cloudflare Worker. cirrus/Dockerfile
+  # serves the npm release (@getcirrus/pds 0.20.2) with wrangler dev.
+  repository: conformance-cirrus
+  pin: CIRRUS_IMAGE
+# at:space/ URIs and the d4def6e9 method set (putMembers, listWriters,
+# authorizeSpaceSync, notifyRepoUpdate ...).
+spec_revisions: ["2026-11-30", "2026-11-25"]
+roles: [pds, repo-host, space-host]
+profile: pds
+capabilities:
+  policies: [personalspace, memberspace, managedspace]
+  repo_host:
+    foreign_authorities: true
+  oauth:
+    scripted: false
+# @getcirrus/spaces 0.3.0 calls @atproto/space 0.1.0 for commits (RepoCommit),
+# MACs (createCommitMacHeaders, createRecordMacHeaders), tokens
+# (createDelegationToken, parseSpaceToken) and STAR (writeRepoStar), and
+# encodes with @atproto/lex-cbor: the reference's lineage in every area.
+lineage: { cbor: "@atproto/lex-cbor", lthash: "@atproto/space", mac: "@atproto/space", httpsig: "@atproto/space", jwt: "@atproto/space", star: "@atproto/star" }
+compose: compose.yml
+base_url: https://cirrus-alice.test
+health: /xrpc/_health
+accounts:
+  # One account per instance, fixed by the worker's vars.
+  mode: custom
+  write_auth: password-session
+spaces:
+  authority: account
+  create: oct29
+  modes: [oct29, auto]
+setup: adapter.ts
+quirks:
+  single_account: true

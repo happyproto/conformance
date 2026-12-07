@@ -1,0 +1,56 @@
+# Cirrus (Cloudflare Workers), built locally from the npm release by
+# cirrus/Dockerfile and served by wrangler dev: workerd with local Durable
+# Object and R2 storage, kept in the container, so a run keeps nothing.
+# Cirrus is single-user and has no createAccount: the account is fixed by the
+# worker's vars. Each harness user gets its own instance, as with pds.js.
+# The keys below are throwaway test keys derived in cirrus/adapter.ts
+# (accountKeys); nothing outside this stack sees them.
+x-cirrus: &cirrus
+  build:
+    context: ./cirrus
+  image: ${CIRRUS_IMAGE:?set from pins/images.env}
+  volumes:
+    - caddy_data:/caddy-data:ro
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/xrpc/_health"]
+    interval: 2s
+    timeout: 3s
+    retries: 60
+  depends_on:
+    caddy:
+      condition: service_healthy
+
+x-cirrus-env: &cirrus-env
+  PDS_PASSWORD: password123
+  SPACES_ENABLED: "true"
+  # No relay to tell about writes.
+  RELAYS: http://127.0.0.1:9
+  NODE_EXTRA_CA_CERTS: /caddy-data/caddy/pki/authorities/local/root.crt
+
+services:
+  cirrus-alice:
+    <<: *cirrus
+    environment:
+      <<: *cirrus-env
+      DID: did:web:cirrus-alice.test
+      HANDLE: cirrus-alice.test
+      PDS_HOSTNAME: cirrus-alice.test
+      AUTH_TOKEN: conformance-cirrus-alice-token
+      JWT_SECRET: conformance-cirrus-alice-jwt-secret-0000
+      SIGNING_KEY: 898999ba779bb773c0da0ba5e20bb6b6d03fb472b70d6415815d9dbefaab6c21
+      SIGNING_KEY_PUBLIC: zQ3shjW61sJFJCtLRL8Wwun4sixikZP3b5tHZWWhnzYXP2amb
+      SPACES_KEM_KEY: d9ec705330816ffb6c9b5ff26c174f440f5d0430acd7183329361590e71cae08
+      SPACES_KEM_KEY_PUBLIC: zDnaefbAi8ss2vNyAm5jHTQHPmTgf6yn33z6cPtC5yqTe5Yzr
+  cirrus-bob:
+    <<: *cirrus
+    environment:
+      <<: *cirrus-env
+      DID: did:web:cirrus-bob.test
+      HANDLE: cirrus-bob.test
+      PDS_HOSTNAME: cirrus-bob.test
+      AUTH_TOKEN: conformance-cirrus-bob-token
+      JWT_SECRET: conformance-cirrus-bob-jwt-secret-000000
+      SIGNING_KEY: 432e3fc7c0184a935b6fc9ad77ff9fd52b57464357c8336d263a119d9957a13d
+      SIGNING_KEY_PUBLIC: zQ3shoFpH9DAzxMR1AbnNNWqLhxkf15859rhSDdhAE1Qtd3Lw
+      SPACES_KEM_KEY: d6ac94ad2c9115b6e999834c859a8400aefa64378bb1a7819b6a071c8722fe0f
+      SPACES_KEM_KEY_PUBLIC: zDnaegzBTbUXyX4TuPGXoxTcRRQkxPrTNpxDbTgChAe6DJggJ

@@ -77,6 +77,14 @@ export class Plc {
   }
 
   async resolve(did: string): Promise<DidDocument> {
+    // Accounts with a did:web identity (Cirrus) resolve over https, so the
+    // suites' plc.resolve works for either method.
+    if (did.startsWith('did:web:')) {
+      const host = decodeURIComponent(did.slice('did:web:'.length));
+      const w = await http(`https://${host}/.well-known/did.json`);
+      if (w.status !== 200) throw new Error(`did:web ${did}: ${w.status}`);
+      return w.body as DidDocument;
+    }
     const r = await http(`${this.url}/${did}`);
     if (r.status !== 200) throw new Error(`PLC has no document for ${did} (${r.status})`);
     return r.body as DidDocument;
