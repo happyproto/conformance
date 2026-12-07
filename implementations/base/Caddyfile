@@ -53,6 +53,12 @@ vlpds.test {
 	reverse_proxy vlpds:3000
 }
 
+cocoon.test {
+	import logged
+	tls internal
+	reverse_proxy cocoon:3000
+}
+
 harness.test {
 	import logged
 	tls internal

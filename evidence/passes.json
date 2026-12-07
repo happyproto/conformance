@@ -112,6 +112,26 @@
       "image": "ghcr.io/jazware/vlpds@sha256:385a8347acde5eb9c258e675e662451d564853c8fdd1af7b3fc282fd05f31d6d",
       "revision": "2026-11-25",
       "slow": true
+    },
+    {
+      "file": "test/fixtures/results/cocoon-2026-12-07.json",
+      "implementation": "cocoon",
+      "run": "2026-12-07T12-48-32Z-cocoon-2af0",
+      "suite_commit": "bf3cd44ad3",
+      "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
+      "image": "ghcr.io/haileyok/cocoon@sha256:bd5698140c3db6014b4bb99e8d378a71a2d238db0c4f64b38fcc2f742174dfad",
+      "revision": "2026-11-30",
+      "slow": true
+    },
+    {
+      "file": "test/fixtures/results/cocoon-at-2026-11-25.json",
+      "implementation": "cocoon",
+      "run": "2026-12-07T12-49-35Z-cocoon-6caf",
+      "suite_commit": "bf3cd44ad3",
+      "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
+      "image": "ghcr.io/haileyok/cocoon@sha256:bd5698140c3db6014b4bb99e8d378a71a2d238db0c4f64b38fcc2f742174dfad",
+      "revision": "2026-11-25",
+      "slow": true
     }
   ],
   "excluded": [
@@ -271,6 +291,7 @@
     "2026-11-25": {
       "addressing.record-uri-shape": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -278,6 +299,7 @@
       ],
       "addressing.space-uri-scheme": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -288,18 +310,21 @@
       ],
       "cred.foreign-authority-accepted": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "cred.revocation-idempotent": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "cred.revoked-jti-rejected": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
@@ -309,6 +334,7 @@
       ],
       "deletion.credential-error": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -328,6 +354,7 @@
       ],
       "digest.cid-drisl-plain": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -335,6 +362,7 @@
       ],
       "digest.cid-drisl-typed": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -342,6 +370,7 @@
       ],
       "digest.covers-overwrite-and-delete": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -349,6 +378,7 @@
       ],
       "digest.matches-record-set": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -356,6 +386,7 @@
       ],
       "digest.multi-batch": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -363,6 +394,7 @@
       ],
       "info.read-auth-status": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -370,6 +402,7 @@
       ],
       "info.unknown-method-status": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -377,6 +410,7 @@
       ],
       "lifecycle.authority-names-space-host": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -384,12 +418,14 @@
       ],
       "lifecycle.implicit-create": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.authority-repo-commit-valid": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -397,6 +433,7 @@
       ],
       "mac.authority-repo-record-valid": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -404,24 +441,28 @@
       ],
       "mac.commit-bound-to-repo": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.commit-header-present": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.commit-valid": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.kem-key-published": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -429,30 +470,35 @@
       ],
       "mac.list-repo-ops-every-page": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.malformed-request-rejected": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.record-valid": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.vary-header": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "oplog.commit-every-page": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -460,6 +506,7 @@
       ],
       "oplog.entry-shape": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -467,6 +514,7 @@
       ],
       "oplog.fold-matches-commit": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -474,6 +522,7 @@
       ],
       "oplog.pagination-batch-boundary": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -481,6 +530,7 @@
       ],
       "oplog.pagination-complete": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -488,6 +538,7 @@
       ],
       "oplog.since-exclusive": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -495,6 +546,7 @@
       ],
       "oplog.stale-values-omitted": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -502,6 +554,7 @@
       ],
       "policy.create-get-roundtrip": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -509,6 +562,7 @@
       ],
       "policy.member-methods": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -516,6 +570,7 @@
       ],
       "policy.put-member-upsert": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -523,6 +578,7 @@
       ],
       "records.apply-writes-atomic": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -530,6 +586,7 @@
       ],
       "records.commit-bytes-encoding": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -537,6 +594,7 @@
       ],
       "records.commit-fields": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -544,6 +602,7 @@
       ],
       "records.commit-repo-space-match": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -551,6 +610,7 @@
       ],
       "records.crud-roundtrip": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -558,6 +618,7 @@
       ],
       "records.read-requires-auth": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -565,6 +626,7 @@
       ],
       "writers.list-repos": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -572,6 +634,7 @@
       ],
       "writers.list-repos-since-space-rev": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -597,18 +660,21 @@
       ],
       "writers.remove-writer": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "writers.removed-writer-retracked": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "xrpc.error.SpaceDeleted": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -618,6 +684,7 @@
     "2026-11-30": {
       "addressing.record-uri-shape": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -625,6 +692,7 @@
       ],
       "addressing.space-uri-scheme": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -639,18 +707,21 @@
       ],
       "cred.foreign-authority-accepted": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "cred.revocation-idempotent": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "cred.revoked-jti-rejected": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
@@ -662,6 +733,7 @@
       ],
       "deletion.credential-error": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -681,6 +753,7 @@
       ],
       "digest.cid-drisl-plain": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -688,6 +761,7 @@
       ],
       "digest.cid-drisl-typed": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -695,6 +769,7 @@
       ],
       "digest.covers-overwrite-and-delete": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -702,6 +777,7 @@
       ],
       "digest.matches-record-set": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -709,6 +785,7 @@
       ],
       "digest.multi-batch": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -716,6 +793,7 @@
       ],
       "info.read-auth-status": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -723,6 +801,7 @@
       ],
       "info.unknown-method-status": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -730,6 +809,7 @@
       ],
       "lifecycle.authority-names-space-host": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -737,12 +817,14 @@
       ],
       "lifecycle.implicit-create": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.authority-repo-commit-valid": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -750,6 +832,7 @@
       ],
       "mac.authority-repo-record-valid": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -757,24 +840,28 @@
       ],
       "mac.commit-bound-to-repo": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.commit-header-present": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.commit-valid": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.kem-key-published": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -782,30 +869,35 @@
       ],
       "mac.list-repo-ops-every-page": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.malformed-request-rejected": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.record-valid": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "mac.vary-header": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "oplog.commit-every-page": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -813,6 +905,7 @@
       ],
       "oplog.entry-shape": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -820,6 +913,7 @@
       ],
       "oplog.fold-matches-commit": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -827,6 +921,7 @@
       ],
       "oplog.pagination-batch-boundary": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -834,6 +929,7 @@
       ],
       "oplog.pagination-complete": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -841,6 +937,7 @@
       ],
       "oplog.since-exclusive": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -848,6 +945,7 @@
       ],
       "oplog.stale-values-omitted": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -855,6 +953,7 @@
       ],
       "policy.create-get-roundtrip": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -862,6 +961,7 @@
       ],
       "policy.member-methods": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -869,6 +969,7 @@
       ],
       "policy.put-member-upsert": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -876,6 +977,7 @@
       ],
       "records.apply-writes-atomic": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -883,6 +985,7 @@
       ],
       "records.commit-bytes-encoding": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -890,6 +993,7 @@
       ],
       "records.commit-fields": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -897,6 +1001,7 @@
       ],
       "records.commit-repo-space-match": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -904,6 +1009,7 @@
       ],
       "records.crud-roundtrip": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -911,6 +1017,7 @@
       ],
       "records.read-requires-auth": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -923,6 +1030,7 @@
       ],
       "writers.list-repos": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -930,6 +1038,7 @@
       ],
       "writers.list-repos-since-space-rev": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",
@@ -955,18 +1064,21 @@
       ],
       "writers.remove-writer": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "writers.removed-writer-retracked": [
         "atproto-pds",
+        "cocoon",
         "reference",
         "vlpds",
         "zds"
       ],
       "xrpc.error.SpaceDeleted": [
         "atproto-pds",
+        "cocoon",
         "happyview",
         "reference",
         "vlpds",

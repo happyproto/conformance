@@ -1,0 +1,44 @@
+# Cocoon (Go), the published image from haileyok/cocoon, on SQLite (its
+# default block and blob store), so a run needs no other service. Its keys are
+# made at start into the container's tmpfs, so a run keeps nothing.
+services:
+  cocoon:
+    image: ${COCOON_IMAGE:?set from pins/images.env}
+    # trust-caddy.sh adds Caddy's root CA to the system store, which needs
+    # root, so Cocoon can reach https peers (the harness's syncer and
+    # authority at harness.test).
+    user: root
+    entrypoint: ["dumb-init", "--", "/bin/sh", "/trust-caddy.sh", "/bin/sh", "-c"]
+    command:
+      - /cocoon create-rotation-key --out /data/rotation.key && /cocoon create-private-jwk --out /data/jwk.key && exec /cocoon run
+    volumes:
+      - ./base/trust-caddy.sh:/trust-caddy.sh:ro
+      - caddy_data:/caddy-data:ro
+    tmpfs:
+      - /data
+    environment:
+      COCOON_ADDR: ":3000"
+      COCOON_DID: did:web:cocoon.test
+      COCOON_HOSTNAME: cocoon.test
+      COCOON_HANDLE_DOMAINS: .test
+      COCOON_CONTACT_EMAIL: conformance@example.invalid
+      COCOON_ADMIN_PASSWORD: conformance-admin
+      COCOON_SESSION_SECRET: conformance-cocoon-session-secret-0123456789abcdef
+      COCOON_REQUIRE_INVITE: "false"
+      COCOON_RELAYS: https://harness.test
+      COCOON_DB_TYPE: sqlite
+      COCOON_DB_NAME: /data/cocoon.db
+      COCOON_BLOCKSTORE_VARIANT: sqlite
+      COCOON_ROTATION_KEY_PATH: /data/rotation.key
+      COCOON_JWK_PATH: /data/jwk.key
+      COCOON_PLC_URL: http://plc:2582
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/xrpc/_health"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    depends_on:
+      plc:
+        condition: service_started
+      caddy:
+        condition: service_healthy
