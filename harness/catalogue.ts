@@ -99,7 +99,6 @@ export function levelProblems(a: Assertion): string[] {
       basis.has('host-honours-may');
     if (!ok && basis.size > 0) out.push('level must needs a MUST/REQUIRED keyword in the quote, or a definition, lexicon or host-honours-may basis');
     if (basis.has('default')) out.push('basis default only supports level should');
-    if (basis.has('open-deadline')) out.push('basis open-deadline only supports level should');
   }
   if (a.level === 'should') {
     // open-deadline: the quote states a requirement (definition, lexicon or
@@ -114,6 +113,13 @@ export function levelProblems(a: Assertion): string[] {
         if (basis.has(b)) out.push(`basis ${b} makes a row must, not should`);
       }
     }
+  }
+
+  if (basis.has('open-deadline')) {
+    if (a.level !== 'should') out.push('basis open-deadline only supports level should');
+    if (!(basis.has('definition') || basis.has('lexicon') || basis.has('host-honours-may')))
+      out.push('basis open-deadline needs a definition, lexicon or host-honours-may basis');
+    if (basis.has('keyword') || basis.has('default')) out.push('basis open-deadline cannot be combined with keyword or default');
   }
 
   if (basis.has('keyword')) {

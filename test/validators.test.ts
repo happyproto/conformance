@@ -71,7 +71,11 @@ describe('catalogue', () => {
     ['must with no quote', row({ quote: undefined }), /needs a quote/],
     ['must with no section', row({ section: undefined }), /may omit section/],
     ['open-deadline on a must row', row({ basis: ['definition', 'open-deadline'] }), /open-deadline only supports level should/],
-    ['open-deadline without a requirement basis', row({ level: 'should', basis: ['open-deadline'] }), /or open-deadline with a definition/],
+    ['open-deadline without a requirement basis', row({ level: 'should', basis: ['open-deadline'] }), /open-deadline needs a definition/],
+    ['open-deadline with keyword on a should row', row({ level: 'should', basis: ['keyword', 'open-deadline'], quote: 'The application should generate a new keypair.' }), /open-deadline needs a definition/],
+    ['open-deadline with default on a should row', row({ level: 'should', basis: ['default', 'open-deadline'], quote: 'short-lived (default 60 seconds)' }), /open-deadline needs a definition/],
+    ['open-deadline with a requirement and keyword', row({ level: 'should', basis: ['definition', 'keyword', 'open-deadline'], quote: 'The application should generate a new keypair.' }), /cannot be combined with keyword or default/],
+    ['open-deadline on an info row', row({ level: 'info', basis: ['definition', 'open-deadline'] }), /open-deadline only supports level should/],
   ])('rejects %s', (_name, a, message) => {
     expect(levelProblems(a).join('\n')).toMatch(message);
   });
