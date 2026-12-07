@@ -78,7 +78,7 @@ if (values.body === 'pin') {
     'This PR also makes the candidate run the pass-index source for this implementation, and excludes the old one (`cli/pin.ts`).',
     'Check the comment above the pin line in `pins/images.env` still describes the image.',
   );
-  if (warnings) lines.push('', `${warnings} result(s) only warn (provisional, or a flaky pass). \`node cli/verdict.ts\` on the results file lists them.`);
+  if (warnings) lines.push('', `${warnings} result(s) only warn (provisional, a flaky pass, or a fail on a recommended row). \`node cli/verdict.ts\` on the results file lists them.`);
 } else if (values.body === 'issue') {
   lines.push(`The newest candidate image of \`${file.implementation.id}\` has results its deviation list doesn't expect, so its pin stays where it is.`, '');
   lines.push(...head, '', '| Assertion | Shown as | Message |', '|---|---|---|');

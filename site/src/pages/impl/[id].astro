@@ -192,6 +192,7 @@ const order: Group[] = ['fail', 'deviation', 'provisional', 'error', 'pass', 'pe
                             {r.message ?? ''}
                             {r.changed && <span class="note">A known gap, but it failed in a new way: {r.changed}</span>}
                             {r.provisional && <span class="note">Not counted yet: {r.provisional}</span>}
+                            {r.group === 'fail' && r.level === 'should' && <span class="note">A warning: it counts against the recommended score only.</span>}
                             {(r.group === 'fail' || r.group === 'error') && runLink(run) && <span class="note"><a href={runLink(run)!}>See the failing run</a></span>}
                           </td>
                         </tr>

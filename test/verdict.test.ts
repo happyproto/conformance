@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { RawResult } from '../harness/assert.ts';
 import { capEvidence } from '../harness/assert.ts';
-import { loadCatalogue, resolveCatalogue } from '../harness/catalogue.ts';
+import { type Assertion, loadCatalogue, resolveCatalogue } from '../harness/catalogue.ts';
 import { assertionDigest, assertionDigests } from '../harness/digests.ts';
 import { vectorStatus } from '../harness/provisional.ts';
 import { assemble, openSetupSteps, readRaw, reconcile } from '../harness/reporter.ts';
@@ -39,6 +39,33 @@ describe('deviations whose failure changed', () => {
   it('gate a listed fail that differs from its expect, and only warn while provisional', () => {
     expect(judge('fail', true, false, false, false)).toEqual({ display: 'deviation changed', gate: 'fail', scored: true, passing: false });
     expect(judge('fail', true, true, false, false)).toEqual({ display: 'deviation changed', gate: 'warn', scored: false, passing: false });
+  });
+});
+
+describe('should-level fails', () => {
+  const row = (id: string, level: 'must' | 'should') =>
+    ({ id, suite: 'credentials', section: '#delegation-token', quote: 'q', level, basis: ['definition'], roles: ['pds'], areas: [] }) as unknown as Assertion;
+  const rows = new Map([
+    ['x.must', row('x.must', 'must')],
+    ['x.should', row('x.should', 'should')],
+  ]);
+  const run = (results: Parameters<typeof judgeAll>[0], listed = new Map()) => judgeAll(results, rows, listed, new Map(), ['pds']);
+
+  it('warn on a should row and still fail on a must row', () => {
+    const { judged, summary } = run([
+      { id: 'x.must', status: 'fail', message: 'm' },
+      { id: 'x.should', status: 'fail', message: 's' },
+    ]);
+    expect(judged.find((j) => j.id === 'x.must')).toMatchObject({ display: 'fail', gate: 'fail', scored: true, passing: false });
+    expect(judged.find((j) => j.id === 'x.should')).toMatchObject({ display: 'fail', gate: 'warn', scored: true, passing: false });
+    expect(summary.unexpected).toBe(1);
+    expect(summary.by_role.pds).toEqual({ must_applicable: 1, must_pass: 0, should_applicable: 1, should_pass: 0 });
+  });
+
+  it('warn when a listed should fail changed, and keep an error a fail', () => {
+    const listed = new Map([['x.should', { expect: { message: 'something else' } }]]);
+    expect(run([{ id: 'x.should', status: 'fail', message: 's' }], listed).judged[0]).toMatchObject({ display: 'deviation changed', gate: 'warn' });
+    expect(run([{ id: 'x.should', status: 'error', message: 'e' }]).judged[0]).toMatchObject({ display: 'error', gate: 'fail' });
   });
 });
 

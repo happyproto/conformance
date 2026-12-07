@@ -33,6 +33,8 @@ Each row ties one check to one sentence of Proposal 0016 at a revision `spec/rev
 | `should` | The quote has SHOULD, RECOMMENDED or "should" and `basis` has `keyword`; or `basis` has `default` and the quote states a default. |
 | `info` | Anything. Never scored. |
 
+A fail on a `should` row is scored in the recommended score, never the required one, and only warns in gated CI, whether or not it's listed. An `error` still fails the gate at any level.
+
 Each basis must also hold on its own:
 - `keyword` needs a keyword of the row's level in the quote;
 - `default` needs the word "default" and is valid only on `should`;
@@ -103,7 +105,7 @@ expect:
 
 - `message` is a JavaScript regular expression. It must match the whole result message: the harness anchors it at both ends.
 - `evidence` is optional. Each key names an evidence field, and its pattern must match that field's whole value. A string is matched as it is, anything else as its JSON. A key missing from the evidence is a mismatch.
-- A listed `fail` that matches is a *known deviation*. One that doesn't is *deviation changed*: it fails the gate, or only warns while the assertion is provisional. `verdict` prints how it differs.
+- A listed `fail` that matches is a *known deviation*. One that doesn't is *deviation changed*: it fails the gate, or only warns while the assertion is provisional or on a `should` row. `verdict` prints how it differs.
 - An `error` stays an `error`, whatever the entry expects.
 - Write the patterns from a real run's result, and keep them as tight as the failure is stable. A count or a fixture name belongs in the pattern. A DID, a CID or a timestamp doesn't.
 

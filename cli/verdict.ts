@@ -2,7 +2,8 @@
 // the CI gate (design ch. 4.4). Exits 1 on any unexpected result: an
 // unlisted non-provisional fail, a listed non-provisional fail that isn't
 // the failure its entry expects, a non-provisional pass that's still
-// listed, or an error. Provisional results and deviations only warn.
+// listed, or an error. Provisional results, flaky passes and any fail on a
+// should row only warn.
 //
 // --deviations replaces the list embedded in the results file, so a PR's own
 // deviation list can be judged against a run (design ch. 6.4). That list must

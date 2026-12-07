@@ -37,7 +37,7 @@ for (const r of a.revisions) {
     <p class="lede">{a.checks}</p>
     <dl class="facts">
       <div><dt>Suite</dt><dd>{a.suite}</dd></div>
-      <div><dt>Level</dt><dd>{latestLevel === 'must' ? 'Required' : latestLevel === 'should' ? 'Recommended, scored separately' : 'Info only, never scored'}</dd></div>
+      <div><dt>Level</dt><dd>{latestLevel === 'must' ? 'Required' : latestLevel === 'should' ? 'Recommended, scored separately; a fail is a warning' : 'Info only, never scored'}</dd></div>
       <div><dt>Jobs</dt><dd>{a.roles.map((r) => ROLE_LABEL[r] ?? r).join(', ')}</dd></div>
       {a.profiles.length < 2 && <div><dt>Kind of host</dt><dd>{a.profiles.join(', ')} only</dd></div>}
       {a.requires.length > 0 && <div><dt>Requires</dt><dd>{a.requires.map((r, i) => <>{i > 0 && ', '}<code>{r}</code></>)}</dd></div>}

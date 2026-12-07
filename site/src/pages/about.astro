@@ -75,7 +75,7 @@ const states: { group: Group; label?: string; scored: string; text: string }[] =
     <h2 id="scoring">How scoring works</h2>
     <p>
       Every test has a level. <strong>Required</strong> tests come from a MUST in the spec, or from a sentence that defines
-      a format, a field or a method. <strong>Recommended</strong> tests come from a SHOULD and get a separate score.{' '}
+      a format, a field or a method. <strong>Recommended</strong> tests come from a SHOULD and get a separate score. A failed recommended test is a warning: it lowers that score, never the required one.{' '}
       <strong>Info</strong> tests just record what a server does where the spec doesn&rsquo;t say, and they never count.
     </p>
     <p>
