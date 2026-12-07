@@ -59,6 +59,18 @@ cocoon.test {
 	reverse_proxy cocoon:3000
 }
 
+cirrus-alice.test {
+	import logged
+	tls internal
+	reverse_proxy cirrus-alice:3000
+}
+
+cirrus-bob.test {
+	import logged
+	tls internal
+	reverse_proxy cirrus-bob:3000
+}
+
 harness.test {
 	import logged
 	tls internal

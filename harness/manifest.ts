@@ -20,7 +20,7 @@ export interface Manifest {
   compose: string;
   setup?: string;
   bootstrap?: string;
-  image: { repository: string; pin: string };
+  image: { repository: string; pin: string; patches?: string[] };
   accounts: { mode: string; partner?: string; write_auth: string };
   /** create is the default setup mode; modes lists every one the adapter supports (cli/run.ts --setup-mode). */
   spaces: { authority?: string; create: string; modes?: string[] };

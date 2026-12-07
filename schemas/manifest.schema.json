@@ -19,7 +19,8 @@
         "repository": { "type": "string" },
         "pin": { "description": "Variable name in pins/images.env.", "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
         "dispatch_target": { "type": "string" },
-        "platforms": { "type": "array", "items": { "enum": ["linux/amd64", "linux/arm64"] }, "uniqueItems": true }
+        "platforms": { "type": "array", "items": { "enum": ["linux/amd64", "linux/arm64"] }, "uniqueItems": true },
+        "patches": { "description": "How the image differs from the upstream release, one sentence each. Printed on the implementation page.", "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
     },
     "spec_revisions": {
