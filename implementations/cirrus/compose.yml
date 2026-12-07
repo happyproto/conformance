@@ -1,13 +1,11 @@
-# Cirrus (Cloudflare Workers), built locally from the npm release by
-# cirrus/Dockerfile and served by wrangler dev: workerd with local Durable
-# Object and R2 storage, kept in the container, so a run keeps nothing.
+# Cirrus (Cloudflare Workers), from happyproto/pds-test's cirrus image: the npm
+# release served by wrangler dev, with Durable Object and R2 storage kept in
+# the container, so a run keeps nothing.
 # Cirrus is single-user and has no createAccount: the account is fixed by the
 # worker's vars. Each harness user gets its own instance, as with pds.js.
 # The keys below are throwaway test keys derived in cirrus/adapter.ts
 # (accountKeys); nothing outside this stack sees them.
 x-cirrus: &cirrus
-  build:
-    context: ./cirrus
   image: ${CIRRUS_IMAGE:?set from pins/images.env}
   volumes:
     - caddy_data:/caddy-data:ro
@@ -17,6 +15,8 @@ x-cirrus: &cirrus
     timeout: 3s
     retries: 60
   depends_on:
+    plc:
+      condition: service_started
     caddy:
       condition: service_healthy
 
@@ -26,6 +26,9 @@ x-cirrus-env: &cirrus-env
   # No relay to tell about writes.
   RELAYS: http://127.0.0.1:9
   NODE_EXTRA_CA_CERTS: /caddy-data/caddy/pki/authorities/local/root.crt
+  # Stopgap, disclosed in the manifest: Cirrus 0.20.x hardcodes
+  # https://plc.directory, and the image rewrites it to this.
+  PLC_URL: http://plc:2582
 
 services:
   cirrus-alice:

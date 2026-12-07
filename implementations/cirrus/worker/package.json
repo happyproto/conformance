@@ -1,9 +1,0 @@
-{
-	"name": "cirrus-conformance",
-	"private": true,
-	"type": "module",
-	"dependencies": {
-		"@getcirrus/pds": "0.20.2",
-		"wrangler": "4.171.0"
-	}
-}

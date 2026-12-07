@@ -50,6 +50,15 @@ const order: Group[] = ['fail', 'deviation', 'provisional', 'error', 'pass', 'pe
     </section>
   )}
 
+  {impl.patches.length > 0 && (
+    <section aria-labelledby="patches">
+      <aside class="hp-callout" data-kind="note">
+        <p class="hp-callout-title" id="patches">How the tested image differs from upstream</p>
+        <ul class="limits">{impl.patches.map((p) => <li>{p}</li>)}</ul>
+      </aside>
+    </section>
+  )}
+
   {runs.length === 0 && (
     <section>
       <div class="hp-window"><div class="hp-window-body flush"><div class="empty">

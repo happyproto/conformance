@@ -245,6 +245,7 @@ const implementations = [...manifests.values()]
       profile: m.profile,
       spec_revisions: m.spec_revisions,
       limits: limits(m),
+      patches: m.image.patches ?? [],
       latest: latestRuns,
       candidates,
       history: history
