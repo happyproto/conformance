@@ -54,26 +54,6 @@
       ]
     },
     {
-      "file": "test/fixtures/results/reference-2026-11-30.json",
-      "implementation": "reference",
-      "run": "2026-11-30T17-57-01Z-reference-bdcb",
-      "suite_commit": "b6a56c89c2",
-      "assertions_digest": "sha256:64a24858a04149a440f49aacf8aedaf7e01578b1f2d98339120f79770d612854",
-      "image": "ghcr.io/happyproto/pds-test/pds-spaces-alpha@sha256:7edcfdfe1c6e2638de00b1d718d8702bce321389595711aab9f8008b3e269350",
-      "revision": "2026-11-25",
-      "slow": true
-    },
-    {
-      "file": "test/fixtures/results/reference-at-2026-11-30.json",
-      "implementation": "reference",
-      "run": "2026-11-30T21-27-24Z-reference-24da",
-      "suite_commit": "b03f6aac59",
-      "assertions_digest": "sha256:2ed6017b5622686dd14c02d8ea1fb500a16eeacad375e86cf9bb7d2981caa204",
-      "image": "ghcr.io/happyproto/pds-test/pds-spaces-alpha@sha256:7edcfdfe1c6e2638de00b1d718d8702bce321389595711aab9f8008b3e269350",
-      "revision": "2026-11-30",
-      "slow": true
-    },
-    {
       "file": "test/fixtures/results/zds-2026-11-30.json",
       "implementation": "zds",
       "run": "2026-11-30T17-35-00Z-zds-28d0",
@@ -130,6 +110,26 @@
       "suite_commit": "bf3cd44ad3",
       "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
       "image": "ghcr.io/haileyok/cocoon@sha256:bd5698140c3db6014b4bb99e8d378a71a2d238db0c4f64b38fcc2f742174dfad",
+      "revision": "2026-11-25",
+      "slow": true
+    },
+    {
+      "file": "test/fixtures/results/reference-official-at-2026-11-30.json",
+      "implementation": "reference",
+      "run": "2026-12-07T17-11-08Z-reference-07b2",
+      "suite_commit": "bf3cd44ad3",
+      "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
+      "image": "ghcr.io/bluesky-social/pds@sha256:56a265473c54e76aa69902f73a6ec6eb44d90b49a40526a725bcf69ec3e22f93",
+      "revision": "2026-11-30",
+      "slow": true
+    },
+    {
+      "file": "test/fixtures/results/reference-official-at-2026-11-25.json",
+      "implementation": "reference",
+      "run": "2026-12-07T17-33-08Z-reference-936c",
+      "suite_commit": "bf3cd44ad3",
+      "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
+      "image": "ghcr.io/bluesky-social/pds@sha256:56a265473c54e76aa69902f73a6ec6eb44d90b49a40526a725bcf69ec3e22f93",
       "revision": "2026-11-25",
       "slow": true
     }
@@ -190,6 +190,14 @@
     {
       "file": "test/fixtures/results/happyview-2026-11-30.json",
       "reason": "Ran happyview 3.0.0-beta.37 (52ac10f5) at 2026-11-25; superseded by happyview-at-2026-11-25.json and happyview-at-2026-11-30.json (3.0.0-beta.38)."
+    },
+    {
+      "file": "test/fixtures/results/reference-2026-11-30.json",
+      "reason": "The reference at the pds-spaces-alpha pin (7edcfdfe, atproto 1f510f8e), at 2026-11-25; superseded by reference-official-at-2026-11-25.json, Bluesky's own image, which graded the same row for row."
+    },
+    {
+      "file": "test/fixtures/results/reference-at-2026-11-30.json",
+      "reason": "The reference at the pds-spaces-alpha pin (7edcfdfe, atproto 1f510f8e), at 2026-11-30; superseded by reference-official-at-2026-11-30.json, Bluesky's own image, which graded the same row for row."
     }
   ],
   "passes": {
