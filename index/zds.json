@@ -3,6 +3,25 @@
   "implementation": "zds",
   "runs": [
     {
+      "id": "2026-12-07T15-30-02Z-zds-3a26",
+      "path": "runs/zds/2026/12/2026-12-07T15-30-02Z-zds-3a26.json",
+      "kind": "nightly",
+      "started_at": "2026-12-07T15:30:02.353Z",
+      "finished_at": "2026-12-07T15:52:22.874Z",
+      "revision": "2026-11-30",
+      "image": "ghcr.io/happyproto/pds-test/zds@sha256:f3a1408a5d60ecfef2bc252943f498276139345e00ea96682102781b0215ab2a",
+      "suite_commit": "bf3cd44ad3",
+      "slow": true,
+      "ci_url": "https://github.com/happyproto/conformance/actions/runs/47854720591",
+      "fingerprint": "sha256:160567c1ea526b1ffb14df74f8f6f2a37bfc64ba3de7af7bed5ab506559d44c1",
+      "counts": {
+        "pass": 54,
+        "fail": 0,
+        "error": 0,
+        "skip": 1
+      }
+    },
+    {
       "id": "2026-12-04T05-17-38Z-zds-b1db",
       "path": "runs/zds/2026/12/2026-12-04T05-17-38Z-zds-b1db.json",
       "kind": "nightly",

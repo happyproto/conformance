@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-04T05:40:19.225Z",
+  "updated_at": "2026-12-07T15:52:53.828Z",
   "implementations": {
     "atproto-pds": {
       "2026-11-30": {
-        "run": "2026-12-04T05-17-41Z-atproto-pds-8b61",
-        "path": "runs/atproto-pds/2026/12/2026-12-04T05-17-41Z-atproto-pds-8b61.json"
+        "run": "2026-12-07T15-30-01Z-atproto-pds-d3ec",
+        "path": "runs/atproto-pds/2026/12/2026-12-07T15-30-01Z-atproto-pds-d3ec.json"
       },
       "2026-11-25": {
         "run": "2026-11-30T20-05-17Z-atproto-pds-fb0c",
@@ -18,8 +18,8 @@
     },
     "happyview": {
       "2026-11-30": {
-        "run": "2026-12-04T05-17-49Z-happyview-a381",
-        "path": "runs/happyview/2026/12/2026-12-04T05-17-49Z-happyview-a381.json"
+        "run": "2026-12-07T15-30-06Z-happyview-1cb0",
+        "path": "runs/happyview/2026/12/2026-12-07T15-30-06Z-happyview-1cb0.json"
       },
       "2026-11-25": {
         "run": "2026-12-02T07-05-37Z-happyview-aa56",
@@ -32,14 +32,14 @@
     },
     "pdsjs": {
       "2026-10-29": {
-        "run": "2026-12-04T05-17-44Z-pdsjs-66cc",
-        "path": "runs/pdsjs/2026/12/2026-12-04T05-17-44Z-pdsjs-66cc.json"
+        "run": "2026-12-07T15-30-06Z-pdsjs-e9c9",
+        "path": "runs/pdsjs/2026/12/2026-12-07T15-30-06Z-pdsjs-e9c9.json"
       }
     },
     "reference": {
       "2026-11-30": {
-        "run": "2026-12-04T05-17-35Z-reference-9b98",
-        "path": "runs/reference/2026/12/2026-12-04T05-17-35Z-reference-9b98.json"
+        "run": "2026-12-07T15-30-01Z-reference-d252",
+        "path": "runs/reference/2026/12/2026-12-07T15-30-01Z-reference-d252.json"
       },
       "2026-11-25": {
         "run": "2026-11-30T20-05-16Z-reference-aad4",
@@ -50,10 +50,16 @@
         "path": "runs/reference/2026/11/2026-11-27T13-55-40Z-reference-fecb.json"
       }
     },
+    "vlpds": {
+      "2026-11-30": {
+        "run": "2026-12-07T15-30-09Z-vlpds-62e7",
+        "path": "runs/vlpds/2026/12/2026-12-07T15-30-09Z-vlpds-62e7.json"
+      }
+    },
     "zds": {
       "2026-11-30": {
-        "run": "2026-12-04T05-17-38Z-zds-b1db",
-        "path": "runs/zds/2026/12/2026-12-04T05-17-38Z-zds-b1db.json"
+        "run": "2026-12-07T15-30-02Z-zds-3a26",
+        "path": "runs/zds/2026/12/2026-12-07T15-30-02Z-zds-3a26.json"
       },
       "2026-11-25": {
         "run": "2026-11-30T20-05-08Z-zds-4597",
