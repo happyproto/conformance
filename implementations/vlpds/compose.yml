@@ -1,6 +1,6 @@
 # vlPDS (Rust), the published image from jazware/vlpds. One node on an
 # in-memory object store (--memory), so a run keeps nothing and needs no
-# bucket. Spaces are off unless --spaces is set.
+# bucket. VLPDS_SPACES turns Spaces on (they are off by default).
 # The v1.5.1 image is published for amd64 only, so it runs emulated on
 # Apple Silicon.
 services:
