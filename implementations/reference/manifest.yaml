@@ -1,11 +1,16 @@
 id: reference
-name: Bluesky reference PDS (pds-spaces-alpha)
+name: Bluesky reference PDS
+homepage: https://github.com/bluesky-social/pds
 source: https://github.com/bluesky-social/atproto
 image:
-  repository: ghcr.io/happyproto/pds-test/pds-spaces-alpha
-  pin: PDS_SPACES_ALPHA_IMAGE
-  dispatch_target: pds-spaces-alpha
-  platforms: [linux/amd64]
+  repository: ghcr.io/bluesky-social/pds
+  pin: PDS_IMAGE
+  platforms: [linux/amd64, linux/arm64]
+# The official release, bluesky-social/pds v0.4.6000 (@atproto/pds 0.6.0,
+# image revision f3ce8887), replaced the pds-test/pds-spaces-alpha build
+# (atproto 1f510f8e) on Dec 7. Locally the two graded the same on every row
+# at 2026-11-30, 2026-11-25 and 2026-11-12, so the notes below, written
+# against 1f510f8e, still hold.
 # At the Nov 30 pin (atproto 1f510f8e) the image's space lexicons equal the
 # 2026-11-12 set (d4def6e9) and it writes at:space/ URIs (proposals#146), so it
 # claims 2026-11-30 first (it refuses app-password sessions on space
@@ -23,9 +28,9 @@ capabilities:
     foreign_authorities: true
   oauth:
     scripted: false
-# Per area, the code that implements it in the pinned image, built from
-# bluesky-social/atproto at 1f510f8e (the image's revision label), read from
-# the source at that revision:
+# Per area, the code that implements it, read from bluesky-social/atproto at
+# 1f510f8e. @atproto/pds 0.6.0 depends on the same packages (@atproto/lex-cbor,
+# @atproto/space, @atproto/star):
 #   cbor    @atproto/lex-cbor: packages/pds/src/actor-store/space/transactor.ts imports its encode
 #   lthash  @atproto/space: packages/space/src/lthash.ts (blake3 from @noble/hashes), repo-commit.ts
 #   mac     @atproto/space: packages/space/src/mac.ts (primitives from @atproto/crypto)

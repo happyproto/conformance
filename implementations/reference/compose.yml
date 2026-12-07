@@ -1,9 +1,9 @@
-# The Bluesky reference PDS, pds-spaces-alpha, built by happyproto/pds-test.
-# amd64 only: it runs emulated on Apple Silicon, slowly.
+# The Bluesky reference PDS: Bluesky's own release image (bluesky-social/pds),
+# which ships spaces on by default from v0.4.6000 (@atproto/pds 0.6.0).
+# Multi-arch, so it runs natively on Apple Silicon.
 services:
   reference:
-    image: ${PDS_SPACES_ALPHA_IMAGE:?set from pins/images.env}
-    platform: linux/amd64
+    image: ${PDS_IMAGE:?set from pins/images.env}
     user: root
     volumes:
       - caddy_data:/caddy-data:ro
