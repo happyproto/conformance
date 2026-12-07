@@ -861,13 +861,15 @@ assertions:
     quote: >-
       The signature for the delegation token is computed using the regular JWT process, using the
       account's signing key.
-    level: must
-    basis: [definition]
+    level: should
+    basis: [definition, open-deadline]
     roles: [pds, space-host]
     areas: [jwt]
     checks: >-
-      The graded step is the PDS, as the space's authority, verifying a delegation token signed
-      with the account's current signing key. An account the harness made, with its signing key on
+      Graded at should: the quote requires the account's current signing key, but neither 0016 nor
+      the atproto XRPC spec says how soon a verifier must see a key change, and this row asks right
+      after the move (see bluesky-social/atproto#6098). The graded step is the PDS, as the space's
+      authority, verifying a delegation token signed with the account's current signing key. An account the harness made, with its signing key on
       the other curve from the PDS's own keys, is a reader of a private space on the PDS, and the
       PDS grants a credential for a token signed with that key. The account then migrates in
       (createAccount with its DID and a service-auth token, a PLC op moving #atproto and the PDS
@@ -1074,14 +1076,16 @@ assertions:
       A space authority is resolved like any other atproto account. Its `#atproto_pds` service
       endpoint is the space host, and its `#atproto` key signs the space's credentials and any
       service auth it sends as the authority.
-    level: must
-    basis: [definition]
+    level: should
+    basis: [definition, open-deadline]
     roles: [repo-host]
     requires: [repo_host.foreign_authorities]
     areas: [jwt]
     checks: >-
-      The harness, as a space's authority, sends the repo host a revocation of a jti nobody holds,
-      with service auth signed by its first #atproto key (secp256k1), and the host accepts it. A
+      Graded at should: the quote requires the authority's current #atproto key, but neither 0016
+      nor the atproto XRPC spec says how soon a verifier must see a key change, so the 30-second
+      window is the harness's. The harness, as a space's authority, sends the repo host a
+      revocation of a jti nobody holds, with service auth signed by its first #atproto key (secp256k1), and the host accepts it. A
       PLC op then moves #atproto to a P-256 key, and the same revocation signed with the new key
       must be accepted within 30 seconds (tried every 5 seconds). Any refusal past that window
       fails; 429 or 5xx pends. After the graded calls, service auth signed by a key the DID

@@ -13,7 +13,7 @@ Each row ties one check to one sentence of Proposal 0016 at a revision `spec/rev
 | `section` | A heading anchor in the pinned text, e.g. `#incremental-sync`. Only lexicon rows and `info` rows may omit it. |
 | `quote` | Must appear verbatim in the pinned text, inside the section it cites (subsections included). "Verbatim" means after Markdown normalisation: both sides have links reduced to their text, code-span backticks and emphasis markers outside code spans removed, table pipes turned into spaces and whitespace collapsed. Every other character must match. |
 | `level` | `must`, `should` or `info`, and must pass the level rule below. |
-| `basis` | One or more of `keyword`, `definition`, `lexicon`, `host-honours-may` and `default`. Required for `must` and `should`. |
+| `basis` | One or more of `keyword`, `definition`, `lexicon`, `host-honours-may`, `default` and `open-deadline`. Required for `must` and `should`. |
 | `roles`, `profiles` | Which implementations the row applies to. `profiles` defaults to both. |
 | `requires` | Capability paths resolved against a manifest's `capabilities` (see below). |
 | `lexicon` | One NSID or a list, required when `basis` has `lexicon`. Each must exist in the revision's pinned lexicons (`spec/lexicons/<commit>/`). |
@@ -30,13 +30,14 @@ Each row ties one check to one sentence of Proposal 0016 at a revision `spec/rev
 | Level | Allowed when |
 |---|---|
 | `must` | The quote has MUST, MUST NOT, REQUIRED, SHALL or a lowercase "must" and `basis` has `keyword`; or `basis` has `definition`, `lexicon` or `host-honours-may`. |
-| `should` | The quote has SHOULD, RECOMMENDED or "should" and `basis` has `keyword`; or `basis` has `default` and the quote states a default. |
+| `should` | The quote has SHOULD, RECOMMENDED or "should" and `basis` has `keyword`; or `basis` has `default` and the quote states a default; or `basis` has `open-deadline` alongside `definition`, `lexicon` or `host-honours-may`. |
 | `info` | Anything. Never scored. |
 
 Each basis must also hold on its own:
 - `keyword` needs a keyword of the row's level in the quote;
 - `default` needs the word "default" and is valid only on `should`;
-- `definition`, `lexicon` and `host-honours-may` make a row `must`.
+- `definition`, `lexicon` and `host-honours-may` make a row `must`, unless `open-deadline` is also listed;
+- `open-deadline` is valid only on `should`, alongside one of those three. It marks a requirement the spec states without saying how soon it must hold, such as a verifier seeing a DID document change. The row checks it within a deadline the harness picks, and that deadline isn't the spec's, so the row is scored as `should`. Its `checks` must say why.
 
 ## Revisions
 

@@ -18,6 +18,7 @@ const BASIS: Record<string, string> = {
   lexicon: 'it’s a parameter, output or error in the lexicons',
   'host-honours-may': 'clients MAY do this, which only works if hosts accept it',
   default: 'the sentence gives it as a default',
+  'open-deadline': 'the spec requires it but gives no deadline, so the test’s deadline is the harness’s and it’s scored as recommended',
 }
 const ROLE_LABEL: Record<string, string> = { pds: 'PDS', 'repo-host': 'repo host', 'space-host': 'space host' }
 const latestLevel = a.revisions.at(-1)?.level ?? 'info'

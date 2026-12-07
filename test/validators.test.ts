@@ -70,6 +70,8 @@ describe('catalogue', () => {
     ['must with no basis', row({ basis: undefined }), /needs a basis/],
     ['must with no quote', row({ quote: undefined }), /needs a quote/],
     ['must with no section', row({ section: undefined }), /may omit section/],
+    ['open-deadline on a must row', row({ basis: ['definition', 'open-deadline'] }), /open-deadline only supports level should/],
+    ['open-deadline without a requirement basis', row({ level: 'should', basis: ['open-deadline'] }), /or open-deadline with a definition/],
   ])('rejects %s', (_name, a, message) => {
     expect(levelProblems(a).join('\n')).toMatch(message);
   });
@@ -81,6 +83,10 @@ describe('catalogue', () => {
   it('accepts a should row whose quote states the default', () => {
     const quote = 'The token is single-use, short-lived (default 60 seconds), and addressed (`aud`) to the space authority.';
     expect(levelProblems(row({ level: 'should', basis: ['default'], quote }))).toEqual([]);
+  });
+
+  it('accepts a should row with a definition basis and open-deadline', () => {
+    expect(levelProblems(row({ level: 'should', basis: ['definition', 'open-deadline'] }))).toEqual([]);
   });
 
   it('rejects a quote that is not in the pinned revision', () => {

@@ -18,7 +18,11 @@
       "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
       "image": "ghcr.io/happyproto/pds-test/atproto-pds@sha256:d343d853bdce567491ccb0d61713393898c6f292790227184d2e1043130df634",
       "revision": "2026-11-30",
-      "slow": true
+      "slow": true,
+      "stale_passes": [
+        "cred.delegation-token-after-migration",
+        "cred.service-auth-after-key-change"
+      ]
     },
     {
       "file": "test/fixtures/results/happyview-at-2026-11-25.json",
@@ -91,7 +95,11 @@
       "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
       "image": "ghcr.io/happyproto/pds-test/zds@sha256:f3a1408a5d60ecfef2bc252943f498276139345e00ea96682102781b0215ab2a",
       "revision": "2026-11-30",
-      "slow": true
+      "slow": true,
+      "stale_passes": [
+        "cred.delegation-token-after-migration",
+        "cred.service-auth-after-key-change"
+      ]
     },
     {
       "file": "test/fixtures/results/vlpds-2026-12-06.json",
@@ -101,7 +109,10 @@
       "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
       "image": "ghcr.io/jazware/vlpds@sha256:385a8347acde5eb9c258e675e662451d564853c8fdd1af7b3fc282fd05f31d6d",
       "revision": "2026-11-30",
-      "slow": true
+      "slow": true,
+      "stale_passes": [
+        "cred.service-auth-after-key-change"
+      ]
     },
     {
       "file": "test/fixtures/results/vlpds-at-2026-11-25.json",
@@ -111,7 +122,10 @@
       "assertions_digest": "sha256:b0886c7cf8e6237749bdec0563b723e6517a502f914a4838134db7b18b0fa2d9",
       "image": "ghcr.io/jazware/vlpds@sha256:385a8347acde5eb9c258e675e662451d564853c8fdd1af7b3fc282fd05f31d6d",
       "revision": "2026-11-25",
-      "slow": true
+      "slow": true,
+      "stale_passes": [
+        "cred.service-auth-after-key-change"
+      ]
     },
     {
       "file": "test/fixtures/results/cocoon-2026-12-07.json",
@@ -328,9 +342,6 @@
         "reference",
         "vlpds",
         "zds"
-      ],
-      "cred.service-auth-after-key-change": [
-        "vlpds"
       ],
       "deletion.credential-error": [
         "atproto-pds",
@@ -698,10 +709,6 @@
         "vlpds",
         "zds"
       ],
-      "cred.delegation-token-after-migration": [
-        "atproto-pds",
-        "zds"
-      ],
       "cred.delegation-token-kid-enforced": [
         "happyview"
       ],
@@ -723,11 +730,6 @@
         "atproto-pds",
         "cocoon",
         "reference",
-        "vlpds",
-        "zds"
-      ],
-      "cred.service-auth-after-key-change": [
-        "atproto-pds",
         "vlpds",
         "zds"
       ],
