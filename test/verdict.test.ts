@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { RawResult } from '../harness/assert.ts';
 import { capEvidence } from '../harness/assert.ts';
-import { type Assertion, loadCatalogue, resolveCatalogue } from '../harness/catalogue.ts';
+import { type Assertion, type Catalogue, loadCatalogue, resolveCatalogue } from '../harness/catalogue.ts';
 import { assertionDigest, assertionDigests } from '../harness/digests.ts';
 import { vectorStatus } from '../harness/provisional.ts';
 import { assemble, openSetupSteps, readRaw, reconcile } from '../harness/reporter.ts';
@@ -16,6 +16,8 @@ import { declaredAssertions } from '../harness/coverage.ts';
 import { validateResults } from '../harness/results.ts';
 import { ROOT } from '../harness/schema.ts';
 import { judge, judgeAll } from '../harness/verdict.ts';
+import { decide } from '../harness/judge.ts';
+import { execFileSync } from 'node:child_process';
 
 describe('display states and gating (design ch. 4.4)', () => {
   it.each([
@@ -66,6 +68,30 @@ describe('should-level fails', () => {
     const listed = new Map([['x.should', { expect: { message: 'something else' } }]]);
     expect(run([{ id: 'x.should', status: 'fail', message: 's' }], listed).judged[0]).toMatchObject({ display: 'deviation changed', gate: 'warn' });
     expect(run([{ id: 'x.should', status: 'error', message: 'e' }]).judged[0]).toMatchObject({ display: 'error', gate: 'fail' });
+  });
+});
+
+describe('the CI decision with a should fail', () => {
+  it('pins a run whose only fail is on a should row (cli/report.ts --decision)', () => {
+    const base = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/results/reference-2026-11-30.json'), 'utf8'));
+    const file = { ...base, deviations_applied: [], results: [{ id: 'policy.publish-records-protected', suite: 'policy', status: 'fail', message: 'a should-level fail' }] };
+    const dir = mkdtempSync(join(tmpdir(), 'report-'));
+    writeFileSync(join(dir, 'run.json'), JSON.stringify(file));
+    const out = execFileSync(process.execPath, [join(ROOT, 'cli/report.ts'), join(dir, 'run.json'), '--decision'], { cwd: ROOT, encoding: 'utf8' });
+    expect(out).toContain('decision=pin');
+    expect(out).toContain('unexpected=0');
+    expect(out).toContain('warnings=1');
+  });
+
+  it('follows a level a variant sets: should at its revision, must before it', () => {
+    const row = { id: 'x.varied', suite: 'credentials', section: '#delegation-token', quote: 'q', level: 'must', basis: ['definition'], roles: ['pds'], areas: [], variants: { '2026-11-30': { level: 'should', basis: ['default'] } } };
+    const cat = { revision: '2026-10-29', assertions: [row] } as unknown as Catalogue;
+    const decideAt = (rev: string) => {
+      const rows = new Map(resolveCatalogue(cat, rev).map((a) => [a.id, a]));
+      return decide(judgeAll([{ id: 'x.varied', status: 'fail', message: 'm' }], rows, new Map(), new Map(), ['pds']).judged);
+    };
+    expect(decideAt('2026-11-30')).toEqual({ decision: 'pin', unexpected: 0, errors: 0, warnings: 1 });
+    expect(decideAt('2026-11-25')).toEqual({ decision: 'issue', unexpected: 1, errors: 0, warnings: 0 });
   });
 });
 
