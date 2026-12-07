@@ -1,0 +1,31 @@
+# Cocoon 0.15.3. Each `expect` is the failure the committed runs recorded
+# (test/fixtures/results/cocoon-*.json). Patterns match the whole value.
+
+# One cause: Cocoon sends space requests only to public addresses, with no
+# setting to allow others, and harness.test is a private address in the
+# closed stack. A limit of the test stack, not of Cocoon's reading of the spec.
+- assertion: writers.notify-write-sent
+  cause: private-address-outbound
+  reason: >-
+    Cocoon queues notifyRepoUpdate for the authority, but won't send it to
+    harness.test, which resolves to a private Docker address in the stack.
+    Cocoon has no setting to allow private addresses for space requests.
+  spec: "#write-notifications"
+  tracking: HAP-680
+  since: "2026-12-07"
+  expect:
+    message: no com\.atproto\.space\.notifyRepoUpdate for the write reached the authority's space host within 20 s
+- assertion: writers.register-expiry
+  cause: private-address-outbound
+  reason: >-
+    authorizeSpaceSync with notify needs Cocoon to call confirmRegistration
+    on the harness's endpoint, which is a private address in the stack, so
+    the registration is never confirmed.
+  spec: "#registering-for-notifications"
+  revisions: ["2026-11-30", "2026-11-25"]
+  tracking: HAP-680
+  since: "2026-12-07"
+  expect:
+    message: >-
+      authorizeSpaceSync with notify answered 400 \{"error":"RegistrationNotConfirmed","message":"Notify endpoint did not confirm the registration"\}, though it issues credentials without one
+

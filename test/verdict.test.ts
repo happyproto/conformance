@@ -202,7 +202,7 @@ describe('setup hangs', () => {
     const cat = loadCatalogue(join(ROOT, 'spec', 'assertions.yaml'));
     const row = cat.assertions.find((a) => a.id === 'mac.commit-bound-to-repo')!;
     expect(row.requires ?? []).toEqual([]);
-    for (const impl of ['zds', 'pdsjs', 'reference', 'atproto-pds', 'happyview', 'vlpds']) {
+    for (const impl of ['zds', 'pdsjs', 'reference', 'atproto-pds', 'happyview', 'vlpds', 'cocoon']) {
       const m = loadManifest(join(ROOT, 'implementations', impl, 'manifest.yaml'));
       expect(notApplicable(row, m)).toBeNull();
     }

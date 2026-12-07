@@ -1,0 +1,46 @@
+id: cocoon
+name: Cocoon
+source: https://github.com/haileyok/cocoon
+image:
+  repository: ghcr.io/haileyok/cocoon
+  pin: COCOON_IMAGE
+# 0.15.3 tracks @atproto/pds 0.6.0 (bluesky-social/atproto fd0f815a), its
+# docs/spaces.md and lexicons/SOURCE. Its vendored space lexicons equal the
+# 2026-11-12 set (d4def6e9) but for two added descriptions, and it writes
+# at:space/ URIs, so it claims 2026-11-30 first, then 2026-11-25.
+spec_revisions: ["2026-11-30", "2026-11-25"]
+roles: [pds, repo-host, space-host]
+profile: pds
+capabilities:
+  # The spec's baseline: every PDS must serve these (#baseline-policies).
+  policies: [personalspace, memberspace, managedspace]
+  repo_host:
+    foreign_authorities: true
+  oauth:
+    scripted: false
+# Per area, at the pinned image's revision (haileyok/cocoon v0.15.3). Cocoon's
+# space package is its own Go code. Its comments cite @atproto/space as the
+# design it follows, but it shares no code with it, so cocoon counts as its own
+# lineage in those areas, as zat and vlpds do. Records are encoded with
+# indigo, Bluesky's Go atproto library, a separate codebase from @atproto/*.
+#   cbor    indigo: space/repo.go SerializeRecord encodes with indigo's atdata.MarshalCBOR
+#   lthash  cocoon: space/lthash.go (BLAKE3 from lukechampine.com/blake3)
+#   mac     cocoon: space/mac.go, over the HPKE export in space/kem.go (Go's crypto/hpke)
+#   httpsig cocoon: space/httpsig.go, over its own space/sfv.go
+#   jwt     cocoon: space/token.go
+#   star    cocoon: space/star.go, which getRepo serves
+lineage: { cbor: indigo, lthash: cocoon, mac: cocoon, httpsig: cocoon, jwt: cocoon, star: cocoon }
+compose: compose.yml
+base_url: https://cocoon.test
+health: /xrpc/_health
+accounts:
+  mode: create-account
+  write_auth: password-session
+spaces:
+  authority: account
+  # Setup only (ungraded). Cocoon serves the Oct 29 createSpace and no
+  # simplespace.
+  create: oct29
+  modes: [oct29, simplespace, auto]
+setup: adapter.ts
+deviations: deviations.yaml
