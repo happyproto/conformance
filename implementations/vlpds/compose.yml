@@ -1,0 +1,45 @@
+# vlPDS (Rust), the published image from jazware/vlpds. One node on an
+# in-memory object store (--memory), so a run keeps nothing and needs no
+# bucket. VLPDS_SPACES turns Spaces on (they are off by default).
+# The v1.5.1 image is published for amd64 only, so it runs emulated on
+# Apple Silicon.
+services:
+  vlpds:
+    image: ${VLPDS_IMAGE:?set from pins/images.env}
+    platform: linux/amd64
+    # trust-caddy.sh adds Caddy's root CA to the system store, which needs
+    # root, so vlpds can reach https peers (the harness's syncer and
+    # authority at harness.test).
+    user: root
+    entrypoint: ["/usr/bin/tini", "--", "/bin/sh", "/trust-caddy.sh"]
+    # --memory has no environment variable.
+    command: ["vlpds", "--memory"]
+    volumes:
+      - ./base/trust-caddy.sh:/trust-caddy.sh:ro
+      - caddy_data:/caddy-data:ro
+    environment:
+      VLPDS_LISTEN: 0.0.0.0:3000
+      VLPDS_PUBLIC_URL: https://vlpds.test
+      VLPDS_SERVICE_DID: did:web:vlpds.test
+      VLPDS_HANDLE_DOMAIN: test
+      VLPDS_NODE_ID: single
+      VLPDS_SHARDS: "1"
+      VLPDS_SPACES: "true"
+      # Dev mode: the dev secrets, a plain-http PLC directory, http client
+      # ids, and outbound calls to the stack's private addresses.
+      VLPDS_DEV_MODE: "true"
+      VLPDS_NO_RATE_LIMITS: "true"
+      VLPDS_PLC_URL: http://plc:2582
+      # A throwaway secp256k1 key, so accounts register on the stack's PLC.
+      VLPDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX: 3b0c6f6e0d6b1d2a8c1e4f5a7b9c0d2e4f6a8b0c1d3e5f7a9b0c2d4e6f8a0b1c
+      VLPDS_CRAWLERS: ""
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/xrpc/_health"]
+      interval: 2s
+      timeout: 3s
+      retries: 90
+    depends_on:
+      plc:
+        condition: service_started
+      caddy:
+        condition: service_healthy

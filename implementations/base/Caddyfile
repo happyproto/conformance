@@ -47,6 +47,12 @@ atproto-pds.test {
 	reverse_proxy atproto-pds:3000
 }
 
+vlpds.test {
+	import logged
+	tls internal
+	reverse_proxy vlpds:3000
+}
+
 harness.test {
 	import logged
 	tls internal

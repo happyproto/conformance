@@ -1,0 +1,52 @@
+id: vlpds
+name: vlPDS
+source: https://github.com/jazware/vlpds
+image:
+  repository: ghcr.io/jazware/vlpds
+  pin: VLPDS_IMAGE
+  platforms: [linux/amd64]
+# v1.5.1 tracks the reference's Nov 24 alpha, bluesky-social/atproto PR #5187
+# at 1f510f8e (its docs/spaces/interop.md), the same commit the reference
+# image is built from. It speaks only at:space/ URIs. It claims 2026-11-30
+# first, then 2026-11-25: both have a slow run with 0 unexpected.
+spec_revisions: ["2026-11-30", "2026-11-25"]
+roles: [pds, repo-host, space-host]
+profile: pds
+capabilities:
+  # The spec's baseline: every PDS must serve these (#baseline-policies).
+  policies: [personalspace, memberspace, managedspace]
+  repo_host:
+    foreign_authorities: true
+  oauth:
+    # Sign-in and consent are HTML forms, scripted in
+    # harness/oauth/consent/vlpds.ts.
+    scripted: true
+# Per area, at the pinned image's revision 0f579555 (jazware/vlpds v1.5.1).
+# vlPDS is its own Rust codebase. Its space modules cite @atproto/space's
+# files as the design they follow, but share no code with it, so vlpds counts
+# as its own lineage in every area, as zat does. Records are encoded with
+# vlatproto, jazware's own atproto crate, pinned in Cargo.toml at 3b20ae7c.
+#   cbor    vlatproto: space writes go through src/xrpc/repo.rs encode_record, which encodes
+#           with vlatproto::cbor and hashes with vlatproto's Cid::dag_cbor
+#   lthash  vlpds: src/space/lthash.rs (BLAKE3 from the blake3 crate), used by src/space/commit.rs
+#   mac     vlpds: src/space/mac.rs, its own HPKE export and HKDF over the p256 and hmac crates
+#   httpsig vlpds: src/space/httpsig.rs, over its own src/space/sfv.rs
+#   jwt     vlpds: src/space/token.rs (delegation, credential and attestation JWTs)
+#   star    vlpds: src/space/star.rs, which getRepo serves
+lineage: { cbor: vlatproto, lthash: vlpds, mac: vlpds, httpsig: vlpds, jwt: vlpds, star: vlpds }
+compose: compose.yml
+base_url: https://vlpds.test
+health: /xrpc/_health
+accounts:
+  mode: create-account
+  # Space data is OAuth only on vlPDS: password sessions get no space reads,
+  # writes or delegation tokens. The adapter signs each account in over OAuth.
+  write_auth: oauth-dpop
+spaces:
+  authority: account
+  # Setup only (ungraded). The pinned image serves the Oct 29 createSpace
+  # and no simplespace.
+  create: oct29
+  modes: [oct29, simplespace, auto]
+setup: adapter.ts
+deviations: deviations.yaml
