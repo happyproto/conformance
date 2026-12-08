@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "implementation": "cocoon",
+  "runs": [
+    {
+      "id": "2026-12-08T15-34-04Z-cocoon-4bff",
+      "path": "runs/cocoon/2026/12/2026-12-08T15-34-04Z-cocoon-4bff.json",
+      "kind": "nightly",
+      "started_at": "2026-12-08T15:34:04.369Z",
+      "finished_at": "2026-12-08T15:35:38.227Z",
+      "revision": "2026-11-30",
+      "image": "ghcr.io/haileyok/cocoon@sha256:bd5698140c3db6014b4bb99e8d378a71a2d238db0c4f64b38fcc2f742174dfad",
+      "suite_commit": "30faaa3f5a",
+      "slow": true,
+      "ci_url": "https://github.com/happyproto/conformance/actions/runs/48095063634",
+      "fingerprint": "sha256:5a616a4b43c4e28f5fe752f4a3e3ae9cdafb029eec61bcf12542fb2ddb002bc4",
+      "counts": {
+        "pass": 46,
+        "fail": 3,
+        "error": 0,
+        "skip": 6
+      }
+    }
+  ]
+}

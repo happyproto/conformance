@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "implementation": "cirrus",
+  "runs": [
+    {
+      "id": "2026-12-08T15-34-13Z-cirrus-5de6",
+      "path": "runs/cirrus/2026/12/2026-12-08T15-34-13Z-cirrus-5de6.json",
+      "kind": "nightly",
+      "started_at": "2026-12-08T15:34:13.118Z",
+      "finished_at": "2026-12-08T15:56:32.445Z",
+      "revision": "2026-11-30",
+      "image": "ghcr.io/happyproto/pds-test/cirrus@sha256:953a4dca98cb154c0625d4ce4c5d10d82a51137409219004152f607c90721d99",
+      "suite_commit": "30faaa3f5a",
+      "slow": true,
+      "ci_url": "https://github.com/happyproto/conformance/actions/runs/48095063634",
+      "fingerprint": "sha256:4a3ef8d585f4ef66a356b41153f67daa7fe3c2e8b0234a7fbb2c9549819b2b40",
+      "counts": {
+        "pass": 54,
+        "fail": 0,
+        "error": 0,
+        "skip": 1
+      }
+    }
+  ]
+}
