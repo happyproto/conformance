@@ -10,7 +10,7 @@ image:
   dispatch_target: rsky
   platforms: [linux/amd64, linux/arm64]
   # rsky's main (rsky-pds 1.15.3) serves the Oct 22 simplespace generation.
-  # Its 0016 work is on the open pull request blacksky-algorithms/rsky#360,
+  # Its 0016 work is on the open pull request blacksky-algorithms/rsky#360
   # (branch pr-branch-319). The pinned image was built from 0c39239b.
   patches:
     - "Unreleased: built from commit 0c39239b of the open upstream pull request blacksky-algorithms/rsky#360 (branch pr-branch-319), which is work in progress. rsky publishes no public image, and its released main branch serves an earlier generation of spaces."
