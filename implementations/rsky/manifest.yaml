@@ -1,6 +1,6 @@
 id: rsky
 # Unreleased: graded from an open upstream pull request, not a release.
-name: "rsky, unreleased upstream PR #360 @ 0c39239b"
+name: "rsky (unreleased upstream PR #360 @ 0c39239b)"
 source: https://github.com/blacksky-algorithms/rsky
 image:
   # Upstream publishes no public image. happyproto/pds-test builds this one
