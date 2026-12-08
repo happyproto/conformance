@@ -1,6 +1,26 @@
 {
   "sources": [
     {
+      "file": "test/fixtures/results/rsky-2026-12-07.json",
+      "implementation": "rsky",
+      "run": "2026-12-07T23-48-27Z-rsky-871d",
+      "suite_commit": "21fe5ec86c",
+      "assertions_digest": "sha256:fbbcead20392732363f1ce95efff5f1ff58e87e9abe8dbb0bfec91adf367518b",
+      "image": "ghcr.io/happyproto/pds-test/rsky@sha256:64be3ab01fe7969eb836093c0ebff65d2fc01a2f50082fc9703476fe50e3d1e0",
+      "revision": "2026-11-30",
+      "slow": true
+    },
+    {
+      "file": "test/fixtures/results/rsky-at-2026-11-25.json",
+      "implementation": "rsky",
+      "run": "2026-12-08T00-10-37Z-rsky-6b1c",
+      "suite_commit": "21fe5ec86c",
+      "assertions_digest": "sha256:fbbcead20392732363f1ce95efff5f1ff58e87e9abe8dbb0bfec91adf367518b",
+      "image": "ghcr.io/happyproto/pds-test/rsky@sha256:64be3ab01fe7969eb836093c0ebff65d2fc01a2f50082fc9703476fe50e3d1e0",
+      "revision": "2026-11-25",
+      "slow": true
+    },
+    {
       "file": "test/fixtures/results/atproto-pds-2026-11-30.json",
       "implementation": "atproto-pds",
       "run": "2026-11-30T18-18-50Z-atproto-pds-6490",
@@ -316,6 +336,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -324,8 +345,12 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
+      ],
+      "cred.delegation-token-after-migration": [
+        "rsky"
       ],
       "cred.delegation-token-kid-enforced": [
         "happyview"
@@ -334,6 +359,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -341,6 +367,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -348,6 +375,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -356,18 +384,21 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "deletion.notify-retry": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "deletion.notify-space-deleted": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -376,6 +407,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -384,6 +416,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -392,6 +425,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -400,6 +434,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -408,6 +443,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -416,6 +452,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -424,6 +461,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -432,6 +470,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -439,6 +478,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -447,6 +487,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -455,6 +496,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -462,6 +504,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -469,6 +512,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -476,6 +520,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -484,6 +529,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -491,6 +537,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -498,6 +545,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -505,6 +553,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -512,6 +561,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -520,6 +570,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -528,6 +579,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -536,6 +588,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -544,6 +597,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -552,6 +606,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -560,6 +615,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -568,6 +624,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -576,6 +633,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -584,6 +642,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -592,6 +651,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -600,6 +660,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -608,6 +669,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -616,6 +678,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -624,6 +687,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -632,6 +696,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -640,6 +705,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -648,6 +714,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -656,24 +723,28 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "writers.notify-write-forwarded": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "writers.notify-write-sent": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "writers.register-expiry": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -681,6 +752,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -688,6 +760,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -696,6 +769,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ]
@@ -706,6 +780,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -714,8 +789,12 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
+      ],
+      "cred.delegation-token-after-migration": [
+        "rsky"
       ],
       "cred.delegation-token-kid-enforced": [
         "happyview"
@@ -724,6 +803,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -731,6 +811,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -738,6 +819,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -746,18 +828,21 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "deletion.notify-retry": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "deletion.notify-space-deleted": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -766,6 +851,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -774,6 +860,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -782,6 +869,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -790,6 +878,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -798,6 +887,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -806,6 +896,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -814,6 +905,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -822,6 +914,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -829,6 +922,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -837,6 +931,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -845,6 +940,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -852,6 +948,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -859,6 +956,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -866,6 +964,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -874,6 +973,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -881,6 +981,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -888,6 +989,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -895,6 +997,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -902,6 +1005,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -910,6 +1014,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -918,6 +1023,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -926,6 +1032,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -934,6 +1041,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -942,6 +1050,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -950,6 +1059,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -958,6 +1068,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -966,6 +1077,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -974,6 +1086,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -982,6 +1095,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -990,6 +1104,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -998,6 +1113,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -1006,6 +1122,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -1014,6 +1131,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -1022,6 +1140,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -1030,12 +1149,14 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "scope.app-password-session-refused": [
         "atproto-pds",
         "reference",
+        "rsky",
         "zds"
       ],
       "writers.list-repos": [
@@ -1043,6 +1164,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -1051,24 +1173,28 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "writers.notify-write-forwarded": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "writers.notify-write-sent": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
       "writers.register-expiry": [
         "atproto-pds",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -1076,6 +1202,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -1083,6 +1210,7 @@
         "atproto-pds",
         "cocoon",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ],
@@ -1091,6 +1219,7 @@
         "cocoon",
         "happyview",
         "reference",
+        "rsky",
         "vlpds",
         "zds"
       ]
