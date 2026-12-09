@@ -3,6 +3,25 @@
   "implementation": "rsky",
   "runs": [
     {
+      "id": "2026-12-09T17-58-26Z-rsky-df36",
+      "path": "runs/rsky/2026/12/2026-12-09T17-58-26Z-rsky-df36.json",
+      "kind": "nightly",
+      "started_at": "2026-12-09T17:58:26.152Z",
+      "finished_at": "2026-12-09T18:21:07.733Z",
+      "revision": "2026-11-30",
+      "image": "ghcr.io/happyproto/pds-test/rsky@sha256:64be3ab01fe7969eb836093c0ebff65d2fc01a2f50082fc9703476fe50e3d1e0",
+      "suite_commit": "752c8bedc2",
+      "slow": true,
+      "ci_url": "https://github.com/happyproto/conformance/actions/runs/48368061788",
+      "fingerprint": "sha256:a5ce223821720667ddd90ac8a594b7e2d89116ef2869b4a61b7f3b24ab8ba8ff",
+      "counts": {
+        "pass": 53,
+        "fail": 0,
+        "error": 0,
+        "skip": 2
+      }
+    },
+    {
       "id": "2026-12-08T00-40-00Z-rsky-8ee1",
       "path": "runs/rsky/2026/12/2026-12-08T00-40-00Z-rsky-8ee1.json",
       "kind": "nightly",
