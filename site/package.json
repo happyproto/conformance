@@ -10,7 +10,7 @@
     "check": "astro check"
   },
   "dependencies": {
-    "@happyview/design-system": "1.5.0",
+    "@happyview/design-system": "1.6.0",
     "astro": "7.3.6"
   },
   "devDependencies": {
