@@ -6,6 +6,7 @@
 import Base from '../../layouts/Base.astro'
 import Callout from '@happyview/design-system/astro/Callout.astro'
 import Digest from '../../components/Digest.astro'
+import Icon from '@happyview/design-system/astro/Icon.astro'
 import History from '../../components/History.astro'
 import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
 import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
@@ -27,6 +28,8 @@ const LEVEL: Record<Level, string> = { must: 'required', should: 'recommended', 
 const order: Group[] = ['fail', 'deviation', 'provisional', 'error', 'pass', 'pending', 'untested', 'na']
 type Summary = { must_pass: number; must_applicable: number; should_pass: number; should_applicable: number }
 const roles = (run: RunView) => Object.entries(run.summary as Record<Role, Summary>) as [Role, Summary][]
+const suitesOf = (run: RunView) => data.suites.filter((s) => run.rows.some((r) => r.suite === s))
+const suiteId = (revision: string, suite: string) => (revision === runs[0]?.revision ? `suite-${suite}` : `suite-${revision}-${suite}`)
 
 // Entries of a cause that share a reason show it once, with their tests.
 type Entry = RunView['deviations'][number]['entries'][number]
@@ -105,21 +108,6 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
           ))}
         </dl>
 
-        <div class="panel">
-          <div class="panel-bar"><p class="crumb">run <span>//</span> {day(run.started_at)}</p></div>
-          <dl class="hv-facts panel-body">
-            <div class="hv-fact hv-fact--wide"><dt>Image</dt><dd><Digest image={run.image} /></dd></div>
-            <div class="hv-fact"><dt>Source revision</dt><dd>{run.source_revision ? <code>{run.source_revision.slice(0, 12)}</code> : <span class="hv-muted">not recorded</span>}</dd></div>
-            <div class="hv-fact"><dt>Run</dt><dd>{run.ci_url ? <a href={run.ci_url}>CI run and logs</a> : <span class="hv-muted">run locally, no CI log</span>}</dd></div>
-            <div class="hv-fact"><dt>Suite commit</dt><dd><a href={`${REPO}/tree/${run.suite_commit}`}><code>{run.suite_commit}</code></a></dd></div>
-            <div class="hv-fact hv-fact--two"><dt>Run id</dt><dd><code>{run.id}</code></dd></div>
-            {run.fingerprint && <div class="hv-fact"><dt>Fingerprint</dt><dd><code title={run.fingerprint}>{run.fingerprint.slice(7, 19)}</code></dd></div>}
-            <div class="hv-fact hv-fact--two"><dt>Setup</dt><dd>spaces {run.setup_mode.spaces}, accounts {run.setup_mode.accounts}, writes by {run.write_auth}</dd></div>
-            <div class="hv-fact"><dt>Also in the stack</dt><dd>{run.peers.map((p) => <span>{p.id}{p.as ? ` as ${p.as}` : ''} <Digest image={p.image} short /></span>)}</dd></div>
-            {run.previous_attempts.length > 0 && <div class="hv-fact hv-fact--wide"><dt>Earlier attempt</dt><dd>Rerun after {run.previous_attempts.map((a) => `${a.errored.length} error(s) and ${a.failed.length} fail(s) in ${a.id}`).join('; ')}</dd></div>}
-          </dl>
-        </div>
-
         {impl.pinned_image && run.image !== impl.pinned_image && (
           <Callout title="These results are from an earlier image" tone="caution">
             <p>
@@ -175,7 +163,7 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
 
         <div class="block">
           <SectionIntro id={`tests-${revision}`} title="All tests" level={3} />
-          {data.suites.filter((s) => run.rows.some((r) => r.suite === s)).map((s) => {
+          {suitesOf(run).map((s) => {
             const t = run.bySuite[s]
             const untested = run.rows.filter((r) => r.suite === s && r.group === 'untested')
             const rows = run.rows.filter((r) => r.suite === s && r.group !== 'untested').sort((a, b) => order.indexOf(a.group as Group) - order.indexOf(b.group as Group) || (a.id < b.id ? -1 : 1))
@@ -187,12 +175,15 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
               t.na && `${t.na} don’t apply`,
             ].filter(Boolean)
             return (
-              <div class="suite" id={`suite-${s}`}>
-                <h4 class="suite-head">
-                  <span class="suite-name">{s}</span>
-                  {graded(t) > 0 && <span class="suite-figure">{t.pass}<span class="of">/{scored(t)}</span></span>}
-                  {extra.length > 0 && <span class="suite-extra">{extra.join(', ')}</span>}
-                </h4>
+              <details class="suite" id={suiteId(revision, s)} open={rows.some((r) => r.group !== 'pass') || undefined}>
+                <summary>
+                  <h4 class="suite-head">
+                    <Icon name="chevron-right" class="suite-toggle" />
+                    <span class="suite-name">{s}</span>
+                    {graded(t) > 0 && <span class="suite-figure">{t.pass}<span class="of">/{scored(t)}</span></span>}
+                    {extra.length > 0 && <span class="suite-extra">{extra.join(', ')}</span>}
+                  </h4>
+                </summary>
                 {rows.length > 0 && (
                   <div class="hv-table-wrap">
                     <table class="hv-table rows">
@@ -222,7 +213,7 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
                     <span class="ids">{untested.map((r) => <a href={assertionHref(r.id)}><code>{r.id}</code></a>)}</span>
                   </p>
                 )}
-              </div>
+              </details>
             )
           })}
         </div>
@@ -246,7 +237,36 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
             </table>
           </div>
         </div>
+
+        <div class="panel">
+          <div class="panel-bar"><p class="crumb">run <span>//</span> {day(run.started_at)}</p></div>
+          <dl class="hv-facts panel-body">
+            <div class="hv-fact hv-fact--wide"><dt>Image</dt><dd><Digest image={run.image} /></dd></div>
+            <div class="hv-fact"><dt>Source revision</dt><dd>{run.source_revision ? <code>{run.source_revision.slice(0, 12)}</code> : <span class="hv-muted">not recorded</span>}</dd></div>
+            <div class="hv-fact"><dt>Run</dt><dd>{run.ci_url ? <a href={run.ci_url}>CI run and logs</a> : <span class="hv-muted">run locally, no CI log</span>}</dd></div>
+            <div class="hv-fact"><dt>Suite commit</dt><dd><a href={`${REPO}/tree/${run.suite_commit}`}><code>{run.suite_commit}</code></a></dd></div>
+            <div class="hv-fact hv-fact--two"><dt>Run id</dt><dd><code>{run.id}</code></dd></div>
+            {run.fingerprint && <div class="hv-fact"><dt>Fingerprint</dt><dd><code title={run.fingerprint}>{run.fingerprint.slice(7, 19)}</code></dd></div>}
+            <div class="hv-fact hv-fact--two"><dt>Setup</dt><dd>spaces {run.setup_mode.spaces}, accounts {run.setup_mode.accounts}, writes by {run.write_auth}</dd></div>
+            <div class="hv-fact"><dt>Also in the stack</dt><dd>{run.peers.map((p) => <span>{p.id}{p.as ? ` as ${p.as}` : ''} <Digest image={p.image} short /></span>)}</dd></div>
+            {run.previous_attempts.length > 0 && <div class="hv-fact hv-fact--wide"><dt>Earlier attempt</dt><dd>Rerun after {run.previous_attempts.map((a) => `${a.errored.length} error(s) and ${a.failed.length} fail(s) in ${a.id}`).join('; ')}</dd></div>}
+          </dl>
+        </div>
       </section>
     )
   })}
 </Base>
+
+<script>
+  import { onPage } from '@happyview/design-system/behaviors'
+
+  onPage(() => {
+    const reveal = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      if (target instanceof HTMLDetailsElement) target.open = true
+    }
+    reveal()
+    window.addEventListener('hashchange', reveal)
+    return () => window.removeEventListener('hashchange', reveal)
+  })
+</script>
