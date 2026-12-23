@@ -234,7 +234,7 @@
 }
 
 .impl-roles [data-role="none"] :is(dt, dd) {
-  color: var(--hv-border);
+  color: var(--hv-muted);
 }
 
 .of {
@@ -580,6 +580,13 @@
   margin-top: var(--hv-space-5);
 }
 
+.page-meta {
+  gap: var(--hv-space-1) var(--hv-space-4);
+  margin-top: var(--hv-space-4);
+  font-size: var(--hv-text-xs);
+  line-height: 20px;
+}
+
 .page-facts dd {
   gap: var(--hv-space-1);
 }
@@ -594,37 +601,8 @@
   }
 }
 
-.revs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--hv-space-2);
-  margin-top: var(--hv-space-3);
-}
-
-.site .rev {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--hv-control-h-sm);
-  padding-inline: var(--hv-space-3);
-  border: 1px solid var(--hv-border);
-  border-radius: var(--hv-radius-button);
-  color: var(--hv-fg);
-  font-family: var(--hv-font-mono);
-  font-size: var(--hv-text-xs);
-  text-decoration: none;
-}
-
-.site .rev:hover {
-  border-color: var(--hv-accent);
-  color: var(--hv-accent);
-}
-
 .rev-tabs + .hv-site-section {
   border-top: 0;
-}
-
-.hv-page-intro + .revs {
-  margin: calc(-1 * var(--hv-space-4)) 0 var(--hv-space-8);
 }
 
 /* ---- Callouts --------------------------------------------------------- */
@@ -666,6 +644,7 @@
 .block {
   display: grid;
   gap: var(--hv-space-4);
+  min-width: 0;
   padding-top: var(--hv-space-6);
 }
 
@@ -749,6 +728,10 @@
   gap: var(--hv-space-2) var(--hv-space-4);
 }
 
+.site h5 {
+  margin: 0;
+}
+
 .cause-name {
   font-weight: 400;
   font-size: var(--hv-text-md);
@@ -777,8 +760,30 @@
 .ids {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--hv-space-1) var(--hv-space-3);
+  gap: 0 var(--hv-space-3);
   font-size: var(--hv-text-xs);
+}
+
+.ids a {
+  padding-block: var(--hv-space-1);
+}
+
+.suites {
+  display: grid;
+  gap: var(--hv-space-4);
+}
+
+.older-role {
+  color: var(--hv-muted);
+  font-size: var(--hv-text-xs);
+}
+
+.older-role .suite-figure {
+  color: var(--hv-fg);
+}
+
+.older > .block:first-of-type {
+  padding-top: 0;
 }
 
 .suite {
@@ -924,6 +929,22 @@
 
 .why {
   color: var(--hv-muted);
+  overflow-wrap: anywhere;
+}
+
+.said-body {
+  font-size: var(--hv-text-2xs);
+}
+
+.col-id .level {
+  display: block;
+  margin-top: var(--hv-space-1);
+  color: var(--hv-muted);
+  font-size: var(--hv-text-xs);
+}
+
+.history-table code {
+  white-space: nowrap;
 }
 
 .note {
@@ -950,6 +971,16 @@
 
 .state[data-group="pass"] .mark {
   color: var(--hv-success-text);
+}
+
+.impl-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--hv-space-3);
+}
+
+.impl-list a {
+  padding-block: var(--hv-space-1);
 }
 
 .untested {
@@ -1203,7 +1234,7 @@
 .prose {
   display: grid;
   gap: var(--hv-space-4);
-  max-width: 68ch;
+  max-width: 60ch;
   font-size: 15px;
   line-height: 1.65;
 }

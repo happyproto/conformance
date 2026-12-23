@@ -1,0 +1,17 @@
+---
+// A block's heading. On the page's own revision it's a section intro; inside
+// another revision it's a smaller heading whose name also says which revision.
+import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
+import type { IconName } from '@happyview/design-system/behaviors'
+interface Props { id: string; title: string; icon: IconName; revision?: string }
+const { id, title, icon, revision } = Astro.props
+const line = Astro.slots.has('default') ? await Astro.slots.render('default') : ''
+---
+{revision === undefined ? (
+  line ? <SectionIntro id={id} title={title} icon={icon}><Fragment set:html={line} /></SectionIntro> : <SectionIntro id={id} title={title} icon={icon} />
+) : (
+  <header class="hv-section-intro">
+    <h4 class="hv-section-intro-title hv-section-intro-title--sub" id={id}>{title}<span class="hv-visually-hidden">, spec {revision}</span></h4>
+    {line && <p class="hv-section-intro-line"><Fragment set:html={line} /></p>}
+  </header>
+)}
