@@ -7,7 +7,8 @@ import Base from '../../layouts/Base.astro'
 import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
 import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
 import State from '../../components/State.astro'
-import { data, implHref, type Assertion, type Group, type Role } from '../../lib/data'
+import Icon from '@happyview/design-system/astro/Icon.astro'
+import { data, implHref, nameParts, type Assertion, type Group, type Role } from '../../lib/data'
 
 export function getStaticPaths() {
   return data.assertions.map((a) => ({ params: { id: a.id }, props: { a } }))
@@ -24,6 +25,10 @@ const BASIS: Record<Basis, string> = {
   'open-deadline': 'the spec requires it but gives no deadline, so the test’s deadline is the harness’s and it’s scored as recommended',
 }
 const JOB: Record<Role, string> = { pds: 'PDS', 'repo-host': 'repo host', 'space-host': 'space host' }
+const newestFirst = [...data.generated.revisions].reverse().map((r) => r.key)
+const byRevision = [...new Set(a.results.map((r) => r.revision))]
+  .sort((x, y) => (newestFirst.indexOf(x) + 1 || Infinity) - (newestFirst.indexOf(y) + 1 || Infinity))
+  .map((revision) => ({ revision, rows: a.results.filter((r) => r.revision === revision).map((r) => ({ ...r, short: nameParts(r.name) })) }))
 const latestLevel = a.revisions.at(-1)?.level ?? 'info'
 // Revisions that cite the same sentence the same way show as one quote.
 const cites: { r: Assertion['revisions'][number]; revs: string[] }[] = []
@@ -67,24 +72,35 @@ for (const r of a.revisions) {
 
   <section class="hv-site-section" aria-labelledby="results">
     <SectionIntro id="results" title="Results" icon="implementations" />
-    <div class="hv-table-wrap">
-      <table class="hv-table rows">
-        <thead><tr><th class="col-state">Result</th><th>Implementation</th><th class="col-level">Spec</th><th>What we saw</th></tr></thead>
-        <tbody>
-          {a.results.map((r) => (
-            <tr>
-              <td class="col-state"><State group={r.group as Group} label={r.display} /></td>
-              <td><a href={implHref(r.implementation)}>{r.name}</a></td>
-              <td class="col-level hv-mono">{r.revision}</td>
-              <td class="why">
-                {r.message ?? ''}
-                {r.provisional && <span class="note">Not counted yet: {r.provisional}</span>}
-                {(r.group === 'fail' || r.group === 'error') && r.ci_url && <span class="note"><a href={r.ci_url}>See the failing run</a></span>}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div>
+      {byRevision.map(({ revision, rows }, i) => (
+        <details class="suite" open={i === 0 || undefined}>
+          <summary>
+            <h3 class="suite-head">
+              <Icon name="chevron-right" class="suite-toggle" />
+              <span class="suite-name">Spec {revision}</span>
+            </h3>
+          </summary>
+          <div class="hv-table-wrap">
+            <table class="hv-table rows">
+              <thead><tr><th class="col-state">Result</th><th>Implementation</th><th>What we saw</th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr>
+                    <td class="col-state"><State group={r.group as Group} label={r.display} /></td>
+                    <td><a href={implHref(r.implementation)}>{r.short.name}</a>{r.short.detail && <span class="cell-detail">{r.short.detail}</span>}</td>
+                    <td class="why">
+                      {r.message ?? ''}
+                      {r.provisional && <span class="note">Not counted yet: {r.provisional}</span>}
+                      {(r.group === 'fail' || r.group === 'error') && r.ci_url && <span class="note"><a href={r.ci_url}>See the failing run</a></span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ))}
     </div>
   </section>
 </Base>

@@ -809,6 +809,13 @@
   font-weight: 400;
 }
 
+.cell-detail {
+  display: block;
+  color: var(--hv-muted);
+  font-family: var(--hv-font-mono);
+  font-size: var(--hv-text-2xs);
+}
+
 .suite-toggle {
   align-self: center;
   margin-right: calc(-1 * var(--hv-space-2));
