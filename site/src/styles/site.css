@@ -26,7 +26,7 @@
 
 .site code {
   font-family: var(--hv-font-mono);
-  font-size: 0.875em;
+  font-size: max(var(--hv-text-2xs), 0.875em);
   overflow-wrap: anywhere;
 }
 
@@ -54,7 +54,7 @@
 
 .display {
   font-size: clamp(var(--hv-text-title), 7vw, var(--hv-text-display));
-  font-weight: 400;
+  font-weight: var(--hv-weight-semibold);
   line-height: 1.05;
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -99,13 +99,12 @@
 
 .hero-facts dt {
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
+  font-weight: var(--hv-weight-medium);
 }
 
 .hero-facts dd {
-  font-family: var(--hv-font-mono);
-  font-size: var(--hv-text-xs);
+  font-size: var(--hv-text-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -166,6 +165,7 @@
   justify-self: start;
   color: var(--hv-fg);
   font-size: clamp(20px, 2.2vw, var(--hv-text-page));
+  font-weight: var(--hv-weight-medium);
   line-height: 1.15;
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -187,7 +187,6 @@
   flex-wrap: wrap;
   gap: 0 var(--hv-space-3);
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
   line-height: 16px;
 }
@@ -195,7 +194,6 @@
 .impl-detail {
   max-width: 40ch;
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
   line-height: 16px;
   overflow: hidden;
@@ -218,13 +216,11 @@
 
 .impl-roles dt {
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
-  text-transform: lowercase;
+  font-weight: var(--hv-weight-medium);
 }
 
 .impl-roles dd {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-md);
   font-variant-numeric: tabular-nums;
 }
@@ -245,7 +241,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--hv-space-1) var(--hv-space-4);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
 }
 
@@ -402,6 +397,7 @@
   display: block;
   color: color-mix(in srgb, var(--hv-fg), var(--hv-accent) calc(var(--col-hl) * 100%));
   font-size: var(--hv-text-sm);
+  font-weight: var(--hv-weight-medium);
   line-height: 18px;
   text-decoration: none;
   text-wrap: balance;
@@ -465,7 +461,6 @@
 }
 
 .node-figure {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-sm);
   line-height: 18px;
   font-variant-numeric: tabular-nums;
@@ -475,7 +470,6 @@
   display: grid;
   white-space: nowrap;
   grid-column: 1 / -1;
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
   line-height: 14px;
 }
@@ -559,7 +553,7 @@
 }
 
 .legend-name {
-  font-family: var(--hv-font-mono);
+  font-weight: var(--hv-weight-medium);
 }
 
 .legend-note {
@@ -570,11 +564,16 @@
 
 .foot-commits {
   max-width: 60ch;
+  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
   overflow-wrap: anywhere;
 }
 
 /* ---- Page heads ------------------------------------------------------- */
+
+.site .hv-page-intro-lede {
+  overflow-wrap: anywhere;
+}
 
 .page-facts {
   margin-top: var(--hv-space-5);
@@ -664,6 +663,7 @@
 
 .score dt {
   font-size: var(--hv-text-md);
+  font-weight: var(--hv-weight-medium);
 }
 
 .score-figure {
@@ -683,7 +683,6 @@
   flex-wrap: wrap;
   gap: 0 var(--hv-space-3);
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
 }
 
@@ -753,7 +752,6 @@
   flex-wrap: wrap;
   gap: var(--hv-space-1) var(--hv-space-4);
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
 }
 
@@ -821,7 +819,6 @@
 .cell-detail {
   display: block;
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
 }
 
@@ -841,12 +838,10 @@
 }
 
 .suite-name {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-md);
 }
 
 .suite-figure {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-md);
   font-variant-numeric: tabular-nums;
 }
@@ -999,12 +994,47 @@
   border-radius: var(--hv-radius);
 }
 
+.history-chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--hv-space-1) var(--hv-space-2);
+  max-width: 48rem;
+}
+
 .history svg {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 9rem;
   overflow: visible;
+}
+
+/* The axis lines sit at 8 and 104 of the chart's 120. */
+.history-y {
+  display: grid;
+  height: 0;
+  min-height: 100%;
+  grid-template-rows: minmax(0, 8fr) minmax(0, 96fr) minmax(0, 16fr);
+  text-align: right;
+}
+
+.history-y .tick {
+  align-self: start;
+  translate: 0 -50%;
+}
+
+.history-y .tick:first-child {
+  grid-row: 2;
+}
+
+.history-y .tick:last-child {
+  grid-row: 3;
+}
+
+.history-x {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  padding-inline: calc(100% * 8 / 640) calc(100% * 12 / 640);
 }
 
 .history .axis {
@@ -1032,9 +1062,10 @@
 }
 
 .history .tick {
-  fill: var(--hv-muted);
-  font-family: var(--hv-font-mono);
-  font-size: 10px;
+  color: var(--hv-muted);
+  font-size: var(--hv-text-2xs);
+  line-height: var(--hv-leading-tight);
+  font-variant-numeric: tabular-nums;
 }
 
 .history-caption {
@@ -1056,6 +1087,7 @@
   border-left: 2px solid var(--hv-accent);
   border-radius: 0 var(--hv-radius-button) var(--hv-radius-button) 0;
   background: var(--hv-surface);
+  overflow-wrap: anywhere;
 }
 
 .quote blockquote {
@@ -1070,13 +1102,11 @@
   flex-wrap: wrap;
   gap: var(--hv-space-1) var(--hv-space-4);
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
 }
 
 .quote-basis {
   flex-basis: 100%;
-  font-family: var(--hv-font-sans);
 }
 
 /* ---- Spec coverage ---------------------------------------------------- */
@@ -1107,12 +1137,11 @@
 
 .coverage-figures dt {
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
+  font-weight: var(--hv-weight-medium);
 }
 
 .coverage-figures dd {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-page);
   line-height: 1;
 }
@@ -1164,7 +1193,6 @@
 }
 
 .toc-count {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
   text-align: right;
   white-space: nowrap;
@@ -1242,7 +1270,7 @@
 .prose h2 {
   margin-top: var(--hv-space-6);
   font-size: var(--hv-text-page);
-  font-weight: 400;
+  font-weight: var(--hv-weight-semibold);
   line-height: 1.15;
   letter-spacing: -0.01em;
 }

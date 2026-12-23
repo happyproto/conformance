@@ -149,7 +149,7 @@ const ran = `${KIND_LABEL[run.kind]} on ${moment(run.started_at)}${run.slow ? ''
           <summary>
             <SuiteHeading class="suite-head">
               <Icon name="chevron-right" class="suite-toggle" />
-              <span class="suite-name">{s}</span>
+              <span class="suite-name hv-mono">{s}</span>
               {graded(t) > 0 && <span class="suite-figure">{t.pass}<span class="of">/{scored(t)}</span></span>}
               {extra.length > 0 && <span class="suite-extra">{extra.join(', ')}</span>}
             </SuiteHeading>

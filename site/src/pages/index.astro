@@ -184,8 +184,8 @@ const columnHighlight = rows
               <tr>
                 <td><a href={implHref(p.space_host)}>{data.implementations.find((i) => i.id === p.space_host)?.name ?? p.space_host}</a></td>
                 <td><a href={implHref(p.repo_host)}>{data.implementations.find((i) => i.id === p.repo_host)?.name ?? p.repo_host}</a></td>
-                <td class="hv-mono">{p.revision}</td>
-                <td class="hv-mono hv-num">{p.pass}/{p.total}</td>
+                <td>{p.revision}</td>
+                <td class="hv-num">{p.pass}/{p.total}</td>
               </tr>
             ))}
           </tbody>

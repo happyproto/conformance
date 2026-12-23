@@ -29,7 +29,7 @@ const points = oldestFirst.map((r) => {
   return { ...r, share: applicable ? all.reduce((n, s) => n + s.must_pass, 0) / applicable : null }
 }).filter((p) => p.share !== null)
 const drawn = new Set(points.map((p) => p.share)).size >= 3
-const W = 640, H = 120, LEFT = 44, RIGHT = 12
+const W = 640, H = 120, LEFT = 8, RIGHT = 12
 const t0 = points.length ? Date.parse(points[0].started_at) : 0
 const t1 = points.length ? Date.parse(points[points.length - 1].started_at) : 1
 const x = (iso: string) => (t1 === t0 ? W / 2 : LEFT + ((Date.parse(iso) - t0) / (t1 - t0)) * (W - LEFT - RIGHT))
@@ -38,16 +38,16 @@ const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(p.started_at).toFixed(1)}
 ---
 {drawn && (
   <figure class="history">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Share of required checks passing, all its jobs together, in each run at ${revision}.`}>
-      <line class="axis" x1={LEFT} x2={W - RIGHT} y1={y(1)} y2={y(1)} />
-      <line class="axis" x1={LEFT} x2={W - RIGHT} y1={y(0)} y2={y(0)} />
-      <text class="tick" x={0} y={y(1) + 4}>100%</text>
-      <text class="tick" x={0} y={y(0) + 4}>0%</text>
-      <path class="line" d={path} />
-      {points.map((p) => <circle class="dot" data-kind={p.kind} cx={x(p.started_at)} cy={y(p.share!)} r="3.5"><title>{`${day(p.started_at)}: ${Math.round(100 * p.share!)}%`}</title></circle>)}
-      <text class="tick" x={LEFT} y={H - 2}>{day(points[0].started_at)}</text>
-      <text class="tick" x={W - RIGHT} y={H - 2} text-anchor="end">{day(points[points.length - 1].started_at)}</text>
-    </svg>
+    <div class="history-chart">
+      <div class="history-y" aria-hidden="true"><span class="tick">100%</span><span class="tick">0%</span></div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Share of required checks passing, all its jobs together, in each run at ${revision}.`}>
+        <line class="axis" x1={LEFT} x2={W - RIGHT} y1={y(1)} y2={y(1)} />
+        <line class="axis" x1={LEFT} x2={W - RIGHT} y1={y(0)} y2={y(0)} />
+        <path class="line" d={path} />
+        {points.map((p) => <circle class="dot" data-kind={p.kind} cx={x(p.started_at)} cy={y(p.share!)} r="3.5"><title>{`${day(p.started_at)}: ${Math.round(100 * p.share!)}%`}</title></circle>)}
+      </svg>
+      <div class="history-x" aria-hidden="true"><span class="tick">{day(points[0].started_at)}</span><span class="tick">{day(points[points.length - 1].started_at)}</span></div>
+    </div>
     <figcaption class="history-caption">
       Share of required checks passing, all its jobs together.
       {points.some((p) => p.kind === 'candidate') && ' Filled dots are newer images we tried out before switching.'}
@@ -71,7 +71,7 @@ const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(p.started_at).toFixed(1)}
             <td><code title={last.image}>{shortDigest(last.image)}</code></td>
             {roles.map((role) => {
               const s = summaryOf(last)[role]
-              return <td class="hv-mono hv-num">{s ? <>{s.must_pass}<span class="of">/{s.must_applicable}</span></> : '–'}</td>
+              return <td class="hv-num">{s ? <>{s.must_pass}<span class="of">/{s.must_applicable}</span></> : '–'}</td>
             })}
           </tr>
         ))}
