@@ -4,6 +4,7 @@
 // visible as the ones that are.
 import Base from '../layouts/Base.astro'
 import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
+import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
 import { assertionHref, data, REVISION_LABEL } from '../lib/data'
 
 type Counts = { must: number; should: number; info: number }
@@ -11,6 +12,20 @@ const byRev = [...data.coverage].sort((a, b) => (a.revision < b.revision ? 1 : -
 const count = (s: Counts) => s.must + s.should + s.info
 const label = (s: Counts) =>
   count(s) === 0 ? 'none' : [s.must && `${s.must} required`, s.should && `${s.should} recommended`, s.info && `${s.info} info`].filter(Boolean).join(', ')
+type Section = (typeof byRev)[number]['sections'][number]
+// A heading with nothing of its own, whose subsections are tested.
+const covered = (sections: Section[], i: number) => {
+  const own = sections[i]!
+  for (const s of sections.slice(i + 1)) {
+    if (s.level <= own.level) return false
+    if (count(s) > 0) return true
+  }
+  return false
+}
+const about = (revision: string) => {
+  const l = REVISION_LABEL[revision]
+  return l && /^[a-z]+\s/.test(l) ? l[0]!.toUpperCase() + l.slice(1) : l
+}
 ---
 <Base title="Spec coverage" description="Which parts of the atproto spaces spec we test, and which we don't yet." current="spec">
   <PageIntro crumbs={[{ label: 'results', href: '/' }, { label: 'spec coverage' }]} title="Spec coverage">
@@ -37,9 +52,9 @@ const label = (s: Counts) =>
     return (
       <section class="hv-site-section hv-site-section--split" id={`cov-panel-${c.revision}`} role={byRev.length > 1 ? 'tabpanel' : undefined} aria-labelledby={byRev.length > 1 ? `rev-${c.revision}` : undefined} hidden={i > 0}>
         <div class="section-side">
-          <p class="hv-section-intro-line">
-            {REVISION_LABEL[c.revision] && <>{REVISION_LABEL[c.revision]}. </>}<a href={c.url}>Proposal 0016 at <code>{c.commit.slice(0, 10)}</code></a>.
-          </p>
+          <SectionIntro id={`cov-${c.revision}`} title={`Spec ${c.revision}`}>
+            {about(c.revision) && <>{about(c.revision)}. </>}<a href={c.url}>Proposal 0016 at <code>{c.commit.slice(0, 10)}</code></a>.
+          </SectionIntro>
           <dl class="coverage-figures">
             <div><dt>sections tested</dt><dd>{tested}<span class="of">/{c.sections.length}</span></dd></div>
             {c.lexicon_only.length > 0 && <div><dt>lexicon-only tests</dt><dd>{c.lexicon_only.length}</dd></div>}
@@ -47,13 +62,13 @@ const label = (s: Counts) =>
         </div>
         <div class="coverage">
           <ol class="toc">
-            {c.sections.map((s) => (
-              <li data-level={String(s.level)} data-none={String(count(s) === 0)}>
+            {c.sections.map((s, i) => (
+              <li data-level={String(s.level)} data-none={String(count(s) === 0 && !covered(c.sections, i))}>
                 <div class="toc-main">
                   <a class="toc-title" href={s.url}>{s.title}</a>
                   {s.ids.length > 0 && <span class="ids">{s.ids.map((id) => <a href={assertionHref(id)}><code>{id}</code></a>)}</span>}
                 </div>
-                <span class="toc-count">{label(s)}</span>
+                <span class="toc-count">{count(s) === 0 && covered(c.sections, i) ? 'in subsections' : label(s)}</span>
               </li>
             ))}
           </ol>
