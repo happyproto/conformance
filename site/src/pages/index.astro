@@ -4,8 +4,8 @@
 // implementation, one row per suite. Below it, the pairings (one project's
 // space host with another's repo host), shown only when there are any.
 import Base from '../layouts/Base.astro'
-import Icon from '../components/Icon.astro'
-import SectionHead from '../components/SectionHead.astro'
+import Icon from '@happyview/design-system/astro/Icon.astro'
+import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
 import Mark from '../components/Mark.astro'
 import { data, day, graded, GROUP_LABEL, gridRun, implHref, nameParts, ROLE_LABEL, scored, verdict, type Group, type Role, type Tally } from '../lib/data'
 
@@ -61,8 +61,8 @@ const columnHighlight = rows
     </div>
   </section>
 
-  <section class="section section--split" aria-labelledby="implementations">
-    <SectionHead id="implementations" title="Implementations" icon="implementations">Required checks passing, by role.</SectionHead>
+  <section class="hv-site-section hv-site-section--split" aria-labelledby="implementations">
+    <SectionIntro id="implementations" title="Implementations" icon="implementations">Required checks passing, by role.</SectionIntro>
     <ul class="impls" role="list">
       {rows.map(({ impl, revision, run }) => {
         const { name, detail } = nameParts(impl.name)
@@ -103,8 +103,8 @@ const columnHighlight = rows
     </ul>
   </section>
 
-  <section class="section" aria-labelledby="suites">
-    <SectionHead id="suites" title="By suite" icon="suites" />
+  <section class="hv-site-section" aria-labelledby="suites">
+    <SectionIntro id="suites" title="By suite" icon="grid" />
     <div class="panel">
       <div class="panel-bar">
         <p class="crumb">results <span>//</span> latest run per implementation</p>
@@ -174,8 +174,8 @@ const columnHighlight = rows
   </section>
 
   {data.pairings.length > 0 && (
-    <section class="section section--split" aria-labelledby="pairings">
-      <SectionHead id="pairings" title="Pairings" icon="pairings">One project&rsquo;s space host working with another project&rsquo;s repo host.</SectionHead>
+    <section class="hv-site-section hv-site-section--split" aria-labelledby="pairings">
+      <SectionIntro id="pairings" title="Pairings" icon="pairings">One project&rsquo;s space host working with another project&rsquo;s repo host.</SectionIntro>
       <div class="hv-table-wrap">
         <table class="hv-table">
           <thead><tr><th>Space host</th><th>Repo host</th><th>Spec</th><th>Passing</th></tr></thead>
@@ -195,10 +195,10 @@ const columnHighlight = rows
   )}
   <style is:inline set:html={columnHighlight}></style>
   <script>
-    let cleanups: (() => void)[] = []
+    import { onPage } from '@happyview/design-system/behaviors'
 
-    document.addEventListener('astro:page-load', () => {
-      cleanups = [...document.querySelectorAll<HTMLElement>('.grid-frame')].map((frame) => {
+    onPage(() => {
+      const cleanups = [...document.querySelectorAll<HTMLElement>('.grid-frame')].map((frame) => {
         const el = frame.querySelector<HTMLElement>('.grid-scroll')
         if (!el) return () => {}
         const table = el.querySelector('table')
@@ -223,11 +223,7 @@ const columnHighlight = rows
           ro.disconnect()
         }
       })
-    })
-
-    document.addEventListener('astro:before-swap', () => {
-      cleanups.forEach((cleanup) => cleanup())
-      cleanups = []
+      return () => cleanups.forEach((cleanup) => cleanup())
     })
   </script>
 </Base>

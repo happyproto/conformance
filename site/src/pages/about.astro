@@ -4,7 +4,7 @@
 // kinds of host, adding an implementation, disputes and re-runs. The one page
 // that explains the vocabulary the rest of the site uses.
 import Base from '../layouts/Base.astro'
-import PageHead from '../components/PageHead.astro'
+import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
 import State from '../components/State.astro'
 import { REPO, type Group } from '../lib/data'
 
@@ -35,12 +35,12 @@ const toc = [
 ]
 ---
 <Base title="About" description="How these results are made: what the tests do, how scoring works, and how to add a server or ask for a rerun." current="about">
-  <PageHead crumbs={[{ label: 'results', href: '/' }, { label: 'about' }]} title="About these results">
-    <p class="page-lede">
+  <PageIntro crumbs={[{ label: 'results', href: '/' }, { label: 'about' }]} title="About these results">
+    <p class="hv-page-intro-lede">
       Atproto spaces are new, and a few servers already support them. I wanted to know whether those servers actually
       work with each other, so I wrote this conformance suite to compare implementations.
     </p>
-  </PageHead>
+  </PageIntro>
 
   <div class="doc">
     <nav class="doc-toc" aria-label="On this page">

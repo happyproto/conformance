@@ -3,8 +3,8 @@
 // with how many assertions cite it, so the sections nothing tests are as
 // visible as the ones that are.
 import Base from '../layouts/Base.astro'
-import PageHead from '../components/PageHead.astro'
-import SectionHead from '../components/SectionHead.astro'
+import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
+import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
 import { assertionHref, data, REVISION_LABEL } from '../lib/data'
 
 type Counts = { must: number; should: number; info: number }
@@ -14,8 +14,8 @@ const label = (s: Counts) =>
   count(s) === 0 ? 'none' : [s.must && `${s.must} required`, s.should && `${s.should} recommended`, s.info && `${s.info} info`].filter(Boolean).join(', ')
 ---
 <Base title="Spec coverage" description="Which parts of the atproto spaces spec we test, and which we don't yet." current="spec">
-  <PageHead crumbs={[{ label: 'results', href: '/' }, { label: 'spec coverage' }]} title="Spec coverage">
-    <p class="page-lede">
+  <PageIntro crumbs={[{ label: 'results', href: '/' }, { label: 'spec coverage' }]} title="Spec coverage">
+    <p class="hv-page-intro-lede">
       Every section of the proposal, with the tests that come from it. A section marked &ldquo;none&rdquo; isn&rsquo;t tested yet.
       A few tests check only a lexicon&rsquo;s parameters, outputs or errors, so they&rsquo;re listed separately.
     </p>
@@ -24,15 +24,15 @@ const label = (s: Counts) =>
         {byRev.map((c) => <a class="rev" href={`#cov-${c.revision}`}>{c.revision}</a>)}
       </nav>
     )}
-  </PageHead>
+  </PageIntro>
   {byRev.map((c) => {
     const tested = c.sections.filter((s) => count(s) > 0).length
     return (
-      <section class="section section--split" aria-labelledby={`cov-${c.revision}`}>
+      <section class="hv-site-section hv-site-section--split" aria-labelledby={`cov-${c.revision}`}>
         <div class="section-side">
-          <SectionHead id={`cov-${c.revision}`} title={c.revision} icon="docs">
+          <SectionIntro id={`cov-${c.revision}`} title={c.revision} icon="docs">
             {REVISION_LABEL[c.revision] && <>{REVISION_LABEL[c.revision]}. </>}<a href={c.url}>Proposal 0016 at <code>{c.commit.slice(0, 10)}</code></a>.
-          </SectionHead>
+          </SectionIntro>
           <dl class="coverage-figures">
             <div><dt>sections tested</dt><dd>{tested}<span class="of">/{c.sections.length}</span></dd></div>
             {c.lexicon_only.length > 0 && <div><dt>lexicon-only tests</dt><dd>{c.lexicon_only.length}</dd></div>}

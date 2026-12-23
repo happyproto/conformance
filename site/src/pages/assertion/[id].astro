@@ -4,8 +4,8 @@
 // every implementation's newest run did on it, with why it doesn't apply
 // where it doesn't.
 import Base from '../../layouts/Base.astro'
-import PageHead from '../../components/PageHead.astro'
-import SectionHead from '../../components/SectionHead.astro'
+import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
+import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
 import State from '../../components/State.astro'
 import { data, implHref, type Assertion, type Group, type Role } from '../../lib/data'
 
@@ -35,7 +35,7 @@ for (const r of a.revisions) {
 }
 ---
 <Base title={a.id} description={`What ${a.id} checks, the part of the spec it comes from, and how each implementation does.`}>
-  <PageHead crumbs={[{ label: 'results', href: '/' }, { label: 'spec coverage', href: '/spec/' }, { label: a.suite }]} title={a.id} mono lede={a.checks}>
+  <PageIntro crumbs={[{ label: 'results', href: '/' }, { label: 'spec coverage', href: '/spec/' }, { label: a.suite }]} title={a.id} mono lede={a.checks}>
     <dl class="hv-facts page-facts">
       <div class="hv-fact"><dt>Level</dt><dd>{latestLevel === 'must' ? 'Required' : latestLevel === 'should' ? 'Recommended, scored separately; a fail is a warning' : 'Info only, never scored'}</dd></div>
       <div class="hv-fact"><dt>Jobs</dt><dd>{a.roles.map((r) => JOB[r as Role] ?? r).join(', ')}</dd></div>
@@ -44,10 +44,10 @@ for (const r of a.revisions) {
       {a.areas.length > 0 && <div class="hv-fact"><dt>Our crypto it relies on</dt><dd>{a.areas.join(', ')}</dd></div>}
       {a.needs_slow && <div class="hv-fact"><dt>Timing</dt><dd>Waits for a credential to expire, so only full runs check all of it</dd></div>}
     </dl>
-  </PageHead>
+  </PageIntro>
 
-  <section class="section section--split" aria-labelledby="cites">
-    <SectionHead id="cites" title="What it cites" icon="quote" />
+  <section class="hv-site-section hv-site-section--split" aria-labelledby="cites">
+    <SectionIntro id="cites" title="What it cites" icon="quote" />
     <div class="quotes">
       {cites.map(({ r, revs }) => (
         <figure class="quote">
@@ -65,8 +65,8 @@ for (const r of a.revisions) {
     </div>
   </section>
 
-  <section class="section" aria-labelledby="results">
-    <SectionHead id="results" title="Results" icon="implementations" />
+  <section class="hv-site-section" aria-labelledby="results">
+    <SectionIntro id="results" title="Results" icon="implementations" />
     <div class="hv-table-wrap">
       <table class="hv-table rows">
         <thead><tr><th class="col-state">Result</th><th>Implementation</th><th class="col-level">Spec</th><th>What we saw</th></tr></thead>

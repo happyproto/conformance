@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro'
-import PageHead from '../components/PageHead.astro'
+import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
 ---
 <Base title="Not found" description="This page doesn't exist.">
-  <PageHead crumbs={[{ label: 'results', href: '/' }, { label: '404' }]} title="No page here">
-    <p class="page-lede">It might be a test or an implementation we&rsquo;ve since removed. <a href="/">Head back to the results</a>.</p>
-  </PageHead>
+  <PageIntro crumbs={[{ label: 'results', href: '/' }, { label: '404' }]} title="No page here">
+    <p class="hv-page-intro-lede">It might be a test or an implementation we&rsquo;ve since removed. <a href="/">Head back to the results</a>.</p>
+  </PageIntro>
 </Base>

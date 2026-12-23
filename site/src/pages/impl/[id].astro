@@ -4,11 +4,11 @@
 // revision, a link to the CI run), its deviations by cause with each
 // entry's age, every row by suite, and the last 90 days.
 import Base from '../../layouts/Base.astro'
-import Callout from '../../components/Callout.astro'
+import Callout from '@happyview/design-system/astro/Callout.astro'
 import Digest from '../../components/Digest.astro'
 import History from '../../components/History.astro'
-import PageHead from '../../components/PageHead.astro'
-import SectionHead from '../../components/SectionHead.astro'
+import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
+import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
 import State from '../../components/State.astro'
 import { assertionHref, data, day, graded, KIND_LABEL, latestRuns, moment, nameParts, pct, REPO, ROLE_LABEL, scored, shortDigest, trackingUrl, type Group, type Impl, type Role, type RunView } from '../../lib/data'
 
@@ -42,7 +42,7 @@ const byReason = (entries: Entry[]) => {
 const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day' : 'days'}`)
 ---
 <Base title={impl.name} description={`How ${impl.name} does against the atproto spaces spec: its scores, its known gaps and every test.`}>
-  <PageHead crumbs={[{ label: 'results', href: '/' }, { label: name }]} title={name} lede={detail ?? undefined}>
+  <PageIntro crumbs={[{ label: 'results', href: '/' }, { label: name }]} title={name} lede={detail ?? undefined}>
     <dl class="hv-facts page-facts">
       <div class="hv-fact"><dt>Jobs</dt><dd>{impl.roles.map((r) => <span>{ROLE_LABEL[r as Role] ?? r}</span>)}</dd></div>
       <div class="hv-fact"><dt>Kind of host</dt><dd>{PROFILE_LABEL[impl.profile as Profile] ?? impl.profile}</dd></div>
@@ -54,17 +54,17 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
         </dd></div>
       )}
     </dl>
-  </PageHead>
+  </PageIntro>
 
   {(impl.limits.length > 0 || impl.patches.length > 0) && (
     <div class="callouts">
       {impl.limits.length > 0 && (
-        <Callout title="What doesn’t apply here" id="limits">
+        <Callout title="What doesn’t apply here">
           <ul class="bullets">{impl.limits.map((l) => <li>{l}</li>)}</ul>
         </Callout>
       )}
       {impl.patches.length > 0 && (
-        <Callout title="How the tested image differs from upstream" id="patches">
+        <Callout title="How the tested image differs from upstream">
           <ul class="bullets">{impl.patches.map((p) => <li>{p}</li>)}</ul>
         </Callout>
       )}
@@ -87,10 +87,10 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
   {runs.map(({ revision, run }) => {
     const candidate = impl.candidates[revision]
     return (
-      <section class="section" aria-labelledby={`rev-${revision}`}>
-        <SectionHead id={`rev-${revision}`} title={`Spec ${revision}`} icon="run">
+      <section class="hv-site-section" aria-labelledby={`rev-${revision}`}>
+        <SectionIntro id={`rev-${revision}`} title={`Spec ${revision}`} icon="play">
           {KIND_LABEL[run.kind]} on {moment(run.started_at)}{run.slow ? '' : ', skipping the slow checks'}.
-        </SectionHead>
+        </SectionIntro>
 
         <dl class="scores">
           {roles(run).map(([role, s]) => (
@@ -121,7 +121,7 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
         </div>
 
         {impl.pinned_image && run.image !== impl.pinned_image && (
-          <Callout title="These results are from an earlier image" kind="caution">
+          <Callout title="These results are from an earlier image" tone="caution">
             <p>
               We now test <Digest image={impl.pinned_image} short />, but it hasn’t run yet. Until it does, this page shows the
               last run of <Digest image={run.image} short />.
@@ -147,9 +147,9 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
 
         {run.deviations.length > 0 && (
           <div class="block">
-            <SectionHead id={`deviations-${revision}`} title="Known deviations" level={3}>
+            <SectionIntro id={`deviations-${revision}`} title="Known deviations" level={3}>
               {`${run.deviations.reduce((n, c) => n + c.entries.length, 0)} failing tests the project already knows about, from ${run.deviations.length} ${run.deviations.length === 1 ? 'cause' : 'causes'}. They still count against the score.`}
-            </SectionHead>
+            </SectionIntro>
             <div class="causes">
               {run.deviations.map((c) => (
                 <article class="cause">
@@ -174,7 +174,7 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
         )}
 
         <div class="block">
-          <SectionHead id={`tests-${revision}`} title="All tests" level={3} />
+          <SectionIntro id={`tests-${revision}`} title="All tests" level={3} />
           {data.suites.filter((s) => run.rows.some((r) => r.suite === s)).map((s) => {
             const t = run.bySuite[s]
             const untested = run.rows.filter((r) => r.suite === s && r.group === 'untested')
@@ -228,7 +228,7 @@ const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day
         </div>
 
         <div class="block">
-          <SectionHead id={`history-${revision}`} title="History" level={3} />
+          <SectionIntro id={`history-${revision}`} title="History" level={3} />
           <History runs={impl.history} revision={revision} />
           <div class="hv-table-wrap">
             <table class="hv-table">
