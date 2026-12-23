@@ -116,15 +116,11 @@ const columnHighlight = rows
             <thead>
               <tr>
                 <td class="suite-col"></td>
-                {rows.map(({ impl }) => {
-                  const { name, detail } = nameParts(impl.name)
-                  return (
-                    <th scope="col">
-                      <a class="col-name" href={implHref(impl.id)}>{name}</a>
-                      {detail && <span class="col-detail" title={detail}>{detail}</span>}
-                    </th>
-                  )
-                })}
+                {rows.map(({ impl }) => (
+                  <th scope="col">
+                    <a class="col-name" href={implHref(impl.id)}>{nameParts(impl.name).name}</a>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -199,26 +195,39 @@ const columnHighlight = rows
   )}
   <style is:inline set:html={columnHighlight}></style>
   <script>
-    for (const frame of document.querySelectorAll<HTMLElement>('.grid-frame')) {
-      const el = frame.querySelector<HTMLElement>('.grid-scroll')
-      const table = el?.querySelector('table')
-      const sticky = el?.querySelector<HTMLElement>('.suite-col')
-      if (!el) continue
-      const ends = () => {
-        const max = el.scrollWidth - el.clientWidth
-        frame.toggleAttribute('data-more-start', el.scrollLeft > 1)
-        frame.toggleAttribute('data-more-end', el.scrollLeft < max - 1)
-      }
-      const measure = () => {
-        if (sticky) frame.style.setProperty('--sticky', `${sticky.offsetWidth}px`)
-        frame.style.setProperty('--scrollbar', `${el.offsetHeight - el.clientHeight}px`)
-        ends()
-      }
-      el.addEventListener('scroll', ends, { passive: true })
-      const ro = new ResizeObserver(measure)
-      ro.observe(el)
-      if (table) ro.observe(table)
-      measure()
-    }
+    let cleanups: (() => void)[] = []
+
+    document.addEventListener('astro:page-load', () => {
+      cleanups = [...document.querySelectorAll<HTMLElement>('.grid-frame')].map((frame) => {
+        const el = frame.querySelector<HTMLElement>('.grid-scroll')
+        if (!el) return () => {}
+        const table = el.querySelector('table')
+        const sticky = el.querySelector<HTMLElement>('.suite-col')
+        const ends = () => {
+          const max = el.scrollWidth - el.clientWidth
+          frame.toggleAttribute('data-more-start', el.scrollLeft > 1)
+          frame.toggleAttribute('data-more-end', el.scrollLeft < max - 1)
+        }
+        const measure = () => {
+          if (sticky) frame.style.setProperty('--sticky', `${sticky.offsetWidth}px`)
+          frame.style.setProperty('--scrollbar', `${el.offsetHeight - el.clientHeight}px`)
+          ends()
+        }
+        el.addEventListener('scroll', ends, { passive: true })
+        const ro = new ResizeObserver(measure)
+        ro.observe(el)
+        if (table) ro.observe(table)
+        measure()
+        return () => {
+          el.removeEventListener('scroll', ends)
+          ro.disconnect()
+        }
+      })
+    })
+
+    document.addEventListener('astro:before-swap', () => {
+      cleanups.forEach((cleanup) => cleanup())
+      cleanups = []
+    })
   </script>
 </Base>

@@ -621,12 +621,10 @@
 
 .site .col-name {
   display: block;
-  overflow: hidden;
   color: color-mix(in srgb, var(--hv-fg), var(--hv-accent) calc(var(--col-hl) * 100%));
   font-size: var(--hv-text-sm);
   line-height: 18px;
   text-decoration: none;
-  text-overflow: ellipsis;
   text-wrap: balance;
 }
 
@@ -634,16 +632,6 @@
   color: var(--hv-accent);
 }
 
-.col-detail {
-  display: block;
-  overflow: hidden;
-  color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
-  font-size: var(--hv-text-2xs);
-  line-height: 14px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 
 
 .node {

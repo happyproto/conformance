@@ -3,6 +3,7 @@
 // from what. HappyUI, in both themes, following the OS.
 import '@happyview/design-system/happyui.css'
 import '../styles/site.css'
+import { ClientRouter } from 'astro:transitions'
 import TopBar, { type TopBarLink } from '../components/TopBar.astro'
 import Foot, { type FootColumn } from '../components/Foot.astro'
 import { data, REPO, REVISION_LABEL } from '../lib/data'
@@ -56,6 +57,7 @@ const columns: FootColumn[] = [
     <meta property="og:url" content={canonical.href} />
     {/* site.yml's smoke check compares this with the store's index/latest.json. */}
     <meta name="conformance-updated" content={g.store_updated_at ?? ''} />
+    <ClientRouter />
   </head>
   <body class="hv-root site">
     <TopBar tag="conformance" links={links} current={current} action={{ href: REPO, label: 'GitHub', icon: 'code' }} />
