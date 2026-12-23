@@ -3,8 +3,9 @@
 // from what. HappyUI, in both themes, following the OS.
 import '@happyview/design-system/happyui.css'
 import '../styles/site.css'
-import Icon from '../components/Icon.astro'
-import { data, REVISION_LABEL } from '../lib/data'
+import TopBar, { type TopBarLink } from '../components/TopBar.astro'
+import Foot, { type FootColumn } from '../components/Foot.astro'
+import { data, REPO, REVISION_LABEL } from '../lib/data'
 
 type Section = 'results' | 'spec' | 'about'
 interface Props {
@@ -15,13 +16,26 @@ interface Props {
 const { title, description, current } = Astro.props
 const pageTitle = title === 'Spaces conformance' ? 'Spaces conformance, by HappyProto' : `${title} · Spaces conformance`
 const canonical = new URL(Astro.url.pathname, Astro.site)
-const REPO = 'https://github.com/happyproto/conformance'
-const nav: { key: Section; href: string; label: string }[] = [
+const links: TopBarLink<Section>[] = [
   { key: 'results', href: '/', label: 'Results' },
   { key: 'spec', href: '/spec/', label: 'Spec coverage' },
   { key: 'about', href: '/about/', label: 'About' },
 ]
 const g = data.generated
+const columns: FootColumn[] = [
+  { label: 'Conformance', links },
+  {
+    label: 'Source',
+    links: [
+      { href: REPO, label: 'happyproto/conformance' },
+      { href: `${REPO}/issues/new?template=add-a-pds.yml`, label: 'Add a PDS' },
+      { href: 'https://happyproto.at/', label: 'HappyProto' },
+    ],
+  },
+  ...(g.revisions.length
+    ? [{ label: 'Proposal 0016', links: [...g.revisions].reverse().map((r) => ({ href: r.url, label: r.key, note: REVISION_LABEL[r.key], mono: true })) }]
+    : []),
+]
 ---
 <!doctype html>
 <html lang="en">
@@ -44,56 +58,13 @@ const g = data.generated
     <meta name="conformance-updated" content={g.store_updated_at ?? ''} />
   </head>
   <body class="hv-root site">
-    <header class="top">
-      <a class="skip" href="#main">Skip to content</a>
-      <div class="top-inner">
-        <a class="top-home" href="/">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="/logotype.light.svg" />
-            <img class="logo" src="/logotype.dark.svg" alt="HappyProto" width="1000" height="233" />
-          </picture>
-          <span class="top-name">conformance</span>
-        </a>
-        <nav class="top-nav" aria-label="Site">
-          {nav.map((n) => <a class="top-link" href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a>)}
-        </nav>
-        <a class="hv-button top-repo" href={REPO}><span class="hv-button-body"><Icon name="code" />GitHub</span></a>
-      </div>
-    </header>
+    <TopBar tag="conformance" links={links} current={current} action={{ href: REPO, label: 'GitHub', icon: 'code' }} />
     <main id="main" class="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="foot">
-      <div class="foot-inner">
-        <div class="foot-columns">
-          <div>
-            <p class="foot-label">Conformance</p>
-            <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
-          </div>
-          <div>
-            <p class="foot-label">Source</p>
-            <ul>
-              <li><a href={REPO}>happyproto/conformance</a></li>
-              <li><a href={`${REPO}/issues/new?template=add-a-pds.yml`}>Add a PDS</a></li>
-              <li><a href="https://happyproto.at/">HappyProto</a></li>
-            </ul>
-          </div>
-          {g.revisions.length > 0 && (
-            <div>
-              <p class="foot-label">Proposal 0016</p>
-              <ul>
-                {[...g.revisions].reverse().map((r) => (
-                  <li><a href={r.url}><span class="hv-mono">{r.key}</span>{REVISION_LABEL[r.key] && <span class="foot-note">{REVISION_LABEL[r.key]}</span>}</a></li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-        <div class="foot-base">
-          <p>HappyProto</p>
-          <p class="foot-commits">suite {g.suite_commits.join(' ')}</p>
-        </div>
-      </div>
-    </footer>
+    <Foot columns={columns}>
+      <p>HappyProto</p>
+      <p class="foot-commits">suite {g.suite_commits.join(' ')}</p>
+    </Foot>
   </body>
 </html>

@@ -1,0 +1,11 @@
+---
+// A boxed note beside the content. Caution is for results a reader should
+// read with care.
+type Kind = 'note' | 'caution'
+interface Props { title: string; kind?: Kind; id?: string }
+const { title, kind = 'note', id } = Astro.props
+---
+<aside class="callout" data-kind={kind} aria-labelledby={id}>
+  <p class="callout-title" id={id}>{title}</p>
+  <div class="callout-body"><slot /></div>
+</aside>

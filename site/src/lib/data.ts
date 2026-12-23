@@ -104,6 +104,8 @@ export const gridRun = (impl: Impl) => {
   return impl.spec_revisions.map((rev) => runs.find((r) => r.revision === rev)).find(Boolean) ?? runs[0]
 }
 
+export const REPO = 'https://github.com/happyproto/conformance'
+
 export const assertionHref = (id: string) => `/assertion/${id}/`
 export const implHref = (id: string) => `/impl/${id}/`
 

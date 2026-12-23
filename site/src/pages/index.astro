@@ -5,6 +5,7 @@
 // space host with another's repo host), shown only when there are any.
 import Base from '../layouts/Base.astro'
 import Icon from '../components/Icon.astro'
+import SectionHead from '../components/SectionHead.astro'
 import Mark from '../components/Mark.astro'
 import { data, day, graded, GROUP_LABEL, gridRun, implHref, nameParts, ROLE_LABEL, scored, verdict, type Group, type Role, type Tally } from '../lib/data'
 
@@ -61,10 +62,7 @@ const columnHighlight = rows
   </section>
 
   <section class="section section--split" aria-labelledby="implementations">
-    <header class="section-head">
-      <h2 class="h2" id="implementations"><Icon name="implementations" />Implementations</h2>
-      <p class="section-line">Required checks passing, by role.</p>
-    </header>
+    <SectionHead id="implementations" title="Implementations" icon="implementations">Required checks passing, by role.</SectionHead>
     <ul class="impls" role="list">
       {rows.map(({ impl, revision, run }) => {
         const { name, detail } = nameParts(impl.name)
@@ -106,9 +104,7 @@ const columnHighlight = rows
   </section>
 
   <section class="section" aria-labelledby="suites">
-    <header class="section-head">
-      <h2 class="h2" id="suites"><Icon name="suites" />By suite</h2>
-    </header>
+    <SectionHead id="suites" title="By suite" icon="suites" />
     <div class="panel">
       <div class="panel-bar">
         <p class="crumb">results <span>//</span> latest run per implementation</p>
@@ -183,10 +179,7 @@ const columnHighlight = rows
 
   {data.pairings.length > 0 && (
     <section class="section section--split" aria-labelledby="pairings">
-      <header class="section-head">
-        <h2 class="h2" id="pairings"><Icon name="pairings" />Pairings</h2>
-        <p class="section-line">One project&rsquo;s space host working with another project&rsquo;s repo host.</p>
-      </header>
+      <SectionHead id="pairings" title="Pairings" icon="pairings">One project&rsquo;s space host working with another project&rsquo;s repo host.</SectionHead>
       <div class="hv-table-wrap">
         <table class="hv-table">
           <thead><tr><th>Space host</th><th>Repo host</th><th>Spec</th><th>Passing</th></tr></thead>

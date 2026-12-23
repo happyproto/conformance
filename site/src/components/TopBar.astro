@@ -1,0 +1,30 @@
+---
+// The HappyProto top bar: the logotype and the site's tag, its links, and
+// one action at the end. Below 640px the links wrap to a scrolling row.
+import Icon, { type IconName } from './Icon.astro'
+
+export interface TopBarLink<K extends string = string> { key: K; href: string; label: string }
+interface Props {
+  tag: string
+  links: TopBarLink[]
+  current?: string
+  action: { href: string; label: string; icon?: IconName }
+}
+const { tag, links, current, action } = Astro.props
+---
+<header class="topbar">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="topbar-inner">
+    <a class="topbar-home" href="/">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/logotype.light.svg" />
+        <img class="topbar-logo" src="/logotype.dark.svg" alt="HappyProto" width="1000" height="233" />
+      </picture>
+      <span class="topbar-tag">{tag}</span>
+    </a>
+    <nav class="topbar-nav" aria-label="Site">
+      {links.map((l) => <a class="topbar-link" href={l.href} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="hv-button topbar-action" href={action.href}><span class="hv-button-body">{action.icon && <Icon name={action.icon} />}{action.label}</span></a>
+  </div>
+</header>

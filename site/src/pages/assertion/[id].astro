@@ -4,15 +4,18 @@
 // every implementation's newest run did on it, with why it doesn't apply
 // where it doesn't.
 import Base from '../../layouts/Base.astro'
+import PageHead from '../../components/PageHead.astro'
+import SectionHead from '../../components/SectionHead.astro'
 import State from '../../components/State.astro'
-import { data, implHref, type Assertion, type Group } from '../../lib/data'
+import { data, implHref, type Assertion, type Group, type Role } from '../../lib/data'
 
 export function getStaticPaths() {
   return data.assertions.map((a) => ({ params: { id: a.id }, props: { a } }))
 }
 interface Props { a: Assertion }
 const { a } = Astro.props
-const BASIS: Record<string, string> = {
+type Basis = 'keyword' | 'definition' | 'lexicon' | 'host-honours-may' | 'default' | 'open-deadline'
+const BASIS: Record<Basis, string> = {
   keyword: 'the sentence says MUST or SHOULD',
   definition: 'the sentence defines a wire format, field, method or algorithm',
   lexicon: 'it’s a parameter, output or error in the lexicons',
@@ -20,7 +23,7 @@ const BASIS: Record<string, string> = {
   default: 'the sentence gives it as a default',
   'open-deadline': 'the spec requires it but gives no deadline, so the test’s deadline is the harness’s and it’s scored as recommended',
 }
-const ROLE_LABEL: Record<string, string> = { pds: 'PDS', 'repo-host': 'repo host', 'space-host': 'space host' }
+const JOB: Record<Role, string> = { pds: 'PDS', 'repo-host': 'repo host', 'space-host': 'space host' }
 const latestLevel = a.revisions.at(-1)?.level ?? 'info'
 // Revisions that cite the same sentence the same way show as one quote.
 const cites: { r: Assertion['revisions'][number]; revs: string[] }[] = []
@@ -32,51 +35,47 @@ for (const r of a.revisions) {
 }
 ---
 <Base title={a.id} description={`What ${a.id} checks, the part of the spec it comes from, and how each implementation does.`}>
-  <div class="page-head">
-    <p class="crumbs"><a href="/">Results</a> / <a href="/spec/">Spec coverage</a> / {a.suite}</p>
-    <h1 class="assertion-id"><code>{a.id}</code></h1>
-    <p class="lede">{a.checks}</p>
-    <dl class="facts">
-      <div><dt>Suite</dt><dd>{a.suite}</dd></div>
-      <div><dt>Level</dt><dd>{latestLevel === 'must' ? 'Required' : latestLevel === 'should' ? 'Recommended, scored separately; a fail is a warning' : 'Info only, never scored'}</dd></div>
-      <div><dt>Jobs</dt><dd>{a.roles.map((r) => ROLE_LABEL[r] ?? r).join(', ')}</dd></div>
-      {a.profiles.length < 2 && <div><dt>Kind of host</dt><dd>{a.profiles.join(', ')} only</dd></div>}
-      {a.requires.length > 0 && <div><dt>Requires</dt><dd>{a.requires.map((r, i) => <>{i > 0 && ', '}<code>{r}</code></>)}</dd></div>}
-      {a.areas.length > 0 && <div><dt>Our crypto it relies on</dt><dd>{a.areas.join(', ')}</dd></div>}
-      {a.needs_slow && <div><dt>Timing</dt><dd>Waits for a credential to expire, so only full runs check all of it</dd></div>}
+  <PageHead crumbs={[{ label: 'results', href: '/' }, { label: 'spec coverage', href: '/spec/' }, { label: a.suite }]} title={a.id} mono lede={a.checks}>
+    <dl class="hv-facts page-facts">
+      <div class="hv-fact"><dt>Level</dt><dd>{latestLevel === 'must' ? 'Required' : latestLevel === 'should' ? 'Recommended, scored separately; a fail is a warning' : 'Info only, never scored'}</dd></div>
+      <div class="hv-fact"><dt>Jobs</dt><dd>{a.roles.map((r) => JOB[r as Role] ?? r).join(', ')}</dd></div>
+      {a.profiles.length < 2 && <div class="hv-fact"><dt>Kind of host</dt><dd>{a.profiles.join(', ')} only</dd></div>}
+      {a.requires.length > 0 && <div class="hv-fact"><dt>Requires</dt><dd>{a.requires.map((r) => <code>{r}</code>)}</dd></div>}
+      {a.areas.length > 0 && <div class="hv-fact"><dt>Our crypto it relies on</dt><dd>{a.areas.join(', ')}</dd></div>}
+      {a.needs_slow && <div class="hv-fact"><dt>Timing</dt><dd>Waits for a credential to expire, so only full runs check all of it</dd></div>}
     </dl>
-  </div>
+  </PageHead>
 
-  <section aria-labelledby="cites">
-    <h2 id="cites" class="sr-only">What it cites</h2>
-    {cites.map(({ r, revs }) => (
-      <div class="revision-block">
-        <blockquote class="quote">
-          {r.quote ? <p>{r.quote}</p> : <p class="muted">This one checks {r.lexicon ? <>the lexicon <code>{Array.isArray(r.lexicon) ? r.lexicon.join(', ') : r.lexicon}</code></> : 'a common convention'} rather than a sentence of the proposal.</p>}
-          <footer>
-            {revs.length === 1 ? `Revision ${revs[0]}` : `Revisions ${revs.join(' and ')}`}
-            {r.section_url && <>, <a href={r.section_url}><code>{r.section}</code></a></>}
-            {r.basis.length > 0 && <>. Why it counts: {r.basis.map((b) => BASIS[b] ?? b).join('; ')}</>}.
-          </footer>
-        </blockquote>
-        {r.checks !== a.checks && <p class="muted small" style="margin-block-start: var(--hp-space-2)">At {revs.join(' and ')} it checks: {r.checks}</p>}
-      </div>
-    ))}
+  <section class="section section--split" aria-labelledby="cites">
+    <SectionHead id="cites" title="What it cites" icon="quote" />
+    <div class="quotes">
+      {cites.map(({ r, revs }) => (
+        <figure class="quote">
+          <blockquote>
+            {r.quote ? <p>{r.quote}</p> : <p class="hv-muted">This one checks {r.lexicon ? <>the lexicon <code>{Array.isArray(r.lexicon) ? r.lexicon.join(', ') : r.lexicon}</code></> : 'a common convention'} rather than a sentence of the proposal.</p>}
+          </blockquote>
+          <figcaption>
+            <span>{revs.join(', ')}</span>
+            {r.section_url && <a href={r.section_url}>{r.section}</a>}
+            {r.basis.length > 0 && <span class="quote-basis">Why it counts: {r.basis.map((b) => BASIS[b as Basis] ?? b).join('; ')}.</span>}
+            {r.checks !== a.checks && <span class="quote-basis">At {revs.join(' and ')} it checks: {r.checks}</span>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
   </section>
 
-  <section aria-labelledby="results">
-    <div class="section-head">
-      <h2 id="results">Results</h2>
-    </div>
-    <div class="rows-wrap">
-      <table class="rows">
-        <thead><tr><th class="col-state">Result</th><th>Implementation</th><th>Spec</th><th>What we saw</th></tr></thead>
+  <section class="section" aria-labelledby="results">
+    <SectionHead id="results" title="Results" icon="implementations" />
+    <div class="hv-table-wrap">
+      <table class="hv-table rows">
+        <thead><tr><th class="col-state">Result</th><th>Implementation</th><th class="col-level">Spec</th><th>What we saw</th></tr></thead>
         <tbody>
           {a.results.map((r) => (
             <tr>
               <td class="col-state"><State group={r.group as Group} label={r.display} /></td>
               <td><a href={implHref(r.implementation)}>{r.name}</a></td>
-              <td>{r.revision}</td>
+              <td class="col-level hv-mono">{r.revision}</td>
               <td class="why">
                 {r.message ?? ''}
                 {r.provisional && <span class="note">Not counted yet: {r.provisional}</span>}
