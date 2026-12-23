@@ -7,6 +7,7 @@ import { ClientRouter } from 'astro:transitions'
 import SiteHeader, { type SiteLink } from '@happyview/design-system/astro/SiteHeader.astro'
 import SiteFooter, { type FooterColumn } from '@happyview/design-system/astro/SiteFooter.astro'
 import Logotype from '@happyview/design-system/astro/Logotype.astro'
+import logotype from '@happyview/design-system/logotype.svg?raw'
 import Icon from '@happyview/design-system/astro/Icon.astro'
 import { data, REPO, REVISION_LABEL } from '../lib/data'
 
@@ -63,7 +64,7 @@ const columns: FooterColumn[] = [
   </head>
   <body class="hv-root hv-site site">
     <SiteHeader tag="conformance" links={links} current={current}>
-      <Logotype slot="brand" onDark="/logotype.light.svg" onLight="/logotype.dark.svg" alt="HappyProto" width={1000} height={233} />
+      <Logotype slot="brand" svg={logotype} alt="HappyProto" />
       <a slot="actions" class="hv-button" href={REPO}><span class="hv-button-body"><Icon name="code" />GitHub</span></a>
     </SiteHeader>
     <main id="main" class="hv-site-main" tabindex="-1">
