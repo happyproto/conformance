@@ -1,19 +1,26 @@
 ---
-// The grid (design ch. 8.1): one column per implementation (gridRun), one row
-// per suite. A cell counts the rows that run graded in that suite: how many
-// passed, and what didn't. Below it, the pairings (one project's space host
-// with another's repo host), shown only when there are any.
+// The results (design ch. 8.1). Each implementation's newest run (gridRun)
+// with its required checks per role, then the grid: one column per
+// implementation, one row per suite. Below it, the pairings (one project's
+// space host with another's repo host), shown only when there are any.
 import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
 import Mark from '../components/Mark.astro'
-import Meter from '../components/Meter.astro'
-import { data, day, graded, GROUP_LABEL, gridRun, implHref, scored, type Group } from '../lib/data'
+import { data, day, graded, GROUP_LABEL, gridRun, implHref, nameParts, ROLE_LABEL, scored, verdict, type Group, type Role, type Tally } from '../lib/data'
 
 const rows = data.implementations.flatMap((impl) => {
   const shown = gridRun(impl)
   return shown ? [{ impl, ...shown }] : []
 })
-const notes: Group[] = ['deviation', 'fail', 'provisional', 'error']
-// Only the states a reader can't work out from their names get a note.
+const ROLES: Role[] = ['pds', 'repo-host', 'space-host']
+type Summary = { must_pass: number; must_applicable: number }
+const summaryOf = (s: unknown) => s as Partial<Record<Role, Summary>>
+
+type Note = Extract<Group, 'deviation' | 'fail' | 'provisional' | 'error'>
+const notes: Note[] = ['fail', 'error', 'deviation', 'provisional']
+const NOTE_WORD: Record<Note, string> = { deviation: 'known', fail: 'failing', provisional: 'provisional', error: 'errors' }
+const noted = (t: Tally) => notes.filter((g) => t[g] > 0)
+
 const legend: { group: Group; text?: string }[] = [
   { group: 'pass' },
   { group: 'deviation', text: 'a gap the project already lists; still counts against it' },
@@ -23,56 +30,105 @@ const legend: { group: Group; text?: string }[] = [
   { group: 'pending' },
 ]
 
-/** "Name (detail)" in a manifest becomes the name, with the detail on its own line. */
-const label = (name: string) => {
-  const m = /^(.*?)\s*\((.+)\)$/.exec(name)
-  return m ? { name: m[1], detail: m[2] } : { name, detail: null }
-}
+const newest = data.generated.revisions.at(-1)
 
-// Hovering or focusing a cell lights up its row (plain CSS) and its column.
-// Column n is the nth cell of every row, which only :has() can reach.
+// Hovering or focusing a cell lights up its column; :has() reaches the nth
+// cell of every row.
 const columnHighlight = rows
   .map((_, i) => {
     const n = i + 2
-    return `.grid:has(tbody td:nth-child(${n}):is(:hover, :focus-within)) :is(td, th):nth-child(${n}) { background: var(--grid-hl); }`
+    return `.grid:has(tbody td:nth-child(${n}):is(:hover, :focus-within)) :is(td, th):nth-child(${n}) { --col-hl: 1; }`
   })
   .join('\n')
-const suiteCount = data.suites.length
 ---
 <Base title="Spaces conformance" description="This site tracks PDS and space host conformance with the atproto spaces spec. If a PDS implementation is missing from this list, make an issue so we can get it added!" current="results">
-  <div class="page-head">
-    <h1>atproto spaces conformance</h1>
-    <p class="lede">
-      This site tracks PDS and space host conformance with the <a href="https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data">atproto spaces spec</a>.
-      If a PDS implementation is missing from this list, <a href="https://github.com/happyproto/conformance/issues/new?template=add-a-pds.yml">make an issue</a> so we can get it added!
-    </p>
-  </div>
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-head">
+      <p class="crumb" aria-hidden="true">happyproto <span>//</span> conformance</p>
+      <h1 class="display" id="title">atproto spaces <span class="display-accent">conformance</span></h1>
+    </div>
+    <div class="hero-side">
+      <p class="lede">
+        This site tracks PDS and space host conformance with the <a href="https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data">atproto spaces spec</a>.
+        If a PDS implementation is missing from this list, <a href="https://github.com/happyproto/conformance/issues/new?template=add-a-pds.yml">make an issue</a> so we can get it added!
+      </p>
+      <dl class="hero-facts">
+        {newest && <div><dt>newest spec</dt><dd><a href={newest.url}>{newest.key}</a></dd></div>}
+        <div><dt>last run</dt><dd>{day(data.generated.store_updated_at)}</dd></div>
+        <div><dt>assertions</dt><dd>{data.assertions.length}</dd></div>
+      </dl>
+    </div>
+  </section>
 
-  <section aria-labelledby="latest">
-    <div class="results hp-window">
-      <header class="hp-window-bar">
-        <h2 class="hp-window-title" id="latest">Latest results</h2>
-        <span class="hp-window-meta">{rows.length} implementations, {suiteCount} suites</span>
-      </header>
-      <div class="hp-window-body flush">
-        <div class="grid-frame">
-        <div class="grid-scroll" role="region" aria-labelledby="latest" tabindex="0">
+  <section class="section section--split" aria-labelledby="implementations">
+    <header class="section-head">
+      <h2 class="h2" id="implementations"><Icon name="implementations" />Implementations</h2>
+      <p class="section-line">Required checks passing, by role.</p>
+    </header>
+    <ul class="impls" role="list">
+      {rows.map(({ impl, revision, run }) => {
+        const { name, detail } = nameParts(impl.name)
+        const summary = summaryOf(run.summary)
+        return (
+          <li class="impl">
+            <div class="impl-id">
+              <a class="impl-name" href={implHref(impl.id)}>{name}</a>
+              {detail && <p class="impl-detail" title={detail}>{detail}</p>}
+              <p class="impl-meta">
+                <span>spec {revision}</span>
+                <span>{day(run.started_at)}</span>
+                {impl.pinned_image && run.image !== impl.pinned_image && <span class="hv-warning-text">earlier image</span>}
+              </p>
+            </div>
+            <dl class="impl-roles">
+              {ROLES.map((role) => {
+                const s = summary[role]
+                return s ? (
+                  <div data-full={String(s.must_pass === s.must_applicable)}>
+                    <dt>{ROLE_LABEL[role]}</dt>
+                    <dd>{s.must_pass}<span class="of">/{s.must_applicable}</span></dd>
+                  </div>
+                ) : (
+                  <div data-role="none" aria-hidden="true"><dt>{ROLE_LABEL[role]}</dt><dd>&ndash;</dd></div>
+                )
+              })}
+            </dl>
+            {noted(run.total).length > 0 && (
+              <p class="impl-notes">
+                {noted(run.total).map((g) => <span data-group={g}><Mark group={g} />{run.total[g]} {NOTE_WORD[g]}</span>)}
+              </p>
+            )}
+            <Icon name="arrow" class="impl-arrow" />
+          </li>
+        )
+      })}
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="suites">
+    <header class="section-head">
+      <h2 class="h2" id="suites"><Icon name="suites" />By suite</h2>
+    </header>
+    <div class="panel">
+      <div class="panel-bar">
+        <p class="crumb">results <span>//</span> latest run per implementation</p>
+      </div>
+      <div class="grid-frame">
+        <div class="grid-scroll" role="region" aria-labelledby="suites" tabindex="0">
           <table class="grid" style={`--impls: ${rows.length}`}>
-            <caption class="sr-only">Tests passed, by suite and implementation</caption>
+            <caption class="hv-visually-hidden">Tests passed, by suite and implementation</caption>
             <thead>
               <tr>
-                <th scope="col" class="suite-col">Suite</th>
-                {rows.map(({ impl, revision, run }) => (
-                  <th scope="col" class="impl-head">
-                    <a class="impl-name" href={implHref(impl.id)}>{label(impl.name).name}</a>
-                    <span class="impl-detail" title={label(impl.name).detail ?? undefined}>{label(impl.name).detail ?? '\u00a0'}</span>
-                    <span class="impl-sub">
-                      <span>Spec {revision}</span>
-                      <span>{day(run.started_at)}</span>
-                      {impl.pinned_image && run.image !== impl.pinned_image && <span>Earlier image</span>}
-                    </span>
-                  </th>
-                ))}
+                <td class="suite-col"></td>
+                {rows.map(({ impl }) => {
+                  const { name, detail } = nameParts(impl.name)
+                  return (
+                    <th scope="col">
+                      <a class="col-name" href={implHref(impl.id)}>{name}</a>
+                      {detail && <span class="col-detail" title={detail}>{detail}</span>}
+                    </th>
+                  )
+                })}
               </tr>
             </thead>
             <tbody>
@@ -83,25 +139,23 @@ const suiteCount = data.suites.length
                     const t = run.bySuite[s]
                     const n = scored(t)
                     const waiting = t.pending + t.untested
-                    if (graded(t) === 0)
+                    const v = verdict(t)
+                    if (graded(t) === 0 || !v)
                       return (
                         <td>
-                          <span class="cell-none">
-                            <span class="cell-figure" aria-hidden="true">&ndash;</span>
-                            <span>{t.na && !waiting ? 'doesn’t apply' : waiting ? `${waiting} not tested yet` : 'no tests'}</span>
+                          <span class="node node--empty" data-na={String(t.na > 0 && !waiting)}>
+                            <span class="node-note">{t.na && !waiting ? 'doesn’t apply' : waiting ? `${waiting} not tested yet` : 'no tests'}</span>
                           </span>
                         </td>
                       )
                     return (
                       <td>
-                        <a class="cell" href={`${implHref(impl.id)}#suite-${s}`} aria-label={`${impl.name}, ${s}: ${t.pass} of ${n} counted tests pass${notes.filter((g) => t[g]).map((g) => `, ${t[g]} ${GROUP_LABEL[g]}`).join('')}`}>
-                          <span class="cell-figure">{t.pass}<span class="of">/{n}</span></span>
-                          <Meter tally={t} />
-                          {notes.some((g) => t[g]) && (
-                            <span class="cell-notes">
-                              {notes.filter((g) => t[g]).map((g) => (
-                                <span data-group={g}><Mark group={g} />{t[g]} {g === 'deviation' ? 'known' : g === 'provisional' ? 'provisional' : g === 'fail' ? 'failing' : 'errors'}</span>
-                              ))}
+                        <a class="node" data-state={v} href={`${implHref(impl.id)}#suite-${s}`} aria-label={`${impl.name}, ${s}: ${t.pass} of ${n} counted tests pass${noted(t).map((g) => `, ${t[g]} ${GROUP_LABEL[g]}`).join('')}`}>
+                          <span class="node-figure">{t.pass}<span class="of">/{n}</span></span>
+                          {v === 'pass' ? <span class="node-dot" /> : <Mark group={v} />}
+                          {noted(t).length > 0 && (
+                            <span class="node-note">
+                              {noted(t).map((g) => <span data-group={g}>{t[g]} {NOTE_WORD[g]}</span>)}
                             </span>
                           )}
                         </a>
@@ -115,35 +169,34 @@ const suiteCount = data.suites.length
         </div>
         <span class="grid-fade" data-edge="start" aria-hidden="true"></span>
         <span class="grid-fade" data-edge="end" aria-hidden="true"></span>
-        </div>
-        <ul class="legend" aria-label="What the states mean">
-          {legend.map((l) => (
-            <li data-group={l.group}>
-              <Mark group={l.group} />
-              <span><span class="legend-name">{GROUP_LABEL[l.group]}</span>{l.text && <span class="legend-note">: {l.text}</span>}</span>
-            </li>
-          ))}
-        </ul>
       </div>
+      <ul class="legend" aria-label="What the states mean">
+        {legend.map((l) => (
+          <li data-group={l.group}>
+            {l.group === 'pass' ? <span class="node-dot" /> : <Mark group={l.group} />}
+            <span><span class="legend-name">{GROUP_LABEL[l.group]}</span>{l.text && <span class="legend-note">: {l.text}</span>}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
   {data.pairings.length > 0 && (
-    <section aria-labelledby="pairings">
-      <div class="section-head">
-        <h2 id="pairings">Pairings</h2>
-        <p>One project&rsquo;s space host working with another project&rsquo;s repo host.</p>
-      </div>
-      <div class="rows-wrap">
-        <table class="rows">
+    <section class="section section--split" aria-labelledby="pairings">
+      <header class="section-head">
+        <h2 class="h2" id="pairings"><Icon name="pairings" />Pairings</h2>
+        <p class="section-line">One project&rsquo;s space host working with another project&rsquo;s repo host.</p>
+      </header>
+      <div class="hv-table-wrap">
+        <table class="hv-table">
           <thead><tr><th>Space host</th><th>Repo host</th><th>Spec</th><th>Passing</th></tr></thead>
           <tbody>
             {data.pairings.map((p) => (
               <tr>
                 <td><a href={implHref(p.space_host)}>{data.implementations.find((i) => i.id === p.space_host)?.name ?? p.space_host}</a></td>
                 <td><a href={implHref(p.repo_host)}>{data.implementations.find((i) => i.id === p.repo_host)?.name ?? p.repo_host}</a></td>
-                <td>{p.revision}</td>
-                <td style="font-variant-numeric: var(--hp-font-numeric)">{p.pass} of {p.total}</td>
+                <td class="hv-mono">{p.revision}</td>
+                <td class="hv-mono hv-num">{p.pass}/{p.total}</td>
               </tr>
             ))}
           </tbody>
@@ -153,8 +206,6 @@ const suiteCount = data.suites.length
   )}
   <style is:inline set:html={columnHighlight}></style>
   <script>
-    // Edge fades on the grid: mark which ends of the scroller have more to
-    // scroll to, and measure what the fades and the ring line up with.
     for (const frame of document.querySelectorAll<HTMLElement>('.grid-frame')) {
       const el = frame.querySelector<HTMLElement>('.grid-scroll')
       const table = el?.querySelector('table')
@@ -166,14 +217,11 @@ const suiteCount = data.suites.length
         frame.toggleAttribute('data-more-end', el.scrollLeft < max - 1)
       }
       const measure = () => {
-        // The table's layout decides the sticky column's width, and the
-        // fades stop above a scrollbar that takes room.
         if (sticky) frame.style.setProperty('--sticky', `${sticky.offsetWidth}px`)
         frame.style.setProperty('--scrollbar', `${el.offsetHeight - el.clientHeight}px`)
         ends()
       }
       el.addEventListener('scroll', ends, { passive: true })
-      // The table too, so a text-only zoom that widens it updates the ends.
       const ro = new ResizeObserver(measure)
       ro.observe(el)
       if (table) ro.observe(table)

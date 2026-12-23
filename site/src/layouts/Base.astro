@@ -1,26 +1,26 @@
 ---
-// Every page: the frame (the design system's technical drawing, a rail down
-// each side), a header with the logotype and three links, the page, and a
-// footer that says what was built from what. Both themes follow the OS.
-import '@happyview/design-system/tokens.css'
-import '@happyview/design-system/components.css'
+// Every page: the top bar, the page, and a footer that says what was built
+// from what. HappyUI, in both themes, following the OS.
+import '@happyview/design-system/happyui.css'
 import '../styles/site.css'
-import { data, day, REVISION_LABEL } from '../lib/data'
+import Icon from '../components/Icon.astro'
+import { data, REVISION_LABEL } from '../lib/data'
 
+type Section = 'results' | 'spec' | 'about'
 interface Props {
   title: string
   description: string
-  /** Which header link is the current page. */
-  current?: 'results' | 'spec' | 'about'
+  current?: Section
 }
 const { title, description, current } = Astro.props
 const pageTitle = title === 'Spaces conformance' ? 'Spaces conformance, by HappyProto' : `${title} · Spaces conformance`
 const canonical = new URL(Astro.url.pathname, Astro.site)
-const nav = [
+const REPO = 'https://github.com/happyproto/conformance'
+const nav: { key: Section; href: string; label: string }[] = [
   { key: 'results', href: '/', label: 'Results' },
   { key: 'spec', href: '/spec/', label: 'Spec coverage' },
   { key: 'about', href: '/about/', label: 'About' },
-] as const
+]
 const g = data.generated
 ---
 <!doctype html>
@@ -29,8 +29,7 @@ const g = data.generated
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    {/* --hp-color-bg in each theme, as hex: meta tags can't read CSS variables. */}
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -44,45 +43,57 @@ const g = data.generated
     {/* site.yml's smoke check compares this with the store's index/latest.json. */}
     <meta name="conformance-updated" content={g.store_updated_at ?? ''} />
   </head>
-  <body>
-    <a class="skip hp-link" href="#main">Skip to content</a>
-    <div class="frame hp-frame">
-      <header class="site-header">
-        <a class="home" href="/" aria-label="Spaces conformance, home">
+  <body class="hv-root site">
+    <header class="top">
+      <a class="skip" href="#main">Skip to content</a>
+      <div class="top-inner">
+        <a class="top-home" href="/">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="/logotype.light.svg" />
             <img class="logo" src="/logotype.dark.svg" alt="HappyProto" width="1000" height="233" />
           </picture>
-          <span class="home-name">Spaces conformance</span>
+          <span class="top-name">conformance</span>
         </a>
-        <nav aria-label="Site">
-          <ul>
-            {nav.map((n) => (
-              <li><a href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a></li>
-            ))}
-          </ul>
+        <nav class="top-nav" aria-label="Site">
+          {nav.map((n) => <a class="top-link" href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a>)}
         </nav>
-      </header>
-      <main id="main" class="hp-rule">
-        <slot />
-      </main>
-      <footer class="site-footer hp-rule">
-        {g.revisions.length > 0 && (
-          <p>
-            Tested against Proposal 0016 at{' '}
-            {g.revisions.map((r, i) => (
-              <>{i > 0 && (i === g.revisions.length - 1 ? (i > 1 ? ', and ' : ' and ') : ', ')}<a class="hp-link" href={r.url}>{r.key}</a> ({REVISION_LABEL[r.key] ? <>{REVISION_LABEL[r.key]}, </> : null}<code>{r.commit.slice(0, 10)}</code>)</>
-            ))}.
-            Suite {g.suite_commits.length === 1 ? 'commit' : 'commits'} {g.suite_commits.map((c, i) => <>{i > 0 && ', '}<code>{c}</code></>)}.
-            Last run {day(g.store_updated_at)}.
-          </p>
-        )}
-        <p>
-          Run by <a class="hp-link" href="https://happyproto.at/">HappyProto</a>.
-          The tests, every raw result and each project&rsquo;s list of known gaps are public in{' '}
-          <a class="hp-link" href="https://github.com/happyproto/conformance">happyproto/conformance</a>.
-        </p>
-      </footer>
-    </div>
+        <a class="hv-button top-repo" href={REPO}><span class="hv-button-body"><Icon name="code" />GitHub</span></a>
+      </div>
+    </header>
+    <main id="main" class="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="foot-inner">
+        <div class="foot-columns">
+          <div>
+            <p class="foot-label">Conformance</p>
+            <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+          </div>
+          <div>
+            <p class="foot-label">Source</p>
+            <ul>
+              <li><a href={REPO}>happyproto/conformance</a></li>
+              <li><a href={`${REPO}/issues/new?template=add-a-pds.yml`}>Add a PDS</a></li>
+              <li><a href="https://happyproto.at/">HappyProto</a></li>
+            </ul>
+          </div>
+          {g.revisions.length > 0 && (
+            <div>
+              <p class="foot-label">Proposal 0016</p>
+              <ul>
+                {[...g.revisions].reverse().map((r) => (
+                  <li><a href={r.url}><span class="hv-mono">{r.key}</span>{REVISION_LABEL[r.key] && <span class="foot-note">{REVISION_LABEL[r.key]}</span>}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+        <div class="foot-base">
+          <p>HappyProto</p>
+          <p class="foot-commits">suite {g.suite_commits.join(' ')}</p>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>
