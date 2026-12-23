@@ -619,6 +619,10 @@
   color: var(--hv-accent);
 }
 
+.rev-tabs + .hv-site-section {
+  border-top: 0;
+}
+
 .hv-page-intro + .revs {
   margin: calc(-1 * var(--hv-space-4)) 0 var(--hv-space-8);
 }

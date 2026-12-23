@@ -4,7 +4,6 @@
 // visible as the ones that are.
 import Base from '../layouts/Base.astro'
 import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
-import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
 import { assertionHref, data, REVISION_LABEL } from '../lib/data'
 
 type Counts = { must: number; should: number; info: number }
@@ -19,20 +18,28 @@ const label = (s: Counts) =>
       Every section of the proposal, with the tests that come from it. A section marked &ldquo;none&rdquo; isn&rsquo;t tested yet.
       A few tests check only a lexicon&rsquo;s parameters, outputs or errors, so they&rsquo;re listed separately.
     </p>
-    {byRev.length > 1 && (
-      <nav class="revs" aria-label="Spec revisions">
-        {byRev.map((c) => <a class="rev" href={`#cov-${c.revision}`}>{c.revision}</a>)}
-      </nav>
-    )}
   </PageIntro>
-  {byRev.map((c) => {
+  {byRev.length > 1 && (
+    <div class="hv-tabs rev-tabs" data-hv-tabs>
+      <ul role="tablist" aria-label="Spec revisions">
+        {byRev.map((c, i) => (
+          <li role="presentation">
+            <button type="button" role="tab" class="hv-tab" id={`rev-${c.revision}`} aria-controls={`cov-panel-${c.revision}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+              {c.revision}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+  {byRev.map((c, i) => {
     const tested = c.sections.filter((s) => count(s) > 0).length
     return (
-      <section class="hv-site-section hv-site-section--split" aria-labelledby={`cov-${c.revision}`}>
+      <section class="hv-site-section hv-site-section--split" id={`cov-panel-${c.revision}`} role={byRev.length > 1 ? 'tabpanel' : undefined} aria-labelledby={byRev.length > 1 ? `rev-${c.revision}` : undefined} hidden={i > 0}>
         <div class="section-side">
-          <SectionIntro id={`cov-${c.revision}`} title={c.revision} icon="docs">
+          <p class="hv-section-intro-line">
             {REVISION_LABEL[c.revision] && <>{REVISION_LABEL[c.revision]}. </>}<a href={c.url}>Proposal 0016 at <code>{c.commit.slice(0, 10)}</code></a>.
-          </SectionIntro>
+          </p>
           <dl class="coverage-figures">
             <div><dt>sections tested</dt><dd>{tested}<span class="of">/{c.sections.length}</span></dd></div>
             {c.lexicon_only.length > 0 && <div><dt>lexicon-only tests</dt><dd>{c.lexicon_only.length}</dd></div>}
@@ -61,3 +68,9 @@ const label = (s: Counts) =>
     )
   })}
 </Base>
+
+<script>
+  import { onPage, tabs } from '@happyview/design-system/behaviors'
+
+  onPage(tabs)
+</script>
