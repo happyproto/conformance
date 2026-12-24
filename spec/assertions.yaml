@@ -44,6 +44,36 @@ assertions:
       createSpace returns the space as at:space/{spaceDid}/{spaceType}/{skey}, with a DID as
       spaceDid.
 
+  - id: addressing.did-not-handle
+    suite: addressing
+    section: "#addressing"
+    since: "2026-11-25"
+    quote: >-
+      `spaceDid` and `authorDid` must be DIDs.
+    level: must
+    basis: [keyword]
+    roles: [space-host, pds]
+    areas: []
+    checks: >-
+      getSpace and createRecord for the owner's space with the owner's handle in place of the
+      spaceDid are refused. getSpace with the DID, which answers 200, is the control. Pends when
+      the owner's spaces are under another DID.
+
+  - id: addressing.space-ref-length
+    suite: addressing
+    section: "#addressing"
+    since: "2026-11-25"
+    quote: >-
+      No other lengths are currently valid, e.g. a URI ending at `spaceDid` or `collection`.
+    level: must
+    basis: [definition]
+    roles: [space-host, pds]
+    areas: []
+    checks: >-
+      getSpace with a space reference that ends at the spaceDid, and one that ends at a
+      collection, are refused. getSpace with the space's own reference, which answers 200, is the
+      control.
+
   - id: addressing.skey-limits
     suite: addressing
     section: "#space-key-skey"
@@ -53,8 +83,8 @@ assertions:
     roles: [space-host, pds]
     areas: []
     checks: >-
-      Records whether createSpace refuses an skey over 512 bytes or with invalid rkey syntax.
-      The spec states the limit, not that a host must refuse.
+      Records how createSpace answers an skey of 513 bytes, one of exactly 512, and two with
+      invalid rkey syntax. The spec states the limit, not that a host must refuse.
 
   # --- records -----------------------------------------------------------------
 
@@ -155,7 +185,7 @@ assertions:
     roles: [repo-host]
     areas: []
     checks: >-
-      listRecords with no flags returns each record's value.
+      listRecords with no flags returns each record's value, equal to the value written.
 
   - id: records.list-exclude-values
     suite: records
@@ -169,7 +199,8 @@ assertions:
     roles: [repo-host]
     areas: []
     checks: >-
-      listRecords with excludeValues omits values and keeps each record's uri and cid.
+      listRecords with excludeValues omits each record's value and keeps its collection and cid,
+      as listed without the flag.
 
   - id: records.read-requires-auth
     suite: records
@@ -194,6 +225,21 @@ assertions:
     checks: >-
       Records the status of that refusal. Reference hosts answer 401; the spec names none.
 
+  - id: records.public-read-needs-credential
+    suite: records
+    section: "#access-control"
+    quote: >-
+      Spaces may offer public access by requiring neither (e.g. a [`memberspace`](#memberspace)
+      with `publicRead`), though syncing applications must still obtain a space credential.
+    level: must
+    basis: [keyword]
+    roles: [repo-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      In a publicRead space, getLatestCommit, getRecord, listRecords, getRepo and listRepoOps
+      with no credential and no session are refused. Each answers 200 with a credential the host
+      issued, which is the control.
+
   - id: records.write-refuses-credential
     suite: records
     section: "#read-access"
@@ -204,7 +250,8 @@ assertions:
     roles: [repo-host, pds]
     areas: [httpsig, jwt]
     checks: >-
-      createRecord, putRecord, deleteRecord and applyWrites sent with only a space credential are refused.
+      In a publicRead space, createRecord, putRecord, deleteRecord and applyWrites sent with only a
+      space credential the host issued are refused, and none of them changes the repo.
 
   # --- lifecycle ---------------------------------------------------------------
 
@@ -232,7 +279,8 @@ assertions:
     roles: [pds]
     areas: []
     checks: >-
-      A write to a nonexistent space whose authority is the writer is refused.
+      createRecord into a space under the writer's own DID that was never created is refused.
+      Pends when the host creates the owner's spaces under another DID.
 
   - id: lifecycle.clear-records-empty-digest
     suite: lifecycle
@@ -255,6 +303,27 @@ assertions:
           After clearRecords on a repo with no published configuration records, getLatestCommit's
           data is e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad and rev has
           advanced.
+
+  - id: lifecycle.clear-notifies
+    suite: lifecycle
+    section: "#repo-lifecycle"
+    quote: >-
+      The host then simply clears the operation log and sends a [write
+      notification](#write-notifications) to the space host.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    requires: [repo_host.foreign_authorities]
+    areas: []
+    checks: >-
+      After clearRecords on the owner's repo in a space under the harness authority, the harness
+      space host gets notifyWrite with the empty repo's data and a rev later than the one before.
+    variants:
+      "2026-11-12":
+        checks: >-
+          After clearRecords on the owner's repo in a space under the harness authority, the
+          harness space host gets notifyRepoUpdate with the empty repo's data and a repoRev later
+          than the rev before.
 
   - id: lifecycle.empty-equals-missing
     suite: lifecycle
@@ -303,6 +372,18 @@ assertions:
           document whose #atproto_pds endpoint serves the space: authorizeSpaceSync there, for a space
           anyone may read, issues a credential.
 
+  - id: xrpc.error.SpaceAlreadyExists
+    suite: lifecycle
+    level: must
+    basis: [lexicon]
+    lexicon: com.atproto.space.createSpace
+    error: SpaceAlreadyExists
+    roles: [pds, space-host]
+    areas: []
+    checks: >-
+      createSpace with a space type and skey that already exist answers a 4xx with
+      {error: "SpaceAlreadyExists"}.
+
   - id: lifecycle.list-spaces
     suite: lifecycle
     section: "#xrpc-api"
@@ -315,14 +396,69 @@ assertions:
     roles: [pds, space-host]
     areas: []
     checks: >-
-      listSpaces returns the spaces the caller holds a repo in or is the authority of, and
-      nothing else. The did parameter filters by authority, and spaceType by type.
+      listSpaces with the fixture spaceType returns a space the caller created and wrote in, and
+      leaves out one another account created. With another spaceType it doesn't list the space
+      (a refusal is fine, since a session's grant may not cover that type), and the did
+      parameter filters by authority.
     variants:
       "2026-11-12":
         params: [spaceDid, spaceType]
         checks: >-
-          listSpaces returns the spaces the caller holds a repo in or is the authority of, and
-          nothing else. The spaceDid parameter filters by authority, and spaceType by type.
+          listSpaces with the fixture spaceType returns a space the caller created and wrote in,
+          and leaves out one another account created. With another spaceType it doesn't list the
+          space (a refusal is fine, since a session's grant may not cover that type), and the
+          spaceDid parameter filters by authority.
+
+  - id: lifecycle.deactivated-repo-error
+    suite: lifecycle
+    section: "#takedowns"
+    since: "2026-11-12"
+    quote: >-
+      Space repo sync response errors from repo hosts should have the same error names as for
+      public repo sync responses: `RepoTakendown` for takendown accounts, `RepoDeactivated` for
+      temporarily deactivated accounts, etc.
+    level: should
+    basis: [keyword]
+    roles: [repo-host]
+    areas: [jwt]
+    checks: >-
+      A fresh account writes as a member of a publicRead space and deactivates. getLatestCommit
+      for its repo, with a credential, then answers a 4xx with RepoDeactivated. Runs only where
+      the harness creates accounts; the account is reactivated after.
+
+  - id: lifecycle.authority-deactivated-suspends
+    suite: lifecycle
+    section: "#account-lifecycle"
+    since: "2026-11-12"
+    quote: >-
+      If a space authority is taken down or deactivated, its spaces are suspended. The space host
+      answers `authorizeSpaceSync` and `listWriters` with `RepoTakendown` or `RepoDeactivated`.
+      Credentials already issued remain valid until they expire, members' repos are unaffected,
+      and the spaces resume if the account is reinstated.
+    level: must
+    basis: [definition]
+    roles: [space-host, repo-host]
+    areas: [jwt]
+    checks: >-
+      A fresh account makes a publicRead space with a member, and both write. After the authority
+      deactivates, authorizeSpaceSync and listWriters (with a credential issued before) answer
+      RepoDeactivated, and the member's record still reads with that credential. Once the
+      authority reactivates, authorizeSpaceSync issues a credential again. Runs only where the
+      harness creates accounts.
+
+  - id: xrpc.error.RepoDeactivated
+    suite: lifecycle
+    since: "2026-11-12"
+    level: must
+    basis: [lexicon]
+    lexicon: com.atproto.space.authorizeSpaceSync
+    error: RepoDeactivated
+    roles: [space-host]
+    areas: [jwt]
+    checks: >-
+      When the host answers authorizeSpaceSync for a space whose authority is deactivated with
+      RepoDeactivated, the body is {error: "RepoDeactivated", message}. Whether it does is
+      lifecycle.authority-deactivated-suspends.
 
   # --- digest ------------------------------------------------------------------
 
@@ -336,7 +472,8 @@ assertions:
     roles: [repo-host]
     areas: [lthash]
     checks: >-
-      A repo whose records were all deleted reports data equal to sha256 of 2048 zero bytes.
+      A repo whose records were all deleted reports data equal to the empty repo's digest,
+      e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad.
 
   - id: digest.matches-record-set
     suite: digest
@@ -361,7 +498,8 @@ assertions:
     roles: [repo-host]
     areas: [lthash, cbor]
     checks: >-
-      The same record set written in two orders, in two repos, gives the same data.
+      The same record set written in two orders, in two repos, one of them with an update and a
+      delete on the way, gives the same data.
 
   - id: digest.covers-overwrite-and-delete
     suite: digest
@@ -640,6 +778,34 @@ assertions:
           requested record URI, and its cid is the CID of the returned record value. When the body
           gives uri and cid, they equal the MAC's.
 
+  - id: mac.kem-key-dedicated
+    suite: mac
+    section: "#kem-key"
+    quote: >-
+      This should be a dedicated keypair rather than a reuse of the `#atproto` signing key.
+    level: should
+    basis: [keyword]
+    roles: [repo-host]
+    areas: []
+    no_crypto: The check compares two keys from the DID document, and runs no MAC, KEM or HKDF code.
+    checks: >-
+      The owner's #atproto_kem key is not the same key as its #atproto key.
+
+  - id: mac.other-tags-ignored
+    suite: mac
+    section: "#requesting-a-mac"
+    since: "2026-11-12"
+    quote: >-
+      The host ignores any requested signatures with other tags.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    areas: [mac, httpsig, jwt]
+    checks: >-
+      A credential read of getLatestCommit whose Accept-Signature asks for the commit MAC and also
+      for a signature under another tag answers 200 with a commit MAC that verifies. Pends when a
+      plain commit MAC request doesn't get one, which the mac rows grade.
+
   # --- oplog -------------------------------------------------------------------
 
   - id: oplog.entry-shape
@@ -736,7 +902,7 @@ assertions:
     roles: [repo-host]
     areas: []
     checks: >-
-      listRepoOps with excludeValues returns entries with no values.
+      listRepoOps with excludeValues returns the same entries as without it, none with a value.
 
   - id: oplog.fold-matches-commit
     suite: oplog
@@ -762,7 +928,8 @@ assertions:
     roles: [repo-host]
     areas: [star, cbor]
     checks: >-
-      getRepo returns a STAR archive with this magic, and DRISL metadata with $type atproto-space-repo and every commit field.
+      getRepo returns a STAR archive with this magic, and DRISL metadata with $type
+      atproto-space-repo and every commit field, equal to the latest commit's.
 
   - id: export.star-sorted-unique
     suite: export
@@ -774,7 +941,8 @@ assertions:
     roles: [repo-host]
     areas: [star]
     checks: >-
-      The archive's keys are in strict byte order, with no repeats.
+      For records written out of key order in two collections, the archive's keys are in strict
+      byte order, with no repeats, one per record.
 
   - id: export.star-digest
     suite: export
@@ -786,7 +954,9 @@ assertions:
     roles: [repo-host]
     areas: [star, cbor, lthash, mac]
     checks: >-
-      Streaming the archive into a set hash reproduces the metadata's data, and the response MAC verifies.
+      Read with a space credential, streaming the archive into a set hash reproduces the
+      metadata's data, and the response MAC verifies. Pends when a credential read of
+      getLatestCommit can't get a verified commit MAC, which the mac rows grade.
 
   - id: export.blob-roundtrip
     suite: export
@@ -801,7 +971,9 @@ assertions:
     roles: [repo-host]
     areas: [httpsig, jwt]
     checks: >-
-      listBlobs lists a referenced blob, and getBlob(space, repo, cid) serves its bytes under a space credential.
+      After the owner uploads a blob (com.atproto.repo.uploadBlob, setup) and references it in a
+      record in a publicRead space, listBlobs with a space credential lists it, and getBlob(space,
+      repo, cid) with the credential serves its bytes.
 
   # --- credentials -------------------------------------------------------------
 
@@ -841,6 +1013,33 @@ assertions:
     areas: [jwt]
     checks: >-
       A space host refuses a delegation token presented a second time.
+
+  - id: cred.delegation-token-expired
+    suite: credentials
+    section: "#delegation-token"
+    quote: >-
+      The token is single-use, short-lived (default 60 seconds), and addressed (`aud`) to the space authority.
+    level: must
+    basis: [definition]
+    roles: [space-host]
+    areas: [jwt]
+    checks: >-
+      A reader's delegation token, never used, is refused five seconds after its exp. A fresh
+      token for the same reader, which gets a credential, is the control.
+
+  - id: cred.delegation-token-bound-to-space
+    suite: credentials
+    section: "#delegation-token"
+    quote: >-
+      It is bound to a target space through the `sub` claim.
+    level: must
+    basis: [definition]
+    roles: [space-host]
+    areas: [jwt]
+    checks: >-
+      An account that reads two private spaces presents its delegation token for one when asking
+      for a credential for the other, and is refused. Its own token for the second space, which
+      gets a credential, is the control.
 
   - id: cred.delegation-token-verifiable
     suite: credentials
@@ -917,8 +1116,9 @@ assertions:
     areas: [jwt]
     checks: >-
       typ is atproto-space-credential+jwt, kid is #atproto, iss is the authority, sub is the
-      space, cnf.kid is the requested credentialKid, there's a jti, there's no aud, and the
-      lifetime is at most 60 minutes.
+      space, cnf.kid is the key the harness asked for, there's a jti, there's no aud, the
+      lifetime is at most 60 minutes, and the credential verifies against the authority's
+      #atproto key.
 
   - id: cred.credential-lifetime-default
     suite: credentials
@@ -945,7 +1145,9 @@ assertions:
     roles: [space-host]
     areas: [jwt]
     checks: >-
-      getSpaceCredential with a valid but unneeded client attestation still issues a credential.
+      For a publicRead space, which needs no delegation token, a credential request that carries
+      a valid delegation token from the owner still gets a credential. The same request without
+      the token is the control.
 
   - id: cred.httpsig-no-signature
     suite: credentials
@@ -980,7 +1182,8 @@ assertions:
     roles: [repo-host, space-host]
     areas: [httpsig, jwt]
     checks: >-
-      A signature whose tag isn't atproto-space-credential is refused.
+      A signature whose tag isn't atproto-space-credential is refused, and so are two signatures
+      that both carry that tag.
 
   - id: cred.httpsig-wrong-audience
     suite: credentials
@@ -1012,8 +1215,12 @@ assertions:
     basis: [keyword]
     roles: [repo-host, space-host]
     areas: [httpsig, jwt]
+    needs_slow: true
     checks: >-
-      An expired credential is refused even with a valid signature.
+      An expired credential is refused even with a valid signature. At the repo host, a credential
+      from the harness authority that expired ten minutes earlier (implementations that serve
+      foreign authorities). At the space host, its own credential once its exp has passed, which
+      waits out the credential.
 
   - id: cred.httpsig-high-s-accepted
     suite: credentials
@@ -1052,6 +1259,60 @@ assertions:
     areas: [httpsig, jwt]
     checks: >-
       The same credential and signature succeed twice against one audience.
+
+  - id: cred.httpsig-alg
+    suite: credentials
+    section: "#credential-key-binding"
+    since: "2026-11-12"
+    quote: >-
+      If an `alg` parameter is present, it MUST be `ecdsa-p256-sha256`.
+    level: must
+    basis: [keyword]
+    roles: [repo-host, space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      A signature with alg "ecdsa-p384-sha384" or "hmac-sha256" is refused, and one with alg
+      "ecdsa-p256-sha256" is accepted.
+
+  - id: cred.httpsig-keyid-mismatch
+    suite: credentials
+    section: "#presenting-a-space-credential"
+    since: "2026-11-12"
+    quote: *httpsig
+    level: must
+    basis: [keyword]
+    roles: [repo-host, space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      A signature whose keyid is another P-256 did:key is refused, and one whose keyid is the
+      credential's cnf.kid is accepted.
+
+  - id: cred.httpsig-tag-not-label
+    suite: credentials
+    section: "#presenting-a-space-credential"
+    since: "2026-11-12"
+    quote: >-
+      The host finds the signature by its `tag` rather than its label, since intermediaries may
+      relabel signatures.
+    level: must
+    basis: [definition]
+    roles: [repo-host, space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      A well-formed signature under the labels "relabeled" and "sig1" is accepted.
+
+  - id: cred.httpsig-extra-params-ignored
+    suite: credentials
+    section: "#presenting-a-space-credential"
+    since: "2026-11-12"
+    quote: >-
+      Any other signature parameters are ignored.
+    level: must
+    basis: [definition]
+    roles: [repo-host, space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      A well-formed signature that also carries a created or a nonce parameter is accepted.
 
   - id: cred.foreign-authority-accepted
     suite: credentials
@@ -1113,6 +1374,97 @@ assertions:
           trigger through the adapter's revokeCredential hook), the repo host refuses that credential,
           and still serves another credential for the same space.
 
+  - id: cred.credential-wrong-space
+    suite: credentials
+    section: "#presenting-a-space-credential"
+    quote: *httpsig
+    level: must
+    basis: [keyword]
+    roles: [repo-host, space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      A credential the host issued for one of the owner's publicRead spaces, presented correctly,
+      is refused for a read in another of the owner's publicRead spaces. The second space's own
+      credential, which reads, is the control.
+
+  - id: cred.credential-wrong-issuer
+    suite: credentials
+    section: "#presenting-a-space-credential"
+    quote: *httpsig
+    level: must
+    basis: [keyword]
+    roles: [repo-host, space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      For a read in one of the owner's publicRead spaces, a credential whose iss is the harness
+      authority (signed with its key) is refused, and so is one whose iss is the space's
+      authority but which another key signed. The host's own credential for the space, which
+      reads, is the control.
+
+  - id: cred.credential-wrong-typ
+    suite: credentials
+    section: "#presenting-a-space-credential"
+    quote: *httpsig
+    level: must
+    basis: [keyword]
+    roles: [repo-host]
+    requires: [repo_host.foreign_authorities]
+    areas: [httpsig, jwt]
+    checks: >-
+      In a space under the harness authority, a credential the authority signed with typ
+      atproto-space-delegation+jwt or JWT is refused. The same credential with typ
+      atproto-space-credential+jwt, which reads, is the control.
+
+  - id: cred.revocation-requires-authority
+    suite: credentials
+    section: "#credential-expiration-and-revocation"
+    quote: >-
+      The method is authenticated with service auth from the space authority.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    requires: [repo_host.foreign_authorities]
+    areas: [jwt]
+    checks: >-
+      In a space under the harness authority, a revocation of a live credential with service auth
+      from another DID, or with service auth that names the authority but another DID's key
+      signed, is refused, and the credential still reads afterwards.
+    variants:
+      "2026-11-12":
+        checks: >-
+          In a space under the harness authority, a notifyCredentialsRevoked for a live credential
+          with service auth from another DID, or with service auth that names the authority but
+          another DID's key signed, is refused, and the credential still reads afterwards.
+      "2026-12-01":
+        quote: >-
+          The method is authenticated with service auth from the space authority addressed to the
+          DID of an account whose repo the receiving host serves.
+        checks: >-
+          In a space under the harness authority, a notifyCredentialsRevoked for a live credential,
+          addressed to the member whose repo the host serves, with service auth from another DID,
+          or with service auth that names the authority but another DID's key signed, is refused,
+          and the credential still reads afterwards.
+
+
+  - id: cred.revocation-audience
+    suite: credentials
+    section: "#credential-expiration-and-revocation"
+    since: "2026-12-01"
+    quote: >-
+      The method is authenticated with service auth from the space authority addressed to the DID
+      of an account whose repo the receiving host serves.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    requires: [repo_host.foreign_authorities]
+    areas: [jwt]
+    checks: >-
+      In a space under the harness authority, a notifyCredentialsRevoked signed by the authority
+      but addressed to the repo host's own did:web (unless that is the member's DID), or to
+      the authority's DID, is refused, and the credential still reads. The same revocation
+      addressed to the member whose repo the host serves is accepted, and the credential no
+      longer reads.
+
   - id: cred.revocation-idempotent
     suite: credentials
     section: "#credential-expiration-and-revocation"
@@ -1151,6 +1503,42 @@ assertions:
     checks: >-
       A space write (createRecord into the account's own space) with a session created from an app
       password is refused, while the same write with the account's usual session succeeds.
+
+
+  - id: scope.import-repo-full-access
+    suite: scopes
+    section: "#account-migration"
+    since: "2026-12-01"
+    quote: >-
+      An import replaces the account's whole repo in the space, so it requires full access to the
+      space: a `space:` scope granting `read`, plus `create`, `update` and `delete` with
+      `collection=*`.
+    level: must
+    basis: [definition]
+    roles: [pds]
+    requires: [oauth.scripted]
+    areas: []
+    checks: >-
+      importRepo is refused for a session whose space grant lacks read, or any of create, update
+      and delete, or covers only the declared collections, and accepted with read, create,
+      update and delete on collection=*.
+
+  - id: scope.list-spaces-grant-covers-filter
+    suite: scopes
+    section: "#xrpc-api"
+    since: "2026-12-01"
+    quote: >-
+      Can be filtered by space type and authority, and the grant must cover the filter, so an
+      unfiltered listing needs `space:*?authority=*`.
+    level: must
+    basis: [definition]
+    roles: [pds]
+    requires: [oauth.scripted]
+    areas: []
+    checks: >-
+      With a read_self grant for one space type under self, listSpaces filtered to that type and
+      the caller as authority answers, while an unfiltered listing, or one filtered to another
+      type or authority, is refused.
 
   - id: scope.authority-self
     suite: scopes
@@ -1306,8 +1694,20 @@ assertions:
     roles: [repo-host]
     areas: []
     checks: >-
-      getLatestCommit for an account the host doesn't serve answers {error: "RepoNotFound",
-      message}. An empty repo of a hosted account is not this case (lifecycle.empty-equals-missing).
+      getLatestCommit, as the owner, for a DID the host doesn't serve answers a 4xx with
+      {error: "RepoNotFound"}. An empty repo of a hosted account is not this case
+      (lifecycle.empty-equals-missing).
+
+  - id: xrpc.error.RecordAlreadyExists
+    suite: records
+    level: must
+    basis: [lexicon]
+    lexicon: com.atproto.space.createRecord
+    error: RecordAlreadyExists
+    roles: [repo-host, pds]
+    areas: []
+    checks: >-
+      createRecord with an rkey already in the repo answers a 4xx with {error: "RecordAlreadyExists"}.
 
   - id: xrpc.error.RecordNotFound
     suite: records
@@ -1318,7 +1718,7 @@ assertions:
     roles: [repo-host]
     areas: []
     checks: >-
-      getRecord for a missing rkey answers {error: "RecordNotFound", message}.
+      getRecord, as the owner, for a missing rkey answers a 4xx with {error: "RecordNotFound"}.
 
   - id: xrpc.error.UnsupportedPolicy
     suite: policy
@@ -1431,7 +1831,15 @@ assertions:
     roles: [space-host]
     areas: [httpsig, jwt]
     checks: >-
-      A notifyWrite with a lower or equal rev doesn't change the repo's entry in listRepos.
+      In a publicWrite space, after the harness, as a writer, sends a notifyWrite that is listed,
+      one with a lower rev and one with the same rev and other data don't change its entry in
+      listRepos.
+    variants:
+      "2026-11-12":
+        checks: >-
+          In a publicWrite space, after the harness, as a writer, sends a notifyRepoUpdate that is
+          listed, one with a lower repoRev and one with the same repoRev and other data don't
+          change its entry in listWriters.
 
   - id: writers.future-rev-rejected
     suite: writer-set
@@ -1443,7 +1851,13 @@ assertions:
     roles: [space-host]
     areas: [jwt]
     checks: >-
-      A notifyWrite whose rev is a TID well in the future is refused (the lexicon names FutureRev).
+      In a publicWrite space, after the harness, as a writer, sends a notifyWrite that is listed,
+      one whose rev is a TID an hour in the future is refused and not listed.
+    variants:
+      "2026-11-12":
+        checks: >-
+          In a publicWrite space, after the harness, as a writer, sends a notifyRepoUpdate that is
+          listed, one whose repoRev is a TID an hour in the future is refused and not listed.
 
   - id: writers.unauthorized-write-rejected
     suite: writer-set
@@ -1456,7 +1870,15 @@ assertions:
     requires: [policies.memberspace]
     areas: [httpsig, jwt]
     checks: >-
-      A notifyWrite from a non-member of a memberspace space without publicWrite doesn't add it to listRepos.
+      A notifyWrite from the harness, as a writer that isn't a member, to a memberspace space
+      without publicWrite doesn't add it to listRepos. The same writer's notification to a
+      publicWrite space on the same host, which is listed, is the control.
+    variants:
+      "2026-11-12":
+        checks: >-
+          A notifyRepoUpdate from the harness, as a writer that isn't a member, to a memberspace
+          space without publicWrite doesn't add it to listWriters. The same writer's notification
+          to a publicWrite space on the same host, which is listed, is the control.
 
   - id: writers.register-expiry
     suite: writer-set
@@ -1595,6 +2017,198 @@ assertions:
       Records whether every repo in listRepos is served by the host its author's DID document
       names. The spec states this as the syncer's model, not as a host rule.
 
+  - id: writers.notify-retry
+    suite: writer-set
+    section: "#write-notifications"
+    quote: >-
+      Repo hosts are responsible for reliably updating the space host with the latest repo state,
+      and should retry network failures and transient HTTP statuses, but stop on permanent HTTP
+      errors.
+    level: should
+    basis: [keyword]
+    roles: [repo-host]
+    requires: [repo_host.foreign_authorities]
+    areas: []
+    checks: >-
+      In a space under the harness authority, the harness space host answers a write's notifyWrite
+      with 503, and the repo host sends it again within 15 minutes. It answers a later write's
+      with 400, and the repo host doesn't send that one again within 75 s. A run without --slow
+      waits only 120 s for the retry, and pends if nothing came by then.
+    variants:
+      "2026-11-12":
+        quote: >-
+          Repo hosts are responsible for reliably updating the space host with the latest repo
+          state, and should retry network failures and transient HTTP statuses with exponential
+          backoff, but stop on permanent HTTP errors.
+        # The 15-minute window is the harness's choice: the spec asks for retries with backoff
+        # and sets no deadline for the first one.
+        checks: >-
+          In a space under the harness authority, the harness space host answers a write's
+          notifyRepoUpdate with 503, and the repo host sends it again within 15 minutes. It answers
+          a later write's with 400, and the repo host doesn't send that one again within 75 s. A
+          run without --slow waits only 120 s for the retry, and pends if nothing came by then.
+
+  - id: writers.notify-requires-auth
+    suite: writer-set
+    section: "#write-notifications"
+    quote: >-
+      Notification API calls are authenticated using service auth.
+    level: must
+    basis: [definition]
+    roles: [space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      In a publicWrite space, a notifyWrite from the harness writer with no service auth, and one
+      with service auth naming the writer but signed with another key, are refused and don't put
+      the writer in listRepos. A valid one afterwards, which is listed, is the control.
+    variants:
+      "2026-11-12":
+        quote: >-
+          These calls are authenticated using service auth.
+        checks: >-
+          In a publicWrite space, a notifyRepoUpdate from the harness writer with no service auth,
+          and one with service auth naming the writer but signed with another key, are refused and
+          don't put the writer in listWriters. A valid one afterwards, which is listed, is the
+          control.
+      "2026-12-01":
+        quote: >-
+          These calls are authenticated using service auth from the writer's DID, addressed to the
+          space authority's DID.
+        checks: >-
+          In a publicWrite space, a notifyRepoUpdate from the harness writer with no service auth,
+          and one with service auth from the writer's DID to the space authority but signed with
+          another key, are refused and don't put the writer in listWriters. A valid one afterwards,
+          which is listed, is the control.
+
+
+  - id: writers.notify-audience
+    suite: writer-set
+    section: "#write-notifications"
+    since: "2026-12-01"
+    quote: >-
+      These calls are authenticated using service auth from the writer's DID, addressed to the
+      space authority's DID.
+    level: must
+    basis: [definition]
+    roles: [space-host]
+    areas: [jwt]
+    checks: >-
+      In a publicWrite space, a notifyRepoUpdate whose service auth the harness writer signed but
+      addressed to the space host's did:web, or to the harness's did:web, is refused and doesn't
+      put the writer in listWriters. The same notification addressed to the space authority's DID
+      afterwards, which is listed, is the control.
+
+  - id: writers.notify-auth-addressed
+    suite: writer-set
+    section: "#write-notifications"
+    since: "2026-12-01"
+    quote: >-
+      These calls are authenticated using service auth from the writer's DID, addressed to the
+      space authority's DID.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    requires: [repo_host.foreign_authorities]
+    areas: [jwt]
+    checks: >-
+      After the owner writes into a space under the harness authority, the notifyRepoUpdate that
+      reaches the harness carries service auth that verifies against the owner's #atproto key,
+      with iss the owner's DID (no fragment) and aud the authority's DID, bare or naming its
+      #atproto_pds service.
+
+  - id: writers.only-writers-listed
+    suite: writer-set
+    section: "#the-sync-boundary-writer-set"
+    quote: >-
+      It enumerates accounts that have **written at least one record** into the space, not the
+      broader set of accounts that are merely *allowed* to write (which the authority may not even
+      track) nor those that may only read it.
+    level: must
+    basis: [definition]
+    roles: [space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      In a publicWrite space where only the owner wrote, the writer set lists the owner's repoRev
+      and leaves out the member account and the harness writer, which may write but never did.
+
+  - id: writers.list-requires-credential
+    suite: writer-set
+    section: "#xrpc-api"
+    since: "2026-11-12"
+    quote: >-
+      | `listWriters` | host | query | space credential | List the known repos that hold data in a
+      space, with each repo's current `repoRev` and commit `data`. |
+    level: must
+    basis: [definition]
+    roles: [space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      listWriters for a publicRead space with no credential is refused. With a credential the
+      host issued it answers 200, which is the control.
+
+  - id: writers.registrations-per-token
+    suite: writer-set
+    section: "#registering-for-notifications"
+    since: "2026-11-12"
+    quote: >-
+      A registration is identified by its `endpoint` and `token` together, so a request with a
+      different token creates a separate registration rather than replacing an existing one.
+    level: must
+    basis: [definition]
+    roles: [space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      Two authorizeSpaceSync calls register the harness endpoint with two tokens, and the owner's
+      next write sends a #repoWrite notifySpaceUpdate to each token.
+
+  - id: writers.denied-reauth-drops-registration
+    suite: writer-set
+    section: "#registering-for-notifications"
+    since: "2026-11-12"
+    quote: >-
+      The space host should also drop a registration early if it
+      [revokes](#credential-expiration-and-revocation) the credential from its latest
+      authorization, or denies the syncer access when it reauthorizes with that registration.
+    level: should
+    basis: [keyword]
+    roles: [space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      A registration on a publicRead space gets a write notice. The owner then drops publicRead
+      with updateSpace, and reauthorizing with the registration is refused. The owner's next write
+      sends nothing to that registration within 10 s.
+
+  - id: writers.removal-notified
+    suite: writer-set
+    section: "#the-sync-boundary-writer-set"
+    since: "2026-11-12"
+    quote: >-
+      Removals are sequenced like writes, and sent to syncers through `notifySpaceUpdate` and
+      `listWriters`.
+    level: must
+    basis: [definition]
+    roles: [space-host]
+    areas: [httpsig, jwt]
+    checks: >-
+      After a registered syncer gets the member's #repoWrite in a publicWrite space, removeWriter
+      for the member sends it a #repoRemoved for the member, whose spaceRev follows the write's
+      and whose prevSpaceRev is the previous notice's spaceRev.
+
+  - id: xrpc.error.RegistrationNotConfirmed
+    suite: writer-set
+    since: "2026-11-12"
+    level: must
+    basis: [lexicon]
+    lexicon: com.atproto.space.authorizeSpaceSync
+    error: RegistrationNotConfirmed
+    roles: [space-host]
+    areas: []
+    checks: >-
+      authorizeSpaceSync that registers the harness endpoint, which answers confirmRegistration
+      with the wrong challenge, answers a 4xx with {error: "RegistrationNotConfirmed"}. A
+      registration whose endpoint echoes the challenge comes first, and pends the row when
+      refused.
+
   # --- policy ------------------------------------------------------------------
 
   - id: policy.create-get-roundtrip
@@ -1635,7 +2249,8 @@ assertions:
     profiles: [pds]
     areas: [jwt]
     checks: >-
-      The authority account gets a credential and is tracked as a writer with no member entry.
+      In a memberspace space with no members, the authority account gets a credential with its
+      delegation token, and its write is tracked in the writer set.
 
   - id: policy.type-change-discards-state
     suite: policy
@@ -1649,7 +2264,8 @@ assertions:
     requires: [policies.memberspace, policies.managedspace]
     areas: []
     checks: >-
-      Switching memberspace to managedspace and back leaves an empty member list.
+      Switching a memberspace space with a member to managedspace and back, with updateSpace,
+      leaves an empty member list.
 
   - id: policy.baseline-supported
     suite: policy
@@ -1663,7 +2279,8 @@ assertions:
     profiles: [pds]
     areas: []
     checks: >-
-      createSpace accepts personalspace, memberspace and managedspace policies.
+      createSpace accepts personalspace, memberspace and managedspace policies, the last with the
+      harness as its managing app.
 
   - id: policy.personalspace-owner-only
     suite: policy
@@ -1743,7 +2360,8 @@ assertions:
     requires: [policies.memberspace]
     areas: [jwt]
     checks: >-
-      A non-member is refused a credential, and a member with read gets one.
+      In a private memberspace space, an account not on the member list is refused a credential
+      with its delegation token, and gets one once it is a member with read.
 
   - id: policy.public-read
     suite: policy
@@ -1757,6 +2375,10 @@ assertions:
     areas: [jwt]
     checks: >-
       With publicRead, getSpaceCredential with no delegation token issues a credential.
+    variants:
+      "2026-11-12":
+        checks: >-
+          With publicRead, authorizeSpaceSync with no delegation token issues a credential.
 
   - id: policy.allowed-apps
     suite: policy
@@ -1805,7 +2427,9 @@ assertions:
     areas: [httpsig, jwt]
     checks: >-
       With publishPolicy and publishMembers, com.atproto.space.policy/self and
-      com.atproto.memberspace.member/<did> records appear in the authority's repo and track changes.
+      com.atproto.memberspace.member/<did> records appear in the authority's repo, follow
+      updateSpace and a change to the member, and the member record goes when the member is
+      removed.
 
   - id: policy.publish-records-protected
     suite: policy
@@ -1819,7 +2443,9 @@ assertions:
     requires: [policies.memberspace]
     areas: []
     checks: >-
-      Direct createRecord or putRecord of those records in the authority's repo is refused.
+      Direct createRecord or putRecord of those records in the authority's repo is refused, and
+      clearRecords on that repo leaves the policy record in place. Pends when the authority isn't
+      the owner's account.
 
   - id: policy.managed-check-user-access
     suite: policy
@@ -1845,8 +2471,94 @@ assertions:
         lexicon: com.atproto.managedspace.checkAccess
         params: [space, repo, clientId]
         checks: >-
-          The harness managing app receives com.atproto.managedspace.checkAccess with space, repo
-          and, for an attested read, clientId, and its read and write answer decides access.
+          The harness managing app receives com.atproto.managedspace.checkAccess for the member,
+          with space and repo, under service auth from the space authority. While it answers read
+          false the member's credential request is refused; with read true it gets one; with write
+          true the member's write is tracked in the writer set. Attested reads (clientId) aren't
+          checked yet.
+      "2026-12-01":
+        quote: >-
+          The authority passes the space, plus the account being checked (`repo`) and the attested
+          `client_id` when it has them.
+        checks: >-
+          The harness managing app receives com.atproto.managedspace.checkAccess for the member,
+          with space and repo, under service auth from the space authority addressed to the
+          managingApp reference (did:web:harness.test#atproto_managing_app). While it answers read
+          false the member's credential request is refused; with read true it gets one; with write
+          true the member's write is tracked in the writer set. Attested reads (clientId) aren't
+          checked yet.
+
+  - id: policy.update-replaces-wholesale
+    suite: policy
+    section: "#space-policy"
+    quote: >-
+      `updateSpace` replaces the `policy` object wholesale.
+    level: must
+    basis: [definition]
+    roles: [space-host, pds]
+    requires: [policies.memberspace]
+    areas: []
+    checks: >-
+      A memberspace space created with publicRead and allowedApps, then updated with a policy that
+      sets neither, has neither in getSpace.
+
+  - id: policy.write-tracks-only
+    suite: policy
+    section: "#baseline-policies"
+    quote: >-
+      Write access controls whether the authority tracks the writer in `listRepos` and forwards
+      their `notifyWrite` notifications. It does not prevent an account from writing records into
+      its own space repo, and applications remain responsible for deciding which records to
+      include in their views.
+    level: must
+    basis: [definition]
+    roles: [space-host, pds]
+    requires: [policies.memberspace]
+    areas: [httpsig, jwt]
+    checks: >-
+      In a publicRead memberspace space without publicWrite, a non-member's write is accepted by
+      its repo host and not tracked in listRepos.
+    variants:
+      "2026-11-12":
+        quote: >-
+          Write access controls whether the authority tracks the writer in `listWriters` and
+          notifies syncers of their writes. It does not prevent an account from writing records
+          into its own space repo, and applications remain responsible for deciding which records
+          to include in their views.
+        checks: >-
+          In a publicRead memberspace space without publicWrite, a non-member's write is accepted
+          by its repo host and not tracked in listWriters.
+
+  - id: policy.config-private
+    suite: policy
+    section: "#publishing-to-readers"
+    quote: >-
+      By default, a space's policy and member list are visible only to the authority, through
+      `getSpace` and `listMembers`.
+    level: must
+    basis: [definition]
+    roles: [space-host, pds]
+    requires: [policies.memberspace]
+    areas: []
+    checks: >-
+      For a memberspace space with nothing published and one member, getSpace and listMembers are
+      refused to the member's session and to a request with no auth. The owner's own calls, which
+      answer 200, are the control.
+
+  - id: policy.members-persist-config-change
+    suite: policy
+    section: "#memberspace"
+    quote: >-
+      It persists across configuration changes and is discarded on [migration](#space-policy) to a
+      different policy.
+    level: must
+    basis: [definition]
+    roles: [space-host, pds]
+    requires: [policies.memberspace]
+    areas: []
+    checks: >-
+      After updateSpace changes a memberspace space's config but keeps its type, listMembers still
+      has the member with the same read and write.
 
   # --- deletion ----------------------------------------------------------------
 
@@ -1932,7 +2644,32 @@ assertions:
     areas: [httpsig, jwt]
     checks: >-
       After deleteSpace, a member's records are still on their repo host, and they're readable
-      again once the authority recreates the space with the same type and skey.
+      with a credential once the authority recreates the space with the same type and skey.
+
+  - id: deletion.authority-repo-cleared
+    suite: deletion
+    section: "#space-deletion"
+    quote: >-
+      The authority stops issuing credentials for the space and deletes all records in its own
+      repo in the space.
+    level: must
+    basis: [definition]
+    roles: [pds]
+    areas: []
+    checks: >-
+      The authority writes two records into a space, deletes it, and recreates it with the same
+      type and skey. Its repo in the space then lists no records. Pends when recreation is
+      refused.
+    variants:
+      "2026-12-01":
+        quote: >-
+          The authority stops issuing credentials for the space and deletes its own repo in the
+          space, along with all of its records.
+        checks: >-
+          The authority writes two records into a space, deletes it, and recreates it with the same
+          type and skey. Its repo in the space then lists no records, and its oplog, read with a
+          credential, has no op for either record: the repo was deleted, not emptied record by
+          record. Pends when recreation is refused.
 
   # --- migration ---------------------------------------------------------------
 
@@ -1946,7 +2683,10 @@ assertions:
     roles: [pds]
     areas: [star, cbor, lthash]
     checks: >-
-      getRepo from host A then importRepo to host B keeps data, with every record listed on B.
+      A member exports its repo in a publicRead space with getRepo, clears it, and imports the
+      archive back with importRepo: every record is listed again and the commit's data is the
+      exported one (the rev may change). Pends when the host won't take the archive back, since
+      the stack has no second host to migrate to.
 
   - id: migration.export-meta
     suite: migration
@@ -1960,8 +2700,63 @@ assertions:
     roles: [space-host, pds]
     areas: [star, cbor]
     checks: >-
-      exportSpaceMeta returns an atproto-space-meta STAR whose keys are policy, then policy
-      state, then writer/{did}, each section in strict byte order.
+      For a memberspace space with a member and an owner who wrote, exportSpaceMeta returns an
+      atproto-space-meta STAR (ver 1, the space) whose keys are policy, then policy state with
+      the member's key, then writer/{did} with the owner's, each section in strict byte order.
+
+  - id: migration.import-meta-rejects-malformed
+    suite: migration
+    section: "#space-meta-archive"
+    quote: >-
+      The importing host MUST reject the archive on a parse error, a missing, duplicate, or
+      out-of-order key, or a policy it doesn't implement (`UnsupportedPolicy`).
+    level: must
+    basis: [keyword]
+    roles: [pds]
+    areas: [star, cbor]
+    checks: >-
+      After the owner exports a space's meta archive and deletes the space, importSpaceMeta
+      refuses the archive truncated, without its policy key, with a duplicate writer key, with
+      its writer keys out of order, and with a policy type the host doesn't implement, the last
+      as UnsupportedPolicy. Importing the archive unchanged afterwards is the control, and pends
+      the row when refused.
+
+
+  - id: migration.kem-key-reserved
+    suite: migration
+    section: "#account-migration"
+    since: "2026-12-01"
+    quote: >-
+      As with the signing key, the new host reserves the KEM key with
+      `com.atproto.server.reserveKemKey` and includes it in
+      `com.atproto.identity.getRecommendedDidCredentials` (as `verificationMethods.atproto_kem`).
+    level: must
+    basis: [definition]
+    roles: [pds]
+    areas: []
+    checks: >-
+      com.atproto.server.reserveKemKey for an unused did:plc (or, if that needs auth, with the
+      account's session and no did) answers a P-256 did:key. For an
+      account on the host, getRecommendedDidCredentials lists verificationMethods.atproto_kem,
+      and it is the #atproto_kem key the account's DID document publishes.
+
+  - id: migration.plc-op-keeps-kem-key
+    suite: migration
+    section: "#account-migration"
+    since: "2026-12-01"
+    quote: >-
+      A PDS should refuse a PLC operation that would drop or replace the KEM key it holds for an
+      account.
+    level: should
+    basis: [keyword]
+    roles: [pds]
+    areas: []
+    checks: >-
+      An account created with the harness's key as its recovery key submits, through
+      com.atproto.identity.submitPlcOperation, operations the harness signs with that key. One
+      that keeps the PDS's credentials is accepted (the control). One without atproto_kem, and
+      one naming another KEM key, are refused, and the DID document still names the held key.
+      Pends when the host won't add the recovery key or refuses the control.
 
   - id: migration.import-meta
     suite: migration
@@ -1973,7 +2768,10 @@ assertions:
     roles: [pds]
     areas: [star, cbor]
     checks: >-
-      importSpaceMeta keeps policy, member list and writers, and rejects an archive with an unknown policy-state key.
+      The owner exports a publicRead space with a member and two writers, deletes it, and imports
+      the archive back: the policy, the member and both writers' repoRevs are as before. The same
+      archive with an unknown policy-state key added is refused. Pends when the host won't take
+      the archive back after deleteSpace, since the stack has no second host to migrate to.
 
   # --- conventions outside 0016 ------------------------------------------------
 

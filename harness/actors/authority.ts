@@ -64,8 +64,8 @@ export class ForeignAuthority {
   }
 
   /** A space credential for `space`, bound to `cnf` (#space-credential). */
-  credential(space: string, cnf: PublicKey, o: { jti?: string; ttlSec?: number } = {}): MintedCredential {
-    const iat = Math.floor(Date.now() / 1000);
+  credential(space: string, cnf: PublicKey, o: { jti?: string; ttlSec?: number; iat?: number } = {}): MintedCredential {
+    const iat = o.iat ?? Math.floor(Date.now() / 1000);
     const exp = iat + (o.ttlSec ?? 600);
     const jti = o.jti ?? hex(randomBytes(16));
     const token = signJwt({ typ: CREDENTIAL_TYP, kid: '#atproto' }, { iss: this.did, sub: space, cnf: { kid: didKey(cnf) }, iat, exp, jti }, this.key);

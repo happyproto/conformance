@@ -42,8 +42,8 @@ export function happyviewSession(key: ReturnType<typeof keyFromJwk>, accessToken
       dpopRequest(key, method, url, {
         accessToken,
         nonces,
-        headers: { ...headers, 'x-client-key': CLIENT_KEY, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        headers: { ...headers, 'x-client-key': CLIENT_KEY, ...(body === undefined || body instanceof Uint8Array ? {} : { 'content-type': 'application/json' }) },
+        ...(body === undefined ? {} : { body: body instanceof Uint8Array ? new Uint8Array(body) : JSON.stringify(body) }),
       }),
   };
 }

@@ -55,6 +55,8 @@ export interface PresentOptions {
   omitSignature?: boolean;
   /** Scheme spelling, e.g. lowercase (cred.scheme-case-insensitive). */
   scheme?: string;
+  /** The signature's label in Signature-Input and Signature (cred.httpsig-tag-not-label). */
+  label?: string;
 }
 
 /** Headers presenting `credential` to `audience`, signed by the bound key. */
@@ -72,8 +74,9 @@ export function presentCredential(credential: string, audience: string, key: Key
   const signer = o.signer ?? key;
   let sig: Uint8Array = p256.sign(utf8(base), signer.secret, { lowS: true });
   if (o.highS) sig = toHighS(sig);
-  headers['signature-input'] = `${LABEL}=${params}`;
-  headers.signature = `${LABEL}=:${b64(sig)}:`;
+  const label = o.label ?? LABEL;
+  headers['signature-input'] = `${label}=${params}`;
+  headers.signature = `${label}=:${b64(sig)}:`;
   return headers;
 }
 

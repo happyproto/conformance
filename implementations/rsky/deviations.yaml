@@ -1,1 +1,22 @@
-[]
+# rsky-pds. Each `expect` is the failure a local run recorded. Patterns match
+# the whole value.
+
+# Dev mode lets rsky reach the stack's private addresses, but its managing-app
+# lookup still refuses harness.test's did:web, so it never asks the harness.
+# A limit of the test stack, not of rsky's reading of the spec.
+- assertion: policy.managed-check-user-access
+  cause: private-address-outbound
+  reason: >-
+    rsky refuses to resolve the managing app's did:web, https://harness.test,
+    because it resolves to a private Docker address in the stack, so it never
+    calls checkAccess and refuses every credential request.
+  spec: "#managedspace"
+  tracking: HAP-825
+  since: "2026-12-24"
+  expect:
+    message: the space host issued or refused the member's credential without calling com\.atproto\.managedspace\.checkAccess on the managing app
+    evidence:
+      denied: >-
+        403 \{"error":"NotAuthorized","message":"https://harness\.test/\.well-known/did\.json: resolves to a private address"\}
+      granted: >-
+        403 \{"error":"NotAuthorized","message":"https://harness\.test/\.well-known/did\.json: resolves to a private address"\}

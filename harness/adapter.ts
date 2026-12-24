@@ -9,7 +9,10 @@ import type { Manifest } from './manifest.ts';
 /** How requests are authenticated as an account. Outside 0016 for password sessions; recorded, not graded. */
 export interface WriteAuth {
   mode: 'password-session' | 'oauth-dpop' | 'api-key';
-  /** Send an authenticated request, with any extra headers (e.g. Atproto-Space-Want-Mac). */
+  /**
+   * Send an authenticated request, with any extra headers (e.g. Atproto-Space-Want-Mac).
+   * A Uint8Array body goes as raw bytes with the caller's content-type; any other body as JSON.
+   */
   request(method: 'GET' | 'POST', url: string, body?: unknown, headers?: Record<string, string>): Promise<HttpResponse>;
 }
 
