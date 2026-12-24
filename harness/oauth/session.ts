@@ -50,8 +50,8 @@ export function dpopSession(tokens: TokenSet, key: KeyPair, clientId: string): W
       return dpopRequest(key, method, url, {
         accessToken: current.accessToken,
         nonces,
-        headers: body === undefined ? headers : { ...headers, 'content-type': 'application/json' },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        headers: body === undefined || body instanceof Uint8Array ? headers : { ...headers, 'content-type': 'application/json' },
+        body: body === undefined ? undefined : body instanceof Uint8Array ? new Uint8Array(body) : JSON.stringify(body),
       });
     },
   };

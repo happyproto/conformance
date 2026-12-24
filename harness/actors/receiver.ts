@@ -27,11 +27,12 @@ export type Method =
   | 'com.atproto.space.notifyRepoUpdate'
   | 'com.atproto.space.notifyWrite'
   | 'com.atproto.space.notifySpaceDeleted'
-  | 'com.atproto.managedspace.checkUserAccess';
+  | 'com.atproto.managedspace.checkUserAccess'
+  | 'com.atproto.managedspace.checkAccess';
 
 /** Methods that carry the registration token in their body instead of service auth (#registering-for-notifications). */
 const TOKEN_METHODS: readonly Method[] = ['com.atproto.space.confirmRegistration', 'com.atproto.space.notifySpaceUpdate'];
-const QUERY_METHODS: readonly Method[] = ['com.atproto.managedspace.checkUserAccess'];
+const QUERY_METHODS: readonly Method[] = ['com.atproto.managedspace.checkUserAccess', 'com.atproto.managedspace.checkAccess'];
 export const METHODS: readonly Method[] = [
   ...TOKEN_METHODS,
   'com.atproto.space.notifyRepoUpdate',
@@ -59,6 +60,11 @@ export interface AccessDecision {
   (q: { space: string; user: string; access: string; clientId?: string }): boolean;
 }
 
+/** The managing app's checkAccess answer (2026-11-12): read and write, independently. */
+export interface AccessAnswer {
+  (q: { space: string; repo: string; clientId?: string }): { read: boolean; write: boolean };
+}
+
 const readBody = (req: IncomingMessage) =>
   new Promise<string>((res, rej) => {
     let s = '';
@@ -79,6 +85,8 @@ export class Receiver {
   private authorities = new Set<string>();
   /** The managing app's answer; default refuses everyone. */
   decide: AccessDecision = () => false;
+  /** The managing app's checkAccess answer; default refuses everyone. */
+  access: AccessAnswer = () => ({ read: false, write: false });
   private waiters: { pred: (e: Received) => boolean; resolve: (e: Received) => void }[] = [];
 
   constructor(resolver: Resolver) {
@@ -105,7 +113,7 @@ export class Receiver {
 
   /** The audiences a service-auth method accepts. */
   private audiences(method: Method): string[] {
-    if (method === 'com.atproto.managedspace.checkUserAccess') return [MANAGING_APP_SERVICE];
+    if (method === 'com.atproto.managedspace.checkUserAccess' || method === 'com.atproto.managedspace.checkAccess') return [MANAGING_APP_SERVICE];
     const asHost = [...this.authorities].flatMap((d) => [d, `${d}#atproto_pds`]);
     if (method === 'com.atproto.space.notifyRepoUpdate') return asHost;
     // G1 notifyWrite is both repo host -> space host and space host -> syncer.
@@ -144,11 +152,13 @@ export class Receiver {
       const body =
         scripted?.body ??
         (status === 200
-          ? isQuery
-            ? { authorized: this.decide(input as never) }
-            : method === 'com.atproto.space.confirmRegistration'
-              ? { challenge: input.challenge }
-              : {}
+          ? method === 'com.atproto.managedspace.checkAccess'
+            ? this.access(input as never)
+            : isQuery
+              ? { authorized: this.decide(input as never) }
+              : method === 'com.atproto.space.confirmRegistration'
+                ? { challenge: input.challenge }
+                : {}
           : ok
             ? { error: 'ScriptedFailure', message: 'scripted' }
             : tokenMethod

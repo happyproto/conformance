@@ -65,7 +65,9 @@ export function bearer(token: string): WriteAuth {
         url,
         body === undefined
           ? { method, headers: { ...headers, authorization: `Bearer ${token}` } }
-          : { method, headers: { ...headers, authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) },
+          : body instanceof Uint8Array
+            ? { method, headers: { ...headers, authorization: `Bearer ${token}` }, body: new Uint8Array(body) }
+            : { method, headers: { ...headers, authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) },
       ),
   };
 }
