@@ -389,7 +389,7 @@
   z-index: 1;
   width: var(--suite-w);
   padding-left: var(--hv-space-4);
-  background: var(--hv-well);
+  background: var(--hv-well) linear-gradient(transparent, transparent);
   font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
   line-height: 52px;
