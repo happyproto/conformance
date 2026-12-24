@@ -604,6 +604,64 @@
   border-top: 0;
 }
 
+/* ---- Section heads ---------------------------------------------------- */
+
+/* A section's head stays in view while its section scrolls: all of it beside
+   a two-column section, and its title row as a bar everywhere else. */
+.hv-site-section {
+  --head: contents;
+  --pin: sticky;
+  --line-shift: calc(var(--hv-space-3) - var(--hv-space-6));
+  --bar-h: calc(var(--hv-text-page) * 1.15 + 2 * var(--hv-space-2));
+}
+
+@media (min-width: 1120px) {
+  .hv-site-section--split {
+    --head: grid;
+    --pin: static;
+    --line-shift: 0px;
+  }
+
+  .hv-site-section--split > :is(.hv-section-intro, .section-side) {
+    position: sticky;
+    top: calc(var(--hv-topbar-h) + var(--hv-space-6));
+    align-self: start;
+  }
+}
+
+.hv-site-section > .hv-section-intro,
+.section-side,
+.section-side > .hv-section-intro {
+  display: var(--head);
+}
+
+:is(.hv-site-section, .section-side) > .hv-section-intro > :is(.hv-section-intro-title, .section-bar) {
+  container-type: scroll-state;
+  position: var(--pin);
+  top: var(--hv-topbar-h);
+  z-index: 10;
+  margin: calc(-1 * var(--hv-space-2)) calc(-1 * var(--hv-space-3));
+  padding: var(--hv-space-2) var(--hv-space-3);
+  background: var(--hv-bg);
+}
+
+@container scroll-state(stuck: top) {
+  :is(.hv-site-section, .section-side) > .hv-section-intro > :is(.hv-section-intro-title, .section-bar)::after {
+    content: "";
+    position: absolute;
+    inset: auto var(--hv-space-3) 0;
+    border-bottom: 1px solid var(--hv-border);
+  }
+}
+
+:is(.hv-site-section, .section-side) > .hv-section-intro > .hv-section-intro-line {
+  margin-top: var(--line-shift);
+}
+
+.site .hv-site-section :is(:target, .suites) {
+  scroll-margin-top: calc(var(--hv-topbar-h) + var(--bar-h) + var(--hv-space-4));
+}
+
 /* ---- Callouts --------------------------------------------------------- */
 
 .callouts {
@@ -1112,17 +1170,8 @@
 /* ---- Spec coverage ---------------------------------------------------- */
 
 .section-side {
-  display: grid;
   align-content: start;
   gap: var(--hv-space-6);
-}
-
-@media (min-width: 1120px) {
-  .section-side {
-    position: sticky;
-    top: calc(var(--hv-topbar-h) + var(--hv-space-6));
-    align-self: start;
-  }
 }
 
 .coverage-figures {
