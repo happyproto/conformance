@@ -2,6 +2,7 @@
 // One revision's report for an implementation: its scores, deviations by
 // cause, every row by suite, its history, and the run behind it. The page's
 // own revision gets sections; another revision sits in a disclosure.
+import Button from '@happyview/design-system/astro/Button.astro'
 import Callout from '@happyview/design-system/astro/Callout.astro'
 import Icon from '@happyview/design-system/astro/Icon.astro'
 import Digest from './Digest.astro'
@@ -26,6 +27,7 @@ const order: Group[] = ['fail', 'deviation', 'provisional', 'error', 'pass', 'pe
 type Summary = { must_pass: number; must_applicable: number; should_pass: number; should_applicable: number }
 const roles = Object.entries(run.summary as Record<Role, Summary>) as [Role, Summary][]
 const suites = data.suites.filter((s) => run.rows.some((r) => r.suite === s))
+const opens = (s: string) => run.rows.some((r) => r.suite === s && r.group !== 'untested' && r.group !== 'pass')
 const candidate = impl.candidates[revision]
 const earlier = primary && impl.pinned_image && run.image !== impl.pinned_image
 
@@ -131,8 +133,10 @@ const ran = `${KIND_LABEL[run.kind]} on ${moment(run.started_at)}${run.slow ? ''
 )}
 
 <Wrap {...wrap(`tests${key}`)}>
-  <Intro id={`tests${key}`} title="All tests" icon="grid" revision={older} />
-  <div class="suites">
+  <Intro id={`tests${key}`} title="All tests" icon="grid" revision={older}>
+    <Fragment slot="actions"><Button size="sm" data-toggle-suites={`suites${key}`} aria-controls={`suites${key}`}>{suites.every(opens) ? 'Collapse all' : 'Expand all'}</Button></Fragment>
+  </Intro>
+  <div class="suites" id={`suites${key}`}>
     {suites.map((s) => {
       const t = run.bySuite[s]
       const untested = run.rows.filter((r) => r.suite === s && r.group === 'untested')
@@ -145,7 +149,7 @@ const ran = `${KIND_LABEL[run.kind]} on ${moment(run.started_at)}${run.slow ? ''
         t.na && `${t.na} don’t apply`,
       ].filter(Boolean)
       return (
-        <details class="suite" id={primary ? `suite-${s}` : `suite-${revision}-${s}`} open={rows.some((r) => r.group !== 'pass') || undefined}>
+        <details class="suite" id={primary ? `suite-${s}` : `suite-${revision}-${s}`} open={opens(s) || undefined}>
           <summary>
             <SuiteHeading class="suite-head">
               <Icon name="chevron-right" class="suite-toggle" />
@@ -212,3 +216,35 @@ const ran = `${KIND_LABEL[run.kind]} on ${moment(run.started_at)}${run.slow ? ''
   </dl>
   </div>
 </Wrap>
+
+<script>
+  import { onPage } from '@happyview/design-system/behaviors'
+
+  type Label = 'Expand all' | 'Collapse all'
+
+  onPage(() => {
+    const stops = [...document.querySelectorAll<HTMLButtonElement>('[data-toggle-suites]')].map((button) => {
+      const box = document.getElementById(button.dataset.toggleSuites ?? '')
+      const text = button.querySelector('.hv-button-body > span')
+      if (!box || !text) return () => {}
+      const groups = () => [...box.querySelectorAll<HTMLDetailsElement>(':scope > details')]
+      const sync = () => {
+        const label: Label = groups().every((group) => group.open) ? 'Collapse all' : 'Expand all'
+        text.textContent = label
+      }
+      const toggle = () => {
+        const open = !groups().every((group) => group.open)
+        for (const group of groups()) group.open = open
+        if (!open && box.getBoundingClientRect().top < button.getBoundingClientRect().bottom) box.scrollIntoView({ block: 'start' })
+      }
+      box.addEventListener('toggle', sync, true)
+      button.addEventListener('click', toggle)
+      sync()
+      return () => {
+        box.removeEventListener('toggle', sync, true)
+        button.removeEventListener('click', toggle)
+      }
+    })
+    return () => stops.forEach((stop) => stop())
+  })
+</script>

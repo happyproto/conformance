@@ -662,6 +662,14 @@
   scroll-margin-top: calc(var(--hv-topbar-h) + var(--bar-h) + var(--hv-space-4));
 }
 
+.section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hv-space-2) var(--hv-space-4);
+}
+
 /* ---- Callouts --------------------------------------------------------- */
 
 .callouts {
