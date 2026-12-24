@@ -1435,6 +1435,10 @@ assertions:
           In a space under the harness authority, a notifyCredentialsRevoked for a live credential
           with service auth from another DID, or with service auth that names the authority but
           another DID's key signed, is refused, and the credential still reads afterwards.
+      "2026-12-01":
+        quote: >-
+          The method is authenticated with service auth from the space authority addressed to the
+          DID of an account whose repo the receiving host serves.
 
   - id: cred.revocation-idempotent
     suite: credentials
@@ -2005,6 +2009,10 @@ assertions:
           and one with service auth naming the writer but signed with another key, are refused and
           don't put the writer in listWriters. A valid one afterwards, which is listed, is the
           control.
+      "2026-12-01":
+        quote: >-
+          These calls are authenticated using service auth from the writer's DID, addressed to the
+          space authority's DID.
 
   - id: writers.only-writers-listed
     suite: writer-set
@@ -2383,6 +2391,10 @@ assertions:
           false the member's credential request is refused; with read true it gets one; with write
           true the member's write is tracked in the writer set. Attested reads (clientId) aren't
           checked yet.
+      "2026-12-01":
+        quote: >-
+          The authority passes the space, plus the account being checked (`repo`) and the attested
+          `client_id` when it has them.
 
   - id: policy.update-replaces-wholesale
     suite: policy
@@ -2556,6 +2568,11 @@ assertions:
       The authority writes two records into a space, deletes it, and recreates it with the same
       type and skey. Its repo in the space then lists no records. Pends when recreation is
       refused.
+    variants:
+      "2026-12-01":
+        quote: >-
+          The authority stops issuing credentials for the space and deletes its own repo in the
+          space, along with all of its records.
 
   # --- migration ---------------------------------------------------------------
 

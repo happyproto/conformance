@@ -51,6 +51,7 @@ Each basis must also hold on its own:
 | `2026-11-12` | `2755e73a31` ("Release 11/12", #143) | atproto `d4def6e9` | The settled names (`authorizeSpaceSync`, `putMembers`, `notifyRepoUpdate`, RFC 9421 MACs) |
 | `2026-11-25` | `1831b5db05` ("Update URI scheme", #146) | atproto `d4def6e9` | The settled names, with `at:space/` URIs. There is no `at://` form of a space URI |
 | `2026-11-30` | `1363bfcc5a` ("Guidance on legacy auth", #149) | atproto `d4def6e9` | Adds "Legacy sessions": a PDS should not accept app-password sessions on space methods |
+| `2026-12-01` | `9624615ac4` ("Beta release", #147) | atproto `d4def6e9` | Names the service-auth audiences (`notifyRepoUpdate`, `notifyCredentialsRevoked`, `checkAccess`), reserves the KEM key on migration, and sets the `importRepo` and `listSpaces` scopes |
 
 How rows span revisions:
 - **One id across revisions.** A row keeps its id while it checks the same thing. Its own fields read as of its first revision: `since`, or the catalogue's base `revision`.

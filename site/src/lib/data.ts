@@ -35,6 +35,7 @@ export const REVISION_LABEL: Record<string, string> = {
   '2026-11-12': 'Release 11/12',
   '2026-11-25': 'at:space/ URIs',
   '2026-11-30': 'legacy sessions',
+  '2026-12-01': 'beta release',
 }
 
 export type Role = 'pds' | 'repo-host' | 'space-host'
