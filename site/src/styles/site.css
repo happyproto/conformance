@@ -83,6 +83,10 @@
   text-underline-offset: 0.2em;
 }
 
+:is(.ids, .impl-list, .page-meta) a {
+  text-decoration: none;
+}
+
 .hero-facts {
   display: grid;
   grid-template-columns: repeat(3, auto);
