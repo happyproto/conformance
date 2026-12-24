@@ -69,7 +69,7 @@ for (const r of a.revisions) {
           </blockquote>
           <figcaption>
             <span>{revs.join(', ')}</span>
-            {r.section_url && <a href={r.section_url}>{r.section}</a>}
+            {r.section_url && <a class="hv-mono" href={r.section_url}>{r.section}</a>}
             {r.basis.length > 0 && <span class="quote-basis">Why it counts: {r.basis.map((b) => BASIS[b as Basis] ?? b).join('; ')}.</span>}
             {r.checks !== a.checks && <span class="quote-basis">At {revs.join(' and ')} it checks: {r.checks}</span>}
           </figcaption>
