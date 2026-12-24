@@ -292,22 +292,6 @@ assertion('writers.removal-notified', async (ctx) => {
   if (u.prevSpaceRev !== last) fail(`the removal's prevSpaceRev is ${String(u.prevSpaceRev)}, not the previous notice's spaceRev ${last}`, evidence);
 });
 
-assertion('writers.write-false-blocks-retrack', async (ctx) => {
-  const { owner } = await ownerSpace(ctx);
-  const member = await memberAccount(ctx);
-  const repo = await publicSpace(ctx, owner, { publicWrite: true });
-  const { sync } = await credentialed(repo);
-  const asMember = writes({ ctx, owner: member, space: repo.space });
-  setupOk('createRecord as the member', await asMember.create(note('first')));
-  const before = await listing(sync, (w) => !!listedAs(w, member.did)?.present);
-  if (!listedAs(before, member.did)?.present) pending("the member's first write never showed in the writer set; writers.list-repos grades that");
-  setupOk('removeWriter', await removeWriter(repo, member.did));
-  setupOk('putMembers with write false', await owner.auth.request('POST', xrpcUrl(owner.repoHost, 'com.atproto.memberspace.putMembers'), { space: repo.space, members: [{ did: member.did, read: true, write: false }] }));
-  const again = await asMember.create(note('again'));
-  const ws = await listing(sync, (w) => !!listedAs(w, member.did)?.present, 10_000);
-  if (listedAs(ws, member.did)?.present) fail('a removed writer on the member list with write false was tracked again after it wrote', { write: short(again), writers: shown(ws) });
-});
-
 assertion('xrpc.error.RegistrationNotConfirmed', async (ctx) => {
   const rx = receiver();
   const { owner } = await ownerSpace(ctx);

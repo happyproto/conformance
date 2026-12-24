@@ -200,7 +200,7 @@ assertion('cred.revocation-audience', async (ctx) => {
     http(xrpcUrl(owner.repoHost, method), { ...json({ space, credentials: [c.jti] }), headers: { 'content-type': 'application/json', authorization: `Bearer ${authority.serviceAuth(aud, method)}` } });
   const answers: Record<string, string> = {};
   const accepted: string[] = [];
-  for (const aud of [`did:web:${new URL(owner.repoHost).host}`, authority.did]) {
+  for (const aud of [`did:web:${new URL(owner.repoHost).host}`, authority.did].filter((d) => d !== owner.did)) {
     const r = await send(aud);
     answers[`aud ${aud}`] = short(r);
     if (transient(r)) pending(`the revocation addressed to ${aud} answered ${short(r)}`);

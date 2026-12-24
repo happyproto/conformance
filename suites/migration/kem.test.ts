@@ -3,6 +3,9 @@
 // getRecommendedDidCredentials, and a PDS should refuse a PLC operation that
 // drops or replaces the KEM key it holds.
 //
+// A host may want service auth to reserve a key for a DID it doesn't serve
+// yet, so a refused reservation for an unused DID is retried without one.
+//
 // To sign PLC operations the harness needs a rotation key on the DID, so the
 // account for the second row is created with the harness's key as its
 // recovery key. A host that won't add one pends that row.
@@ -20,9 +23,11 @@ import { short, transient } from '../sync.ts';
 assertion('migration.kem-key-reserved', async (ctx) => {
   const { owner } = await ownerSpace(ctx);
   const unused = `did:plc:${base32(randomBytes(15)).slice(0, 24)}`;
-  const reserved = await http(xrpcUrl(owner.repoHost, 'com.atproto.server.reserveKemKey'), json({ did: unused }));
+  const reserve = (input: { did?: string }) => http(xrpcUrl(owner.repoHost, 'com.atproto.server.reserveKemKey'), json(input));
+  const forDid = await reserve({ did: unused });
+  const reserved = forDid.status === 401 || forDid.status === 403 ? await reserve({}) : forDid;
   if (transient(reserved)) pending(`reserveKemKey answered ${short(reserved)}`);
-  if (reserved.status !== 200) fail(`reserveKemKey for an unused DID answered ${short(reserved)}`, { answer: short(reserved) });
+  if (reserved.status !== 200) fail(`reserveKemKey answered ${short(reserved)}`, { forDid: short(forDid), answer: short(reserved) });
   const kemKey = reserved.body?.kemKey;
   let key: PublicKey | undefined;
   try {

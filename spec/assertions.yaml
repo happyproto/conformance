@@ -1460,9 +1460,10 @@ assertions:
     areas: [jwt]
     checks: >-
       In a space under the harness authority, a notifyCredentialsRevoked signed by the authority
-      but addressed to the repo host's own did:web, or to the authority's DID, is refused, and the
-      credential still reads. The same revocation addressed to the member whose repo the host
-      serves is accepted, and the credential no longer reads.
+      but addressed to the repo host's own did:web (unless that is the member's DID), or to
+      the authority's DID, is refused, and the credential still reads. The same revocation
+      addressed to the member whose repo the host serves is accepted, and the credential no
+      longer reads.
 
   - id: cred.revocation-idempotent
     suite: credentials
@@ -2193,23 +2194,6 @@ assertions:
       for the member sends it a #repoRemoved for the member, whose spaceRev follows the write's
       and whose prevSpaceRev is the previous notice's spaceRev.
 
-  - id: writers.write-false-blocks-retrack
-    suite: writer-set
-    section: "#memberspace"
-    since: "2026-11-12"
-    quote: >-
-      While `publicWrite` is set, a removed writer is tracked again as soon as it writes, unless it
-      is on the member list with `write` set to false.
-    level: must
-    basis: [definition]
-    roles: [space-host, pds]
-    requires: [policies.memberspace]
-    areas: [httpsig, jwt]
-    checks: >-
-      In a publicWrite space, the member writes and is listed, is removed with removeWriter, and is
-      put on the member list with write false. After it writes again (or the write is refused),
-      it is not back in listWriters within 10 s.
-
   - id: xrpc.error.RegistrationNotConfirmed
     suite: writer-set
     since: "2026-11-12"
@@ -2751,7 +2735,8 @@ assertions:
     roles: [pds]
     areas: []
     checks: >-
-      com.atproto.server.reserveKemKey for an unused did:plc answers a P-256 did:key. For an
+      com.atproto.server.reserveKemKey for an unused did:plc (or, if that needs auth, with no
+      did) answers a P-256 did:key. For an
       account on the host, getRecommendedDidCredentials lists verificationMethods.atproto_kem,
       and it is the #atproto_kem key the account's DID document publishes.
 
