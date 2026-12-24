@@ -829,7 +829,7 @@
   transition: transform var(--hv-duration);
 }
 
-.suite[open] .suite-toggle {
+.suite[open] > summary .suite-toggle {
   transform: rotate(90deg);
 }
 
