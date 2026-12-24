@@ -1,0 +1,14 @@
+---
+// What a row's message says, in words: a role or capability the server
+// doesn't claim reads as a sentence, and a response body is set as code.
+import { ROLE_LABEL, type Role } from '../lib/data'
+interface Props { message: string | null | undefined }
+const { message } = Astro.props
+const role = message ? /^role (\S+) not claimed$/.exec(message) : null
+const capability = message ? /^capability (\S+) not claimed$/.exec(message) : null
+const body = message ? /^(.*? answered \d+ )(\{.*\}|".*?")(.*)$/.exec(message) : null
+---
+{role ? <>{ROLE_LABEL[role[1] as Role] ?? role[1]} isn’t one of its jobs</>
+  : capability ? <>doesn’t claim <code>{capability[1]}</code></>
+  : body ? <>{body[1]}<code class="said-body">{body[2]}</code>{body[3]}</>
+  : message ?? ''}

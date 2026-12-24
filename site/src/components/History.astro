@@ -1,42 +1,81 @@
 ---
-// The last 90 days of runs for one revision: the share of graded must rows
-// that passed, per run, drawn at build time. Each run is also a row in the
-// table under it, which carries the same figures.
-import { day, KIND_LABEL, type Impl } from '../lib/data'
+// The last 90 days of runs for one revision: required checks passing per
+// job, in a table where back-to-back runs with the same image and the same
+// figures share a row. A line is drawn only once there's a trend to see.
+import { day, KIND_LABEL, ROLE_LABEL, shortDigest, type Impl, type Role } from '../lib/data'
 interface Props { runs: Impl['history']; revision: string }
 const { runs, revision } = Astro.props
-const points = runs
-  .filter((r) => r.revision === revision)
-  .map((r) => {
-    const roles = Object.values(r.summary as Record<string, { must_pass: number; must_applicable: number }>)
-    const pass = roles.reduce((n, s) => n + s.must_pass, 0)
-    const all = roles.reduce((n, s) => n + s.must_applicable, 0)
-    return { ...r, share: all ? pass / all : null }
-  })
-  .reverse()
-const W = 640, H = 120, PAD = 28
+type Summary = { must_pass: number; must_applicable: number }
+const ROLES: Role[] = ['pds', 'repo-host', 'space-host']
+const summaryOf = (r: Impl['history'][number]) => r.summary as Partial<Record<Role, Summary>>
+const oldestFirst = runs.filter((r) => r.revision === revision).reverse()
+const roles = ROLES.filter((role) => oldestFirst.some((r) => summaryOf(r)[role]))
+const figures = (r: Impl['history'][number]) => roles.map((role) => { const s = summaryOf(r)[role]; return s ? `${s.must_pass}/${s.must_applicable}` : '' }).join(' ')
+
+type Stretch = { first: Impl['history'][number]; last: Impl['history'][number]; count: number }
+const stretches: Stretch[] = []
+for (const r of oldestFirst) {
+  const prev = stretches.at(-1)
+  if (prev && prev.last.image === r.image && prev.last.kind === r.kind && figures(prev.last) === figures(r)) {
+    prev.last = r
+    prev.count++
+  } else stretches.push({ first: r, last: r, count: 1 })
+}
+stretches.reverse()
+
+const points = oldestFirst.map((r) => {
+  const all = Object.values(summaryOf(r)) as Summary[]
+  const applicable = all.reduce((n, s) => n + s.must_applicable, 0)
+  return { ...r, share: applicable ? all.reduce((n, s) => n + s.must_pass, 0) / applicable : null }
+}).filter((p) => p.share !== null)
+const drawn = new Set(points.map((p) => p.share)).size >= 3
+const W = 640, H = 120, LEFT = 8, RIGHT = 12
 const t0 = points.length ? Date.parse(points[0].started_at) : 0
 const t1 = points.length ? Date.parse(points[points.length - 1].started_at) : 1
-const x = (iso: string) => (t1 === t0 ? W / 2 : PAD + ((Date.parse(iso) - t0) / (t1 - t0)) * (W - 2 * PAD))
+const x = (iso: string) => (t1 === t0 ? W / 2 : LEFT + ((Date.parse(iso) - t0) / (t1 - t0)) * (W - LEFT - RIGHT))
 const y = (share: number) => 8 + (1 - share) * (H - 24)
-const drawn = points.filter((p) => p.share !== null)
-const path = drawn.map((p, i) => `${i ? 'L' : 'M'}${x(p.started_at).toFixed(1)},${y(p.share!).toFixed(1)}`).join(' ')
+const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(p.started_at).toFixed(1)},${y(p.share!).toFixed(1)}`).join(' ')
 ---
-{drawn.length > 0 && (
-  <figure class="history" style="margin:0">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Required checks passing in each run at ${revision}. The table below has the same numbers.`}>
-      <line class="axis" x1={PAD} x2={W - PAD} y1={y(1)} y2={y(1)} />
-      <line class="axis" x1={PAD} x2={W - PAD} y1={y(0)} y2={y(0)} />
-      <text class="tick" x={0} y={y(1) + 4}>100%</text>
-      <text class="tick" x={0} y={y(0) + 4}>0%</text>
-      {drawn.length > 1 && <path class="line" d={path} />}
-      {drawn.map((p) => <circle class="dot" data-kind={p.kind} cx={x(p.started_at)} cy={y(p.share!)} r="3.5"><title>{`${day(p.started_at)}: ${Math.round(100 * p.share!)}%`}</title></circle>)}
-      <text class="tick" x={PAD} y={H - 2}>{day(points[0].started_at)}</text>
-      {points.length > 1 && <text class="tick" x={W - PAD} y={H - 2} text-anchor="end">{day(points[points.length - 1].started_at)}</text>}
-    </svg>
-    <figcaption class="muted small">
-      Required checks passing in each run over the last 90 days. {drawn.length === 1 ? 'One run so far.' : `${drawn.length} runs.`}
+{drawn && (
+  <figure class="history">
+    <div class="history-chart">
+      <div class="history-y" aria-hidden="true"><span class="tick">100%</span><span class="tick">0%</span></div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Share of required checks passing, all its jobs together, in each run at ${revision}.`}>
+        <line class="axis" x1={LEFT} x2={W - RIGHT} y1={y(1)} y2={y(1)} />
+        <line class="axis" x1={LEFT} x2={W - RIGHT} y1={y(0)} y2={y(0)} />
+        <path class="line" d={path} />
+        {points.map((p) => <circle class="dot" data-kind={p.kind} cx={x(p.started_at)} cy={y(p.share!)} r="3.5"><title>{`${day(p.started_at)}: ${Math.round(100 * p.share!)}%`}</title></circle>)}
+      </svg>
+      <div class="history-x" aria-hidden="true"><span class="tick">{day(points[0].started_at)}</span><span class="tick">{day(points[points.length - 1].started_at)}</span></div>
+    </div>
+    <figcaption class="history-caption">
+      Share of required checks passing, all its jobs together.
       {points.some((p) => p.kind === 'candidate') && ' Filled dots are newer images we tried out before switching.'}
     </figcaption>
   </figure>
+)}
+{stretches.length > 0 && (
+  <div class="hv-table-wrap">
+    <table class="hv-table history-table">
+      <thead>
+        <tr><th>Run</th><th>Kind</th><th>Image</th>{roles.map((role) => <th class="hv-num">{ROLE_LABEL[role]}</th>)}</tr>
+      </thead>
+      <tbody>
+        {stretches.map(({ first, last, count }) => (
+          <tr>
+            <td>
+              {last.ci_url ? <a href={last.ci_url}>{day(last.started_at)}</a> : day(last.started_at)}
+              {count > 1 && <span class="cell-detail">{count} runs since {day(first.started_at)}</span>}
+            </td>
+            <td>{KIND_LABEL[last.kind]}</td>
+            <td><code title={last.image}>{shortDigest(last.image)}</code></td>
+            {roles.map((role) => {
+              const s = summaryOf(last)[role]
+              return <td class="hv-num">{s ? <>{s.must_pass}<span class="of">/{s.must_applicable}</span></> : '–'}</td>
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 )}

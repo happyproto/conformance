@@ -37,6 +37,20 @@ export const REVISION_LABEL: Record<string, string> = {
   '2026-11-30': 'legacy sessions',
 }
 
+export type Role = 'pds' | 'repo-host' | 'space-host'
+export const ROLE_LABEL: Record<Role, string> = { pds: 'PDS', 'repo-host': 'Repo host', 'space-host': 'Space host' }
+
+/** The tally's worst graded state, for a cell that shows one mark. */
+export type Verdict = Extract<Group, 'pass' | 'deviation' | 'fail' | 'provisional' | 'error'>
+export const verdict = (t: Tally): Verdict | null =>
+  (['fail', 'error', 'deviation', 'provisional', 'pass'] as const).find((g) => t[g] > 0) ?? null
+
+/** "Name (detail)" in a manifest becomes the name, with the detail apart. */
+export const nameParts = (name: string) => {
+  const m = /^(.*?)\s*\((.+)\)$/.exec(name)
+  return m ? { name: m[1], detail: m[2] } : { name, detail: null }
+}
+
 export const GROUP_LABEL: Record<Group, string> = {
   pass: 'pass',
   deviation: 'known deviation',
@@ -89,6 +103,8 @@ export const gridRun = (impl: Impl) => {
   const runs = latestRuns(impl)
   return impl.spec_revisions.map((rev) => runs.find((r) => r.revision === rev)).find(Boolean) ?? runs[0]
 }
+
+export const REPO = 'https://github.com/happyproto/conformance'
 
 export const assertionHref = (id: string) => `/assertion/${id}/`
 export const implHref = (id: string) => `/impl/${id}/`

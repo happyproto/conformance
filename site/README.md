@@ -1,6 +1,6 @@
 # The results site
 
-Static Astro, built from the `results` branch (design ch. 8). It follows the HappyProto design system (`@happyview/design-system`): the system sans and the mono, its tokens, and its frame, window, callout and table components.
+Static Astro, built from the `results` branch (design ch. 8). It's built in HappyUI (`@happyview/design-system`'s `happyui.css`), laid out like happyproto.at, in both themes. The top bar, footer, page head, section head and callout are components in `src/components/`, ready to move into the design system.
 
 ```sh
 bun install                                   # in the repository root and in site/
@@ -16,7 +16,7 @@ How a build works:
 
 | Page | Shows |
 |---|---|
-| `/` | The grid: each implementation's newest run per revision, by suite, with a legend. Then the pairing grid, empty until the harness runs pairings. |
+| `/` | Each implementation's required checks per role, then the grid: its newest run per revision, by suite, with a legend. Then the pairings, hidden until the harness runs any. |
 | `/impl/<id>/` | What its manifest rules out, the score per role, the run (image digest, source revision, CI link), deviations by cause with each entry's age, every row by suite, and 90 days of history. |
 | `/assertion/<id>/` | The quoted sentence per revision, with a link to the pinned anchor, its level and basis, and each implementation's result or why it doesn't apply. |
 | `/spec/` | Every section of each pinned revision, and the assertions that cite it. |

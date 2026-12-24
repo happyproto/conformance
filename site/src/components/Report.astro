@@ -1,0 +1,250 @@
+---
+// One revision's report for an implementation: its scores, deviations by
+// cause, every row by suite, its history, and the run behind it. The page's
+// own revision gets sections; another revision sits in a disclosure.
+import Button from '@happyview/design-system/astro/Button.astro'
+import Callout from '@happyview/design-system/astro/Callout.astro'
+import Icon from '@happyview/design-system/astro/Icon.astro'
+import Digest from './Digest.astro'
+import History from './History.astro'
+import Intro from './Intro.astro'
+import Said from './Said.astro'
+import State from './State.astro'
+import { assertionHref, data, day, graded, KIND_LABEL, moment, pct, REPO, ROLE_LABEL, scored, trackingUrl, type Group, type Impl, type Role, type RunView } from '../lib/data'
+
+interface Props { impl: Impl; revision: string; run: RunView; primary: boolean }
+const { impl, revision, run, primary } = Astro.props
+const older = primary ? undefined : revision
+const key = primary ? '' : `-${revision}`
+const Wrap = primary ? 'section' : 'div'
+const wrap = (id: string) => (primary ? { class: 'hv-site-section', 'aria-labelledby': id } : { class: 'block' })
+const SuiteHeading = primary ? 'h3' : 'h5'
+
+const OLD_DAYS = 30
+type Level = 'must' | 'should' | 'info'
+const LEVEL: Record<Level, string> = { must: 'required', should: 'recommended', info: 'info' }
+const order: Group[] = ['fail', 'deviation', 'provisional', 'error', 'pass', 'pending', 'untested', 'na']
+type Summary = { must_pass: number; must_applicable: number; should_pass: number; should_applicable: number }
+const roles = Object.entries(run.summary as Record<Role, Summary>) as [Role, Summary][]
+const suites = data.suites.filter((s) => run.rows.some((r) => r.suite === s))
+const opens = (s: string) => run.rows.some((r) => r.suite === s && r.group !== 'untested' && r.group !== 'pass')
+const candidate = impl.candidates[revision]
+const earlier = primary && impl.pinned_image && run.image !== impl.pinned_image
+
+type Entry = RunView['deviations'][number]['entries'][number]
+const byReason = (entries: Entry[]) => {
+  const out: { reason: string; tracking: string; since: string; age_days: number; ids: string[] }[] = []
+  for (const e of entries) {
+    const same = out.find((o) => o.reason === e.reason && o.tracking === e.tracking && o.since === e.since)
+    if (same) same.ids.push(e.assertion)
+    else out.push({ reason: e.reason, tracking: e.tracking, since: e.since, age_days: e.age_days, ids: [e.assertion] })
+  }
+  return out
+}
+const age = (d: number) => (d === 0 ? 'less than a day' : `${d} ${d === 1 ? 'day' : 'days'}`)
+const failing = run.deviations.reduce((n, c) => n + c.entries.length, 0)
+const causes = run.deviations.length
+const ran = `${KIND_LABEL[run.kind]} on ${moment(run.started_at)}${run.slow ? '' : ', skipping the slow checks'}.`
+---
+<Wrap {...wrap(`scores${key}`)}>
+  {primary
+    ? <Intro id="scores" title={`Spec ${revision}`} icon="implementations">{ran}</Intro>
+    : <p class="hv-section-intro-line">{ran}</p>}
+
+  <dl class="scores">
+    {roles.map(([role, s]) => (
+      <div class="score" data-full={String(s.must_pass === s.must_applicable)}>
+        <dt>{ROLE_LABEL[role] ?? role}</dt>
+        <dd class="score-figure">{s.must_pass}<span class="of">/{s.must_applicable}</span></dd>
+        <dd class="score-detail">
+          <span>required, {pct(s.must_pass, s.must_applicable)}</span>
+          {s.should_applicable > 0 && <span>{s.should_pass}/{s.should_applicable} recommended</span>}
+        </dd>
+      </div>
+    ))}
+  </dl>
+
+  {(earlier || candidate || (primary && (impl.limits.length > 0 || impl.patches.length > 0))) && (
+    <div class="callouts">
+      {earlier && (
+        <Callout title="These results are from an earlier image" tone="caution">
+          <p>
+            We now test <Digest image={impl.pinned_image!} short />, but it hasn’t run yet. Until it does, this page shows the
+            last run of <Digest image={run.image} short />.
+          </p>
+        </Callout>
+      )}
+      {candidate && (
+        <Callout title={`We tested a newer image on ${day(candidate.started_at)}`}>
+          {candidate.infrastructure || candidate.total.error > 0 ? (
+            <p>
+              Something broke on our side during that run, so it doesn’t count, and we’re staying on the current image.
+              {candidate.ci_url && <> <a href={candidate.ci_url}>See the run</a>.</>}
+            </p>
+          ) : (
+            <p>
+              <Digest image={candidate.image} short /> passed {candidate.total.pass} of {scored(candidate.total)} counted tests.
+              {candidate.unexpected === 0 ? ' Nothing surprising, so we’ll switch to it once the pin PR merges.' : ` ${candidate.unexpected} ${candidate.unexpected === 1 ? 'result was' : 'results were'} unexpected, so we’re staying on the current image for now.`}
+              {candidate.ci_url && <> <a href={candidate.ci_url}>See the run</a>.</>}
+            </p>
+          )}
+        </Callout>
+      )}
+      {primary && impl.limits.length > 0 && (
+        <Callout title="What doesn’t apply here">
+          <ul class="bullets">{impl.limits.map((l) => <li>{l}</li>)}</ul>
+        </Callout>
+      )}
+      {primary && impl.patches.length > 0 && (
+        <Callout title="How the tested image differs from upstream">
+          <ul class="bullets">{impl.patches.map((p) => <li>{p}</li>)}</ul>
+        </Callout>
+      )}
+    </div>
+  )}
+</Wrap>
+
+{run.deviations.length > 0 && (
+  <Wrap {...wrap(`deviations${key}`)}>
+    <Intro id={`deviations${key}`} title="Known deviations" icon="deviation" revision={older}>
+      {`${failing} failing ${failing === 1 ? 'test' : 'tests'} the project already knows about, from ${causes} ${causes === 1 ? 'cause' : 'causes'}. They still count against the score. `}<a href="/about/#gaps">How known gaps work</a>.
+    </Intro>
+    <div class="causes">
+      {run.deviations.map((c) => (
+        <article class="cause">
+          <header class="cause-head">
+            <SuiteHeading class="cause-name"><code>{c.cause}</code></SuiteHeading>
+            <span class="hv-badge hv-badge--warning">{c.entries.length} {c.entries.length === 1 ? 'test' : 'tests'}</span>
+          </header>
+          {byReason(c.entries).map((r) => (
+            <div class="cause-reason">
+              <p>{r.reason}</p>
+              <p class="ids">{r.ids.map((id) => <a href={assertionHref(id)}><code>{id}</code></a>)}</p>
+              <p class="cause-meta">
+                <span>tracking {trackingUrl(r.tracking) ? <a href={r.tracking}>{r.tracking.replace(/^https?:\/\//, '')}</a> : r.tracking}</span>
+                <span class:list={[{ 'hv-warning-text': r.age_days > OLD_DAYS }]}>known for {age(r.age_days)} at this run, since {r.since}</span>
+              </p>
+            </div>
+          ))}
+        </article>
+      ))}
+    </div>
+  </Wrap>
+)}
+
+<Wrap {...wrap(`tests${key}`)}>
+  <Intro id={`tests${key}`} title="All tests" icon="grid" revision={older}>
+    <Fragment slot="actions"><Button size="sm" data-toggle-suites={`suites${key}`} aria-controls={`suites${key}`}>{suites.every(opens) ? 'Collapse all' : 'Expand all'}</Button></Fragment>
+  </Intro>
+  <div class="suites" id={`suites${key}`}>
+    {suites.map((s) => {
+      const t = run.bySuite[s]
+      const untested = run.rows.filter((r) => r.suite === s && r.group === 'untested')
+      const rows = run.rows.filter((r) => r.suite === s && r.group !== 'untested').sort((a, b) => order.indexOf(a.group as Group) - order.indexOf(b.group as Group) || (a.id < b.id ? -1 : 1))
+      const extra = [
+        t.provisional && `${t.provisional} provisional`,
+        t.error && `${t.error} ${t.error === 1 ? 'error' : 'errors'}`,
+        t.pending && `${t.pending} pending`,
+        t.untested && `${t.untested} without a test yet`,
+        t.na && `${t.na} don’t apply`,
+      ].filter(Boolean)
+      return (
+        <details class="suite" id={primary ? `suite-${s}` : `suite-${revision}-${s}`} open={opens(s) || undefined}>
+          <summary>
+            <SuiteHeading class="suite-head">
+              <Icon name="chevron-right" class="suite-toggle" />
+              <span class="suite-name hv-mono">{s}</span>
+              {graded(t) > 0 && <span class="suite-figure">{t.pass}<span class="of">/{scored(t)}</span></span>}
+              {extra.length > 0 && <span class="suite-extra">{extra.join(', ')}</span>}
+            </SuiteHeading>
+          </summary>
+          {rows.length > 0 && (
+            <div class="hv-table-wrap">
+              <table class="hv-table rows">
+                <thead><tr><th class="col-state">Result</th><th class="col-id">Test</th><th>What we saw</th></tr></thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr>
+                      <td class="col-state"><State group={r.group as Group} label={r.display} /></td>
+                      <td class="col-id">
+                        <a href={assertionHref(r.id)}><code>{r.id}</code></a>
+                        {r.level !== 'must' && <span class="level">{LEVEL[r.level as Level] ?? r.level}</span>}
+                      </td>
+                      <td class="why">
+                        <Said message={r.message} />
+                        {r.changed && <span class="note">A known gap, but it failed in a new way: {r.changed}</span>}
+                        {r.provisional && <span class="note">Not counted yet: {r.provisional} <a href="/about/#provisional">Why</a></span>}
+                        {r.group === 'fail' && r.level === 'should' && <span class="note">A warning: it counts against the recommended score only.</span>}
+                        {(r.group === 'fail' || r.group === 'error') && run.ci_url && <span class="note"><a href={run.ci_url}>See the failing run</a></span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {untested.length > 0 && (
+            <p class="untested">
+              <State group="untested" label={`${untested.length} ${untested.length === 1 ? 'check doesn’t' : 'checks don’t'} have a test yet`} />
+              <span class="ids">{untested.map((r) => <a href={assertionHref(r.id)}><code>{r.id}</code></a>)}</span>
+            </p>
+          )}
+        </details>
+      )
+    })}
+  </div>
+</Wrap>
+
+<Wrap {...wrap(`history${key}`)}>
+  <Intro id={`history${key}`} title="History" icon="history" revision={older} />
+  <History runs={impl.history} revision={revision} />
+</Wrap>
+
+<Wrap {...wrap(`run${key}`)}>
+  <Intro id={`run${key}`} title="The run" icon="data" revision={older} />
+  <div class="panel">
+  <dl class="hv-facts panel-body">
+    <div class="hv-fact hv-fact--two"><dt>Run id</dt><dd><code>{run.id}</code></dd></div>
+    <div class="hv-fact"><dt>Logs</dt><dd>{run.ci_url ? <a href={run.ci_url}>CI run and logs</a> : <span class="hv-muted">run locally, no CI log</span>}</dd></div>
+    <div class="hv-fact hv-fact--wide"><dt>Image</dt><dd><Digest image={run.image} /></dd></div>
+    <div class="hv-fact"><dt>Source revision</dt><dd>{run.source_revision ? <code>{run.source_revision.slice(0, 12)}</code> : <span class="hv-muted">not recorded</span>}</dd></div>
+    <div class="hv-fact"><dt>Suite commit</dt><dd><a href={`${REPO}/tree/${run.suite_commit}`}><code>{run.suite_commit}</code></a></dd></div>
+    {run.fingerprint && <div class="hv-fact"><dt>Fingerprint</dt><dd><code title={run.fingerprint}>{run.fingerprint.slice(7, 19)}</code></dd></div>}
+    <div class="hv-fact hv-fact--two"><dt>Setup</dt><dd><span>spaces <code>{run.setup_mode.spaces}</code>, accounts <code>{run.setup_mode.accounts}</code>, writes by <code>{run.write_auth}</code></span></dd></div>
+    <div class="hv-fact hv-fact--two"><dt>Also in the stack</dt><dd>{run.peers.map((p) => <span>{p.id}{p.as ? ` as ${p.as}` : ''} <Digest image={p.image} short /></span>)}</dd></div>
+    {run.previous_attempts.length > 0 && <div class="hv-fact hv-fact--wide"><dt>Earlier attempt</dt><dd>Rerun after {run.previous_attempts.map((a) => `${a.errored.length} error(s) and ${a.failed.length} fail(s) in ${a.id}`).join('; ')}</dd></div>}
+  </dl>
+  </div>
+</Wrap>
+
+<script>
+  import { onPage } from '@happyview/design-system/behaviors'
+
+  type Label = 'Expand all' | 'Collapse all'
+
+  onPage(() => {
+    const stops = [...document.querySelectorAll<HTMLButtonElement>('[data-toggle-suites]')].map((button) => {
+      const box = document.getElementById(button.dataset.toggleSuites ?? '')
+      const text = button.querySelector('.hv-button-body > span')
+      if (!box || !text) return () => {}
+      const groups = () => [...box.querySelectorAll<HTMLDetailsElement>(':scope > details')]
+      const sync = () => {
+        const label: Label = groups().every((group) => group.open) ? 'Collapse all' : 'Expand all'
+        text.textContent = label
+      }
+      const toggle = () => {
+        const open = !groups().every((group) => group.open)
+        for (const group of groups()) group.open = open
+        if (!open && box.getBoundingClientRect().top < button.getBoundingClientRect().bottom) box.scrollIntoView({ block: 'start' })
+      }
+      box.addEventListener('toggle', sync, true)
+      button.addEventListener('click', toggle)
+      sync()
+      return () => {
+        box.removeEventListener('toggle', sync, true)
+        button.removeEventListener('click', toggle)
+      }
+    })
+    return () => stops.forEach((stop) => stop())
+  })
+</script>
