@@ -170,6 +170,14 @@
   ],
   "excluded": [
     {
+      "file": "test/fixtures/results/cocoon-2026-12-24.json",
+      "reason": "A fast local run graded at 2026-12-01, which Cocoon doesn't claim yet. Committed so the deviation-list check covers the 2026-12-01 entries; not a pass source."
+    },
+    {
+      "file": "test/fixtures/results/rsky-2026-12-24.json",
+      "reason": "A fast local run graded at 2026-12-01, which rsky doesn't claim yet. Committed so the deviation-list check covers the 2026-12-01 entries; not a pass source."
+    },
+    {
       "file": "test/fixtures/results/example-happyview.json",
       "reason": "A hand-written example of the format, not a run."
     },

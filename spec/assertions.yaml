@@ -2735,8 +2735,8 @@ assertions:
     roles: [pds]
     areas: []
     checks: >-
-      com.atproto.server.reserveKemKey for an unused did:plc (or, if that needs auth, with no
-      did) answers a P-256 did:key. For an
+      com.atproto.server.reserveKemKey for an unused did:plc (or, if that needs auth, with the
+      account's session and no did) answers a P-256 did:key. For an
       account on the host, getRecommendedDidCredentials lists verificationMethods.atproto_kem,
       and it is the #atproto_kem key the account's DID document publishes.
 
