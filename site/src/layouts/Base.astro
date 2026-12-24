@@ -58,8 +58,7 @@ const columns: FooterColumn[] = [
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
-    {/* site.yml's smoke check compares this with the store's index/latest.json. */}
-    <meta name="conformance-updated" content={g.store_updated_at ?? ''} />
+    <slot name="head" />
     <ClientRouter />
   </head>
   <body class="hv-root hv-site site">

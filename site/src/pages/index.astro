@@ -41,8 +41,11 @@ const columnHighlight = rows
     return `.grid:has(tbody td:nth-child(${n}):is(:hover, :focus-within)) :is(td, th):nth-child(${n}) { --col-hl: 1; }`
   })
   .join('\n')
+
+const build: string | undefined = process.env.BUILD_ID
 ---
 <Base title="Spaces conformance" description="This site tracks PDS and space host conformance with the atproto spaces spec. If a PDS implementation is missing from this list, make an issue so we can get it added!" current="results">
+  {build && <meta slot="head" name="hv-build" content={build} />}
   <section class="hero" aria-labelledby="title">
     <div class="hero-head">
       <p class="crumb" aria-hidden="true">happyproto <span>//</span> conformance</p>

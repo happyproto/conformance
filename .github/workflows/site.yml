@@ -99,6 +99,7 @@ jobs:
           RESULTS_STORE: ${{ steps.store.outputs.store }}
           SEED: ${{ steps.store.outputs.store == '' && 'fixtures' || '' }}
           SITE_URL: ${{ vars.SITE_URL }}
+          BUILD_ID: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && format('{0}-{1}', github.sha, github.run_id) || '' }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -158,6 +159,12 @@ jobs:
       group: site-wisp-publish
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: site/scripts/smoke-check.sh
+          sparse-checkout-cone-mode: false
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-${{ github.run_id }}
@@ -173,24 +180,14 @@ jobs:
           WISP_SITE: ${{ vars.WISP_SITE }}
           WISPCTL_APP_PASSWORD: ${{ secrets.WISP_APP_PASSWORD }}
 
-      # The live page carries the newest run's time the build saw (the
-      # conformance-updated meta tag). wisp.place can serve an empty page for
-      # a minute or more after a deploy, so the check backs off for five to
-      # seven minutes and passes as soon as the meta matches.
+      # / must carry this run's hv-build stamp (site/src/pages/index.astro).
+      # The run ID tells apart the deploys after Nightly and Candidate, which
+      # rebuild the same commit with new results. Retried for up to five
+      # minutes, through wisp's "Site is updating" window, so a deploy that
+      # wisp hasn't taken live fails rather than passing on the last build.
       - name: Smoke check
         if: vars.SITE_URL != ''
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-        run: |
-          expected=$(grep -o '<meta name="conformance-updated" content="[^"]*"' dist/index.html | sed 's/.*content="//; s/"$//')
-          [ -n "$expected" ] || { echo "::error::dist/index.html has no conformance-updated meta"; exit 1; }
-          attempt=0
-          for wait in 0 10 15 20 30 45 60 60 60; do
-            sleep "$wait"
-            attempt=$((attempt + 1))
-            live=$(curl -sS --max-time 15 -H 'Cache-Control: no-cache' "$SITE_URL/?smoke=$GITHUB_RUN_ID-$attempt" | grep -o '<meta name="conformance-updated" content="[^"]*"' | sed 's/.*content="//; s/"$//' || true)
-            echo "Attempt $attempt: live '$live', built '$expected'"
-            [ "$live" = "$expected" ] && exit 0
-          done
-          echo "::error::$SITE_URL/ doesn't show the newest run the build saw ($expected)"
-          exit 1
+          BUILD_ID: ${{ github.sha }}-${{ github.run_id }}
+        run: site/scripts/smoke-check.sh "$SITE_URL"
