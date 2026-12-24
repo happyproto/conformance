@@ -153,6 +153,9 @@ function serviceAuth(iss: string, key: KeyPair, aud: string, lxm: string) {
   return signJwt({ typ: 'JWT' }, { iss, aud, lxm, iat, exp: iat + 60, jti: hex(randomBytes(16)) }, key);
 }
 
+/** From 2026-12-01 the revocation's audience is the DID of an account whose repo the host serves. */
+const audienceNamed = (ctx: RunContext) => ctx.revision >= '2026-12-01';
+
 assertion('cred.revocation-requires-authority', async (ctx) => {
   const { authority, owner, space } = await foreignRepo(ctx);
   const other = await ForeignAuthority.ensure(ctx.plc, otherKey());
@@ -167,7 +170,7 @@ assertion('cred.revocation-requires-authority', async (ctx) => {
     http(xrpcUrl(owner.repoHost, method), { ...json({ space, credentials: [c.jti] }), headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` } });
   const answers: Record<string, string> = {};
   const accepted: string[] = [];
-  for (const aud of [owner.did, `did:web:${new URL(owner.repoHost).host}`])
+  for (const aud of audienceNamed(ctx) ? [owner.did] : [owner.did, `did:web:${new URL(owner.repoHost).host}`])
     for (const [name, token] of [
       [`service auth from ${other.did}`, serviceAuth(other.did, other.key, aud, method)],
       [`service auth naming ${authority.did}, signed with ${other.did}'s key`, serviceAuth(authority.did, other.key, aud, method)],
@@ -182,4 +185,39 @@ assertion('cred.revocation-requires-authority', async (ctx) => {
   if (transient(after)) pending(`the read after the refused revocations answered ${short(after)}`);
   if (after.status !== 200) fail('a revocation that did not come from the space authority took effect: the credential no longer reads', { answers: JSON.stringify(answers).slice(0, 3000) });
   if (accepted.length) fail(`a revocation that did not come from the space authority was accepted: ${accepted.join('; ')}`, { answers: JSON.stringify(answers).slice(0, 3000) });
+});
+
+assertion('cred.revocation-audience', async (ctx) => {
+  const { authority, owner, space } = await foreignRepo(ctx);
+  const key = generate('p256');
+  const c = authority.credential(space, key);
+  const sync = new SpaceSync('', space, true);
+  sync.adopt(c.token, key);
+  const before = await read(ctx, 'repo-host', owner, space, sync);
+  if (before.status !== 200) pending(`the harness authority's credential answered ${short(before)} before any revocation; cred.foreign-authority-accepted grades that`);
+  const method = revokeMethod(ctx);
+  const send = (aud: string) =>
+    http(xrpcUrl(owner.repoHost, method), { ...json({ space, credentials: [c.jti] }), headers: { 'content-type': 'application/json', authorization: `Bearer ${authority.serviceAuth(aud, method)}` } });
+  const answers: Record<string, string> = {};
+  const accepted: string[] = [];
+  for (const aud of [`did:web:${new URL(owner.repoHost).host}`, authority.did]) {
+    const r = await send(aud);
+    answers[`aud ${aud}`] = short(r);
+    if (transient(r)) pending(`the revocation addressed to ${aud} answered ${short(r)}`);
+    if (r.status < 300) accepted.push(aud);
+  }
+  const after = await read(ctx, 'repo-host', owner, space, sync);
+  answers.readAfterMisaddressed = short(after);
+  if (transient(after)) pending(`the read after the misaddressed revocations answered ${short(after)}`);
+  const evidence = () => ({ answers: JSON.stringify(answers).slice(0, 3000) });
+  if (after.status !== 200) fail('a revocation not addressed to an account the host serves took effect: the credential no longer reads', evidence());
+  if (accepted.length) fail(`the repo host accepted a revocation addressed to ${accepted.join(' and ')}, not to an account whose repo it serves`, evidence());
+  const right = await send(owner.did);
+  answers[`aud ${owner.did}`] = short(right);
+  if (transient(right)) pending(`the revocation addressed to the member answered ${short(right)}`);
+  if (right.status >= 300) fail(`the authority's revocation addressed to ${owner.did}, whose repo the host serves, was refused`, evidence());
+  const revoked = await read(ctx, 'repo-host', owner, space, sync);
+  answers.readAfterRevocation = short(revoked);
+  if (transient(revoked)) pending(`the read after the revocation answered ${short(revoked)}`);
+  if (revoked.status === 200) fail('the credential still reads after the authority revoked it with service auth addressed to the member', evidence());
 });

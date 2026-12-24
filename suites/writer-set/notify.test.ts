@@ -8,7 +8,7 @@
 // check the data, so the harness sends any 32 bytes. The spec doesn't say
 // what aud that service auth carries before 2026-12-01, so the harness tries
 // the space authority, then the space host's did:web, and keeps whichever
-// the host takes.
+// the host takes. From 2026-12-01 it's the space authority's DID.
 
 import { randomBytes } from 'node:crypto';
 import { assertion, fail, pending } from '../../harness/assert.ts';
@@ -17,6 +17,7 @@ import type { Received } from '../../harness/actors/receiver.ts';
 import { authorityOf, latestByRepo, sameSpace, SpaceSync, type WriterSet } from '../../harness/actors/space-sync.ts';
 import type { Account } from '../../harness/adapter.ts';
 import type { RunContext } from '../../harness/context.ts';
+import { HARNESS_DID } from '../../harness/actors/identity.ts';
 import { hex } from '../../harness/crypto/bytes.ts';
 import { signJwt } from '../../harness/crypto/jwt.ts';
 import { generate, type KeyPair } from '../../harness/crypto/keys.ts';
@@ -52,7 +53,7 @@ const harnessWriter = (ctx: RunContext) => (writerP ??= ForeignAuthority.ensure(
 interface Notifier {
   host: string;
   aud?: string;
-  send(o: { rev: string; data?: string; auth?: 'valid' | 'none' | 'forged' }): Promise<HttpResponse>;
+  send(o: { rev: string; data?: string; auth?: 'valid' | 'none' | 'forged'; aud?: string }): Promise<HttpResponse>;
 }
 
 /** Write notifications from the harness writer to `space`'s space host. */
@@ -66,12 +67,13 @@ async function notifier(ctx: RunContext, space: string, owner: Account): Promise
   };
   const n: Notifier = {
     host,
-    async send({ rev, data = randomData(), auth = 'valid' }) {
+    async send({ rev, data = randomData(), auth = 'valid', aud }) {
       const post = (aud: string) =>
         http(xrpcUrl(host, method), {
           ...json({ space, repo: writer.did, repoRev: rev, data: { $bytes: data } }),
           headers: { 'content-type': 'application/json', ...(auth === 'none' ? {} : { authorization: `Bearer ${sign(aud, auth === 'forged' ? generate('p256') : writer.key)}` }) },
         });
+      if (aud) return post(aud);
       if (n.aud) return post(n.aud);
       let last: HttpResponse | undefined;
       for (const aud of [authorityOf(space), `did:web:${new URL(host).host}`]) {
@@ -84,8 +86,12 @@ async function notifier(ctx: RunContext, space: string, owner: Account): Promise
       return last!;
     },
   };
+  if (ctx.revision >= AUDIENCE_NAMED) n.aud = authorityOf(space);
   return n;
 }
+
+/** The first revision that names the notification's audience: the space authority's DID. */
+const AUDIENCE_NAMED = '2026-12-01';
 
 const listedAs = (ws: WriterSet, did: string) => latestByRepo(ws.writers).get(did);
 
@@ -175,6 +181,25 @@ assertion('writers.notify-requires-auth', async (ctx) => {
   const evidence = { answers: JSON.stringify(answers), writers: shown(ws) };
   if (listedAs(ws, writer)) fail('an unauthenticated write notification added its repo to the writer set', evidence);
   if (accepted.length) fail(`the space host accepted a write notification with ${accepted.join(' and ')}`, evidence);
+  await control(sync, n, writer);
+});
+
+assertion('writers.notify-audience', async (ctx) => {
+  const { sync, n, writer } = await openSpace(ctx);
+  const space = sync.space;
+  const answers: Record<string, string> = {};
+  const accepted: string[] = [];
+  const wrong = [`did:web:${new URL(n.host).host}`, HARNESS_DID].filter((d) => d !== authorityOf(space));
+  for (const aud of wrong) {
+    const r = await n.send({ rev: tid(Date.now()), aud });
+    answers[`aud ${aud}`] = short(r);
+    if (transient(r)) pending(`the notification addressed to ${aud} answered ${short(r)}`);
+    if (r.status < 300) accepted.push(aud);
+  }
+  const ws = await listing(sync, (w) => !!listedAs(w, writer), 5_000);
+  const evidence = { authority: authorityOf(space), answers: JSON.stringify(answers), writers: shown(ws) };
+  if (listedAs(ws, writer)) fail('a write notification not addressed to the space authority added its repo to the writer set', evidence);
+  if (accepted.length) fail(`the space host accepted a write notification addressed to ${accepted.join(' and ')}, not the space authority`, evidence);
   await control(sync, n, writer);
 });
 

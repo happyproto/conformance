@@ -1439,6 +1439,30 @@ assertions:
         quote: >-
           The method is authenticated with service auth from the space authority addressed to the
           DID of an account whose repo the receiving host serves.
+        checks: >-
+          In a space under the harness authority, a notifyCredentialsRevoked for a live credential,
+          addressed to the member whose repo the host serves, with service auth from another DID,
+          or with service auth that names the authority but another DID's key signed, is refused,
+          and the credential still reads afterwards.
+
+
+  - id: cred.revocation-audience
+    suite: credentials
+    section: "#credential-expiration-and-revocation"
+    since: "2026-12-01"
+    quote: >-
+      The method is authenticated with service auth from the space authority addressed to the DID
+      of an account whose repo the receiving host serves.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    requires: [repo_host.foreign_authorities]
+    areas: [jwt]
+    checks: >-
+      In a space under the harness authority, a notifyCredentialsRevoked signed by the authority
+      but addressed to the repo host's own did:web, or to the authority's DID, is refused, and the
+      credential still reads. The same revocation addressed to the member whose repo the host
+      serves is accepted, and the credential no longer reads.
 
   - id: cred.revocation-idempotent
     suite: credentials
@@ -1478,6 +1502,42 @@ assertions:
     checks: >-
       A space write (createRecord into the account's own space) with a session created from an app
       password is refused, while the same write with the account's usual session succeeds.
+
+
+  - id: scope.import-repo-full-access
+    suite: scopes
+    section: "#account-migration"
+    since: "2026-12-01"
+    quote: >-
+      An import replaces the account's whole repo in the space, so it requires full access to the
+      space: a `space:` scope granting `read`, plus `create`, `update` and `delete` with
+      `collection=*`.
+    level: must
+    basis: [definition]
+    roles: [pds]
+    requires: [oauth.scripted]
+    areas: []
+    checks: >-
+      importRepo is refused for a session whose space grant lacks read, or any of create, update
+      and delete, or covers only the declared collections, and accepted with read, create,
+      update and delete on collection=*.
+
+  - id: scope.list-spaces-grant-covers-filter
+    suite: scopes
+    section: "#xrpc-api"
+    since: "2026-12-01"
+    quote: >-
+      Can be filtered by space type and authority, and the grant must cover the filter, so an
+      unfiltered listing needs `space:*?authority=*`.
+    level: must
+    basis: [definition]
+    roles: [pds]
+    requires: [oauth.scripted]
+    areas: []
+    checks: >-
+      With a read_self grant for one space type under self, listSpaces filtered to that type and
+      the caller as authority answers, while an unfiltered listing, or one filtered to another
+      type or authority, is refused.
 
   - id: scope.authority-self
     suite: scopes
@@ -2013,6 +2073,47 @@ assertions:
         quote: >-
           These calls are authenticated using service auth from the writer's DID, addressed to the
           space authority's DID.
+        checks: >-
+          In a publicWrite space, a notifyRepoUpdate from the harness writer with no service auth,
+          and one with service auth from the writer's DID to the space authority but signed with
+          another key, are refused and don't put the writer in listWriters. A valid one afterwards,
+          which is listed, is the control.
+
+
+  - id: writers.notify-audience
+    suite: writer-set
+    section: "#write-notifications"
+    since: "2026-12-01"
+    quote: >-
+      These calls are authenticated using service auth from the writer's DID, addressed to the
+      space authority's DID.
+    level: must
+    basis: [definition]
+    roles: [space-host]
+    areas: [jwt]
+    checks: >-
+      In a publicWrite space, a notifyRepoUpdate whose service auth the harness writer signed but
+      addressed to the space host's did:web, or to the harness's did:web, is refused and doesn't
+      put the writer in listWriters. The same notification addressed to the space authority's DID
+      afterwards, which is listed, is the control.
+
+  - id: writers.notify-auth-addressed
+    suite: writer-set
+    section: "#write-notifications"
+    since: "2026-12-01"
+    quote: >-
+      These calls are authenticated using service auth from the writer's DID, addressed to the
+      space authority's DID.
+    level: must
+    basis: [definition]
+    roles: [repo-host]
+    requires: [repo_host.foreign_authorities]
+    areas: [jwt]
+    checks: >-
+      After the owner writes into a space under the harness authority, the notifyRepoUpdate that
+      reaches the harness carries service auth that verifies against the owner's #atproto key,
+      with iss the owner's DID (no fragment) and aud the authority's DID, bare or naming its
+      #atproto_pds service.
 
   - id: writers.only-writers-listed
     suite: writer-set
@@ -2395,6 +2496,13 @@ assertions:
         quote: >-
           The authority passes the space, plus the account being checked (`repo`) and the attested
           `client_id` when it has them.
+        checks: >-
+          The harness managing app receives com.atproto.managedspace.checkAccess for the member,
+          with space and repo, under service auth from the space authority addressed to the
+          managingApp reference (did:web:harness.test#atproto_managing_app). While it answers read
+          false the member's credential request is refused; with read true it gets one; with write
+          true the member's write is tracked in the writer set. Attested reads (clientId) aren't
+          checked yet.
 
   - id: policy.update-replaces-wholesale
     suite: policy
@@ -2573,6 +2681,11 @@ assertions:
         quote: >-
           The authority stops issuing credentials for the space and deletes its own repo in the
           space, along with all of its records.
+        checks: >-
+          The authority writes two records into a space, deletes it, and recreates it with the same
+          type and skey. Its repo in the space then lists no records, and its oplog, read with a
+          credential, has no op for either record: the repo was deleted, not emptied record by
+          record. Pends when recreation is refused.
 
   # --- migration ---------------------------------------------------------------
 
@@ -2623,6 +2736,42 @@ assertions:
       its writer keys out of order, and with a policy type the host doesn't implement, the last
       as UnsupportedPolicy. Importing the archive unchanged afterwards is the control, and pends
       the row when refused.
+
+
+  - id: migration.kem-key-reserved
+    suite: migration
+    section: "#account-migration"
+    since: "2026-12-01"
+    quote: >-
+      As with the signing key, the new host reserves the KEM key with
+      `com.atproto.server.reserveKemKey` and includes it in
+      `com.atproto.identity.getRecommendedDidCredentials` (as `verificationMethods.atproto_kem`).
+    level: must
+    basis: [definition]
+    roles: [pds]
+    areas: []
+    checks: >-
+      com.atproto.server.reserveKemKey for an unused did:plc answers a P-256 did:key. For an
+      account on the host, getRecommendedDidCredentials lists verificationMethods.atproto_kem,
+      and it is the #atproto_kem key the account's DID document publishes.
+
+  - id: migration.plc-op-keeps-kem-key
+    suite: migration
+    section: "#account-migration"
+    since: "2026-12-01"
+    quote: >-
+      A PDS should refuse a PLC operation that would drop or replace the KEM key it holds for an
+      account.
+    level: should
+    basis: [keyword]
+    roles: [pds]
+    areas: []
+    checks: >-
+      An account created with the harness's key as its recovery key submits, through
+      com.atproto.identity.submitPlcOperation, operations the harness signs with that key. One
+      that keeps the PDS's credentials is accepted (the control). One without atproto_kem, and
+      one naming another KEM key, are refused, and the DID document still names the held key.
+      Pends when the host won't add the recovery key or refuses the control.
 
   - id: migration.import-meta
     suite: migration

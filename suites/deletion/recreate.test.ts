@@ -1,6 +1,7 @@
 // What deleting a space does to the authority's repo and the members' repos,
 // seen through a space the authority deletes and recreates with the same type
-// and skey (#space-deletion).
+// and skey (#space-deletion). From 2026-12-01 the authority deletes its repo,
+// so its oplog keeps no ops from before.
 
 import { randomBytes } from 'node:crypto';
 import { assertion, fail, pending } from '../../harness/assert.ts';
@@ -58,4 +59,12 @@ assertion('deletion.authority-repo-cleared', async (ctx) => {
   const left = r.status === 200 ? ((r.body?.records ?? []) as { rkey: string }[]) : [];
   if (r.status !== 200 && r.status !== 404 && r.body?.error !== 'RepoNotFound') pending(`listRecords on the recreated space answered ${short(r)}`);
   if (left.length) fail(`after deleteSpace and recreation, the authority's repo still has ${left.map((x) => x.rkey).join(', ')}`, { answer: short(r) });
+  if (ctx.revision < '2026-12-01') return;
+  const { sync } = await credentialed(repo);
+  const { syncer, target } = await credentialSyncer(ctx, sync, repo.owner);
+  const log = await syncer.oplog(target);
+  if (log.error && log.error.status !== 404 && (log.error.body as { error?: string } | undefined)?.error !== 'RepoNotFound')
+    pending(`listRepoOps on the recreated space answered ${log.error.status} ${JSON.stringify(log.error.body).slice(0, 300)}`);
+  const old = log.ops.filter((op) => op.collection === COLLECTION && (op.rkey === 'a' || op.rkey === 'b'));
+  if (old.length) fail("after deleteSpace and recreation, the authority's oplog still has ops for its deleted records: the repo was emptied, not deleted", { ops: JSON.stringify(old).slice(0, 1000) });
 });
