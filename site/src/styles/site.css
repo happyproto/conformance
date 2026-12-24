@@ -273,13 +273,12 @@
     position: absolute;
     z-index: -1;
     inset: 0 calc(-1 * var(--hv-space-3));
-    background: var(--hv-surface);
-    opacity: 0;
-    transition: opacity var(--hv-duration);
+    background-color: transparent;
+    transition: background-color var(--hv-duration);
   }
 
   .impl:hover::before {
-    opacity: 1;
+    background-color: var(--hv-surface);
   }
 
   .impl-roles {
