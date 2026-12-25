@@ -3,6 +3,25 @@
   "implementation": "reference",
   "runs": [
     {
+      "id": "2026-12-25T11-35-35Z-reference-f000",
+      "path": "runs/reference/2026/12/2026-12-25T11-35-35Z-reference-f000.json",
+      "kind": "nightly",
+      "started_at": "2026-12-25T11:35:35.505Z",
+      "finished_at": "2026-12-25T12:12:44.668Z",
+      "revision": "2026-11-30",
+      "image": "ghcr.io/bluesky-social/pds@sha256:56a265473c54e76aa69902f73a6ec6eb44d90b49a40526a725bcf69ec3e22f93",
+      "suite_commit": "3892bf7fa3",
+      "slow": true,
+      "ci_url": "https://github.com/happyproto/conformance/actions/runs/51778716908",
+      "fingerprint": "sha256:9efbb3d6f8f93f2ec60d33c4c0cb856f836865f3c74174096e5d2bcab1a71f3e",
+      "counts": {
+        "pass": 142,
+        "fail": 2,
+        "error": 0,
+        "skip": 6
+      }
+    },
+    {
       "id": "2026-12-08T15-34-05Z-reference-32f2",
       "path": "runs/reference/2026/12/2026-12-08T15-34-05Z-reference-32f2.json",
       "kind": "nightly",

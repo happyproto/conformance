@@ -3,6 +3,25 @@
   "implementation": "atproto-pds",
   "runs": [
     {
+      "id": "2026-12-25T11-35-44Z-atproto-pds-6bbc",
+      "path": "runs/atproto-pds/2026/12/2026-12-25T11-35-44Z-atproto-pds-6bbc.json",
+      "kind": "nightly",
+      "started_at": "2026-12-25T11:35:44.890Z",
+      "finished_at": "2026-12-25T12:12:19.297Z",
+      "revision": "2026-11-30",
+      "image": "ghcr.io/happyproto/pds-test/atproto-pds@sha256:d343d853bdce567491ccb0d61713393898c6f292790227184d2e1043130df634",
+      "suite_commit": "3892bf7fa3",
+      "slow": true,
+      "ci_url": "https://github.com/happyproto/conformance/actions/runs/51778716908",
+      "fingerprint": "sha256:609ee5f325d47759b2c8e4fb03ccac53eb45646a0bb932b9ef3bf70638564b5d",
+      "counts": {
+        "pass": 143,
+        "fail": 1,
+        "error": 0,
+        "skip": 6
+      }
+    },
+    {
       "id": "2026-12-08T15-34-03Z-atproto-pds-b5cc",
       "path": "runs/atproto-pds/2026/12/2026-12-08T15-34-03Z-atproto-pds-b5cc.json",
       "kind": "nightly",
